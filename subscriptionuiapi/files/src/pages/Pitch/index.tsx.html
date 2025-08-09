@@ -1,0 +1,93 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Pitch/index.tsx</td><td class="">73.15%</td><td class="">80%</td><td class="">108</td><td class="">79</td><td class="">29</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useAppDispatch } from &#x27;hooks/redux&#x27;;
+import { Shell, Button, Grid, Column, Text } from &#x27;@cashfree-intl/coherent&#x27;;
+import { SubscriptionsPitchMap } from &#x27;./constants&#x27;;
+import {
+  StyledBanner,
+  StyledHeader,
+  StyledDescription,
+  StyledButtonContainer,
+  StyledLogo,
+  StyledTitle,
+  StyledPaper,
+  StyledFeature,
+  StyledMarquee,
+} from &#x27;./styled&#x27;;
+import { useContext } from &#x27;react&#x27;;
+import { AuthContext } from &#x27;MerchantModule/authContext&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+const SubscriptionPitchBanner = require(&#x27;../../assets/SubscriptionPitchBanner.png&#x27;);
+const logo = require(&#x27;../../assets/subscriptions.svg&#x27;);
+
+const Pitch = () =&gt; {
+  const { t } = useTranslation();
+  const {
+    env,
+    userObj: { switchEnv },
+  } = useContext(AuthContext) as any;
+
+  const { productName, description, features, marqueeText } =
+    SubscriptionsPitchMap(t);
+
+  return (
+    &lt;Shell.Summary&gt;
+      &lt;StyledBanner&gt;
+        &lt;img src={SubscriptionPitchBanner} alt=&quot;image&quot; /&gt;
+        &lt;div className=&quot;content&quot;&gt;
+          &lt;StyledLogo src={logo} /&gt;
+          &lt;StyledHeader&gt;{productName}&lt;/StyledHeader&gt;
+          &lt;StyledDescription&gt;{description}&lt;/StyledDescription&gt;
+          &lt;StyledButtonContainer&gt;
+            &lt;Button onClick={switchEnv}&gt;
+              &lt;Text color=&quot;primary&quot; strong&gt;
+                Try Test Environment
+              &lt;/Text&gt;
+            &lt;/Button&gt;
+          &lt;/StyledButtonContainer&gt;
+        &lt;/div&gt;
+        &lt;StyledMarquee&gt;
+          &lt;Text variant=&quot;h16&quot;&gt;{marqueeText}&lt;/Text&gt;
+        &lt;/StyledMarquee&gt;
+      &lt;/StyledBanner&gt;
+
+      &lt;div className=&quot;main-content&quot;&gt;
+        &lt;StyledTitle&gt;How does {productName} work?&lt;/StyledTitle&gt;
+      &lt;/div&gt;
+      &lt;Grid columns={3}&gt;
+        {features.map((feature) =&gt; {
+          return (
+            &lt;Column key={feature.heading}&gt;
+              &lt;StyledPaper&gt;
+                &lt;StyledFeature&gt;
+                  &lt;div className=&quot;title&quot;&gt;{feature.heading}&lt;/div&gt;
+                  &lt;Text variant=&quot;p14&quot; color=&quot;bodyLight&quot;&gt;
+                    {feature.body}
+                  &lt;/Text&gt;
+                &lt;/StyledFeature&gt;
+              &lt;/StyledPaper&gt;
+            &lt;/Column&gt;
+          );
+        })}
+      &lt;/Grid&gt;
+    &lt;/Shell.Summary&gt;
+  );
+};
+
+export default Pitch;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:16,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:24,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:30,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:38,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:9,&quot;text&quot;:&quot;AuthContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:6,&quot;text&quot;:&quot;SubscriptionPitchBanner&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:6,&quot;text&quot;:&quot;logo&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:4,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:24,&quot;character&quot;:15,&quot;text&quot;:&quot;switchEnv&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:10,&quot;text&quot;:&quot;productName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:23,&quot;text&quot;:&quot;description&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:46,&quot;text&quot;:&quot;marqueeText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:31,&quot;character&quot;:5,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:31,&quot;character&quot;:11,&quot;text&quot;:&quot;Summary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:6,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:12,&quot;text&quot;:&quot;Summary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:20,&quot;text&quot;:&quot;onClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:29,&quot;text&quot;:&quot;switchEnv&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:16,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:47,&quot;character&quot;:45,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:47,&quot;character&quot;:31,&quot;text&quot;:&quot;marqueeText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:8,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:33,&quot;text&quot;:&quot;heading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:14,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:60,&quot;character&quot;:50,&quot;text&quot;:&quot;heading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:20,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Pitch/index.tsx&quot;,&quot;line&quot;:62,&quot;character&quot;:29,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

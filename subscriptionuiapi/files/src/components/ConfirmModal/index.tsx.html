@@ -1,0 +1,152 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/components/ConfirmModal/index.tsx</td><td class="">72.14%</td><td class="">80%</td><td class="">201</td><td class="">145</td><td class="">56</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">// Components
+import { AlertModal, Conditional } from &#x27;@cashfree-intl/coherent&#x27;;
+import { ModalContentWrapper } from &#x27;./styled&#x27;;
+import {
+  convertToCamelCase,
+  roundOffNumber,
+  showPlaceHolderIfEmpty,
+} from &#x27;utils/common&#x27;;
+
+type Props = {
+  closeModal: React.MouseEventHandler&lt;HTMLDivElement&gt; | undefined;
+  formData: any;
+  type: string;
+};
+
+const ConfirmationModal = ({ closeModal, formData, type }: Props) =&gt; {
+  return (
+    &lt;AlertModal
+      type=&quot;success&quot;
+      title={`${type} Created Successfully`}
+      onClose={closeModal}
+    &gt;
+      &lt;Conditional if={type === &#x27;Plan&#x27;}&gt;
+        &lt;ModalContentWrapper&gt;
+          &lt;div className=&quot;form-details-wrapper&quot;&gt;
+            &lt;div className=&quot;form-label&quot;&gt;Plan Name&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;{formData.planName}&lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Plan ID&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;{formData.planId}&lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Plan Type&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;
+              {convertToCamelCase(formData.type)}
+            &lt;/div&gt;
+
+            {formData.type === &#x27;PERIODIC&#x27; ? (
+              &lt;&gt;
+                &lt;div className=&quot;form-label&quot;&gt;Interval&lt;/div&gt;
+                &lt;div className=&quot;form-value&quot;&gt;
+                  {`${formData.intervals} ${convertToCamelCase(
+                    formData.intervalType,
+                  )}(s)`}
+                &lt;/div&gt;
+
+                &lt;div className=&quot;form-label&quot;&gt;Maximum Amt.&lt;/div&gt;
+                &lt;div className=&quot;form-value&quot;&gt;
+                  {showPlaceHolderIfEmpty(
+                    roundOffNumber(formData.maxAmount),
+                    formData.currency,
+                  )}
+                &lt;/div&gt;
+
+                &lt;div className=&quot;form-label&quot;&gt;Recurring. Amt&lt;/div&gt;
+                &lt;div className=&quot;form-value&quot;&gt;
+                  {showPlaceHolderIfEmpty(
+                    roundOffNumber(formData.amount),
+                    formData.currency,
+                  )}
+                &lt;/div&gt;
+              &lt;/&gt;
+            ) : (
+              &lt;&gt;
+                &lt;div className=&quot;form-label&quot;&gt;Interval&lt;/div&gt;
+                &lt;div className=&quot;form-value&quot;&gt;AD-HOC&lt;/div&gt;
+
+                &lt;div className=&quot;form-label&quot;&gt;Maximum Amt.&lt;/div&gt;
+                &lt;div className=&quot;form-value&quot;&gt;
+                  {showPlaceHolderIfEmpty(
+                    roundOffNumber(formData.maxAmount),
+                    formData.currency,
+                  )}
+                &lt;/div&gt;
+              &lt;/&gt;
+            )}
+          &lt;/div&gt;
+        &lt;/ModalContentWrapper&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={type === &#x27;Subscription&#x27;}&gt;
+        &lt;ModalContentWrapper&gt;
+          &lt;div className=&quot;form-details-wrapper&quot;&gt;
+            &lt;div className=&quot;form-label&quot;&gt;Subscription ID&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;{formData.subscriptionId}&lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Plan Name&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;{formData.planName}&lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Subscription Type&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;
+              {convertToCamelCase(formData.subscriptionType)}
+            &lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Interval&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;
+              {formData.subscriptionType === &#x27;PERIODIC&#x27;
+                ? formData.interval
+                : &#x27;AD-HOC&#x27;}
+            &lt;/div&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Maximum Amt.&lt;/div&gt;
+            &lt;div className=&quot;form-value&quot;&gt;
+              {showPlaceHolderIfEmpty(
+                roundOffNumber(formData.mandateAmount),
+                formData.currency,
+              )}
+            &lt;/div&gt;
+
+            &lt;Conditional if={formData.subscriptionType === &#x27;PERIODIC&#x27;}&gt;
+              &lt;div className=&quot;form-label&quot;&gt;Recurring. Amt&lt;/div&gt;
+              &lt;div className=&quot;form-value&quot;&gt;
+                {showPlaceHolderIfEmpty(
+                  roundOffNumber(formData.recurringAmount),
+                  formData.currency,
+                )}
+              &lt;/div&gt;
+            &lt;/Conditional&gt;
+
+            &lt;div className=&quot;form-label&quot;&gt;Authorization Link&lt;/div&gt;
+            &lt;a
+              href={formData.authLink}
+              target=&quot;_blank&quot;
+              rel=&quot;noopener noreferrer&quot;
+              className=&quot;form-value&quot;
+            &gt;
+              {formData.authLink}
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/ModalContentWrapper&gt;
+      &lt;/Conditional&gt;
+    &lt;/AlertModal&gt;
+  );
+};
+
+export default ConfirmationModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:21,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:41,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:6,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:26,&quot;character&quot;:41,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:26,&quot;character&quot;:50,&quot;text&quot;:&quot;planName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:29,&quot;character&quot;:41,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:29,&quot;character&quot;:50,&quot;text&quot;:&quot;planId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:34,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:43,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:13,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:22,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:22,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:31,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:20,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:29,&quot;text&quot;:&quot;intervalType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:48,&quot;character&quot;:35,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:48,&quot;character&quot;:44,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:49,&quot;character&quot;:20,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:49,&quot;character&quot;:29,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:35,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:44,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:20,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:29,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:35,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:44,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:20,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:29,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:41,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:50,&quot;text&quot;:&quot;subscriptionId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:41,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:50,&quot;text&quot;:&quot;planName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:34,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:43,&quot;text&quot;:&quot;subscriptionType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:15,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:24,&quot;text&quot;:&quot;subscriptionType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:18,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:27,&quot;text&quot;:&quot;interval&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:31,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:40,&quot;text&quot;:&quot;mandateAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:103,&quot;character&quot;:16,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:103,&quot;character&quot;:25,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:29,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:38,&quot;text&quot;:&quot;subscriptionType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:115,&quot;character&quot;:14,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:111,&quot;character&quot;:33,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:111,&quot;character&quot;:42,&quot;text&quot;:&quot;recurringAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:112,&quot;character&quot;:18,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:112,&quot;character&quot;:27,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:119,&quot;character&quot;:20,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:119,&quot;character&quot;:29,&quot;text&quot;:&quot;authLink&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:15,&quot;text&quot;:&quot;formData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/ConfirmModal/index.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:24,&quot;text&quot;:&quot;authLink&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,364 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>SubscriptionModule.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/SubscriptionModule.tsx</td><td class="">84.85%</td><td class="">80%</td><td class="">330</td><td class="">280</td><td class="">50</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { SyntheticEvent, useContext, useEffect, useState } from &#x27;react&#x27;;
+// import React from &#x27;react&#x27;;
+// import { parsePath } from &#x27;history&#x27;;
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useLocation,
+  useRoutes,
+  useSearchParams,
+  useMatch,
+  Link,
+} from &#x27;react-router-dom&#x27;;
+import PageFactory from &#x27;./factories/PageFactory&#x27;;
+import {
+  GlobalStyle as CashFreeGlobalStyle,
+  Shell,
+  Conditional,
+  ShellV2,
+  Icon,
+  BentoLayoutTypes,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import Analytics from &#x27;@cashfree-intl/analytics&#x27;;
+
+import SubscriptionLayout from &#x27;pages/Subscriptions/SubscriptionLayout&#x27;;
+import TransactionLayout from &#x27;pages/Transactions/layout&#x27;;
+
+// Styles
+import { MainContent } from &#x27;components/styled&#x27;;
+// Constants
+import {
+  APP_NAME,
+  MENU_ITEMS,
+  MENU_ITEMS_INACTIVE,
+  UTILITIES_ITEMS,
+} from &#x27;utils/constants&#x27;;
+import { isSubscriptionEnabled } from &#x27;utils/common&#x27;;
+
+// Contexts
+import { AuthContext } from &#x27;MerchantModule/authContext&#x27;;
+import { MerchantContext } from &#x27;MerchantModule/merchantContext&#x27;;
+import { MerchantDetailsContext } from &#x27;MerchantModule/merchantDetailsContext&#x27;;
+import { ProductContext } from &#x27;MerchantModule/productContext&#x27;;
+
+import GlobalSidebar from &#x27;components/GlobalSidebar&#x27;;
+import NavigateWithSearchParam from &#x27;components/NavigateWithSearchParam&#x27;;
+import { SettingsLayout } from &#x27;pages/Settings/SettingsLayout&#x27;;
+import BaseLayout from &#x27;layouts/BaseLayout&#x27;;
+import ErrorBoundary from &#x27;components/ErrorBoundary&#x27;;
+
+const SubscriptionModule = () =&gt; {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const sidebarEnabled = !useMatch(&#x27;settings/*&#x27;);
+  const { env, userObj } = useContext(AuthContext) as any;
+  const { productStatus: merchantProductStatus } = useContext(
+    MerchantContext,
+  ) as any;
+  const { isProductStatusFetched, productsStatus } = useContext(
+    ProductContext,
+  ) as any;
+
+  const { merchantDetails } = useContext(MerchantDetailsContext) as any;
+
+  const [isSubscriptionProductEnabled, setIsSubscriptionProductEnabled] =
+    useState(isSubscriptionEnabled(productsStatus));
+
+  useEffect(() =&gt; {
+    if (isSubscriptionProductEnabled) {
+      Analytics.init({
+        product: APP_NAME,
+        token: userObj.cfToken[env].token,
+        isDebug: process.env.NODE_ENV !== &#x27;production&#x27;,
+      });
+    }
+  }, [isSubscriptionProductEnabled]);
+
+  useEffect(() =&gt; {
+    setIsSubscriptionProductEnabled(isSubscriptionEnabled(productsStatus));
+  }, [isProductStatusFetched, productsStatus]);
+
+  const [searchParams] = useSearchParams();
+
+  const handleItemClick = (menuSelected: any) =&gt; {
+    navigate(
+      { pathname: `/${menuSelected}`, search: searchParams.toString() },
+      { state: { from: location } },
+    );
+  };
+
+  const sideBarItems: any =
+    isSubscriptionProductEnabled || env === &#x27;test&#x27;
+      ? {
+          features: {
+            items: [...MENU_ITEMS],
+          },
+          utilities: {
+            items: [...UTILITIES_ITEMS],
+          },
+        }
+      : {
+          features: {
+            items: [...MENU_ITEMS_INACTIVE],
+          },
+        };
+
+  const findActiveSideBarItem = () =&gt; {
+    let activeItem = location.pathname.slice(1);
+    if (activeItem.startsWith(&#x27;transactions/payments&#x27;)) {
+      // debugger;
+      activeItem = &#x27;transactions/payments&#x27;;
+    }
+    return activeItem;
+  };
+
+  const [activeSidebarItem, setActiveSidebarItem] = useState(
+    findActiveSideBarItem(),
+  );
+
+  // const availableOptions = getAvailableOptions(merchantProductStatus);
+  // const discoverOptions = getDiscoverOptions(merchantProductStatus);
+  // const testOptions = getDiscoverTestOptions(merchantProductStatus);
+
+  const subscriptionRoutes = useRoutes([
+    {
+      path: &#x27;subscriptions/*&#x27;,
+      element: &lt;SubscriptionLayout /&gt;,
+      children: [
+        {
+          path: &#x27;all-subscriptions&#x27;,
+          element: &lt;PageFactory componentName=&quot;SUBSCRIPTIONS&quot; /&gt;,
+        },
+        {
+          path: &#x27;batch-subscriptions&#x27;,
+          element: (
+            &lt;PageFactory componentName=&quot;SUBSCRIPTION_BATCH_SUBSCRIPTION&quot; /&gt;
+          ),
+        },
+        {
+          path: &#x27;batch-physical-mandates&#x27;,
+          element: &lt;PageFactory componentName=&quot;SUBSCRIPTION_BATCH_PNACH&quot; /&gt;,
+        },
+        {
+          path: &#x27;batch-amount-update&#x27;,
+          element: &lt;PageFactory componentName=&quot;SUBSCRIPTION_BATCH_AMOUNT&quot; /&gt;,
+        },
+        {
+          path: &#x27;import-mandates&#x27;,
+          element: &lt;PageFactory componentName=&quot;SUBSCRIPTION_IMPORT_MANDATES&quot; /&gt;,
+        },
+        {
+          path: &#x27;batch-physical-mandates&#x27;,
+          element: (
+            &lt;PageFactory componentName=&quot;SUBSCRIPTION_PHYSICAL_MANDATE&quot; /&gt;
+          ),
+        },
+        {
+          path: &#x27;*&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;all-subscriptions&quot; /&gt;,
+        },
+        {
+          path: &#x27;&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;all-subscriptions&quot; /&gt;,
+        },
+      ],
+    },
+    {
+      path: &#x27;subscriptions/all-subscriptions/:subReferenceId/details&#x27;,
+      element: &lt;PageFactory componentName=&quot;SUBSCRIPTION_DETAILS&quot; /&gt;,
+    },
+  ]);
+
+  const transactionRoutes = useRoutes([
+    {
+      path: &#x27;transactions/*&#x27;,
+      element: &lt;TransactionLayout /&gt;,
+      children: [
+        {
+          path: &#x27;*&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;payments/all-payments&quot; /&gt;,
+        },
+        {
+          path: &#x27;&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;payments/all-payments&quot; /&gt;,
+        },
+      ],
+    },
+    {
+      path: &#x27;transactions/payments/*&#x27;,
+      element: &lt;TransactionLayout /&gt;,
+      children: [
+        {
+          path: &#x27;all-payments&#x27;,
+          element: &lt;PageFactory componentName=&quot;TRANSACTIONS&quot; /&gt;,
+        },
+        {
+          path: &#x27;batch-payments&#x27;,
+          element: &lt;PageFactory componentName=&quot;TRANSACTION_BATCH_PAYMENTS&quot; /&gt;,
+        },
+        {
+          path: &#x27;refunds&#x27;,
+          element: &lt;PageFactory componentName=&quot;TRANSACTION_REFUNDS&quot; /&gt;,
+        },
+        {
+          path: &#x27;batch-cancel-payments&#x27;,
+          element: (
+            &lt;PageFactory componentName=&quot;TRANSACTION_BATCH_CANCEL_PAYMENTS&quot; /&gt;
+          ),
+        },
+        {
+          path: &#x27;*&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;all-payments&quot; /&gt;,
+        },
+        {
+          path: &#x27;&#x27;,
+          element: &lt;NavigateWithSearchParam path=&quot;all-payments&quot; /&gt;,
+        },
+      ],
+    },
+    {
+      path: &#x27;/transactions/payments/all-payments/:paymentId/details&#x27;,
+      element: &lt;PageFactory componentName=&quot;TRANSACTION_DETAILS&quot; /&gt;,
+    },
+  ]);
+
+  const planRoutes = useRoutes([
+    { path: &#x27;plans&#x27;, element: &lt;PageFactory componentName=&quot;PLANS&quot; /&gt; },
+  ]);
+
+  const settingsRoutes = useRoutes([
+    {
+      path: &#x27;settings/*&#x27;,
+      element: &lt;SettingsLayout /&gt;,
+      children: [
+        {
+          path: &#x27;payment-methods&#x27;,
+          element: &lt;PageFactory componentName=&quot;PAYMENT_METHODS&quot; /&gt;,
+        },
+        {
+          path: &#x27;email-notifications&#x27;,
+          element: &lt;PageFactory componentName=&quot;EMAIL_NOTIFICATIONS&quot; /&gt;,
+        },
+        {
+          path: &#x27;bank-accounts&#x27;,
+          element: &lt;PageFactory componentName=&quot;BANK_ACCOUNTS&quot; /&gt;,
+        },
+        {
+          path: &#x27;preferences&#x27;,
+          element: &lt;PageFactory componentName=&quot;PREFERENCES&quot; /&gt;,
+        },
+      ],
+    },
+  ]);
+
+  const merchantExternalModuleRoutes = useRoutes([
+    // payment-methods?env=test
+    { path: &#x27;reports&#x27;, element: &lt;PageFactory componentName=&quot;REPORTS&quot; /&gt; },
+    {
+      path: &#x27;easy-split/vendors/easy-split-details/*&#x27;,
+      element: &lt;PageFactory componentName=&quot;EASY_SPLIT_DETAILS&quot; /&gt;,
+    },
+    {
+      path: &#x27;easy-split/vendors/*&#x27;,
+      element: &lt;PageFactory componentName=&quot;EASY_SPLIT&quot; /&gt;,
+    },
+    {
+      path: &#x27;easy-split/*&#x27;,
+      element: &lt;NavigateWithSearchParam path=&quot;/easy-split/vendors&quot; /&gt;,
+    },
+
+    {
+      path: &#x27;settlements/*&#x27;,
+      element: &lt;PageFactory componentName=&quot;SETTLEMENTS&quot; /&gt;,
+    },
+  ]);
+
+  useEffect(() =&gt; {
+    setActiveSidebarItem(findActiveSideBarItem());
+  }, [location]);
+
+  if (userObj)
+    return (
+      &lt;BaseLayout&gt;
+        &lt;ShellV2.MainLayout&gt;
+          &lt;Conditional if={sidebarEnabled}&gt;
+            &lt;ShellV2.MainLayout.Sidebar
+              activeItem={activeSidebarItem}
+              sidebarItems={sideBarItems}
+              onMenuItemClick={(selectedItem: string) =&gt; {
+                handleItemClick(selectedItem);
+                // handleProductSidebarClick(selectedItem);
+              }}
+            /&gt;
+          &lt;/Conditional&gt;
+          &lt;ShellV2.MainLayout.MainContent&gt;
+            &lt;ErrorBoundary&gt;
+              {isProductStatusFetched &amp;&amp;
+                isSubscriptionProductEnabled !== undefined &amp;&amp; (
+                  &lt;&gt;
+                    {!isSubscriptionProductEnabled &amp;&amp; env === &#x27;prod&#x27; ? (
+                      &lt;Routes&gt;
+                        &lt;Route
+                          path=&quot;subscriptions&quot;
+                          element={&lt;PageFactory componentName=&quot;PITCH&quot; /&gt;}
+                        /&gt;
+                        &lt;Route
+                          path=&quot;*&quot;
+                          element={
+                            &lt;Navigate
+                              to=&quot;subscriptions&quot;
+                              state={{ from: location }}
+                            /&gt;
+                          }
+                        /&gt;
+                      &lt;/Routes&gt;
+                    ) : (
+                      &lt;&gt;
+                        {subscriptionRoutes}
+                        {transactionRoutes}
+                        {planRoutes}
+                        {merchantExternalModuleRoutes}
+                        {settingsRoutes}
+                        &lt;Routes&gt;
+                          &lt;Route
+                            path=&quot;&quot;
+                            element={
+                              &lt;NavigateWithSearchParam path=&quot;subscriptions&quot; /&gt;
+                            }
+                          /&gt;
+                        &lt;/Routes&gt;
+                      &lt;/&gt;
+                    )}
+                  &lt;/&gt;
+                )}
+            &lt;/ErrorBoundary&gt;
+          &lt;/ShellV2.MainLayout.MainContent&gt;
+        &lt;/ShellV2.MainLayout&gt;
+      &lt;/BaseLayout&gt;
+    );
+
+  // Show Error Boundary
+  return &lt;&gt;&lt;/&gt;;
+};
+
+export default SubscriptionModule;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:17,&quot;text&quot;:&quot;CashFreeGlobalStyle&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;GlobalStyle&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;BentoLayoutTypes&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:7,&quot;text&quot;:&quot;Analytics&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:9,&quot;text&quot;:&quot;AuthContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:9,&quot;text&quot;:&quot;MerchantContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:9,&quot;text&quot;:&quot;MerchantDetailsContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:9,&quot;text&quot;:&quot;ProductContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:55,&quot;character&quot;:10,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:55,&quot;character&quot;:15,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:25,&quot;text&quot;:&quot;merchantProductStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:10,&quot;text&quot;:&quot;isProductStatusFetched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:34,&quot;text&quot;:&quot;productsStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:10,&quot;text&quot;:&quot;merchantDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:35,&quot;text&quot;:&quot;productsStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:6,&quot;text&quot;:&quot;Analytics&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:16,&quot;text&quot;:&quot;init&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:8,&quot;text&quot;:&quot;token&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:15,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:23,&quot;text&quot;:&quot;cfToken&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:31,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:36,&quot;text&quot;:&quot;token&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:58,&quot;text&quot;:&quot;productsStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:84,&quot;character&quot;:27,&quot;text&quot;:&quot;menuSelected&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:22,&quot;text&quot;:&quot;menuSelected&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:8,&quot;text&quot;:&quot;sideBarItems&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:36,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:281,&quot;character&quot;:6,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:284,&quot;character&quot;:9,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:284,&quot;character&quot;:17,&quot;text&quot;:&quot;MainLayout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:337,&quot;character&quot;:10,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:337,&quot;character&quot;:18,&quot;text&quot;:&quot;MainLayout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:294,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:14,&quot;text&quot;:&quot;sidebarItems&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:28,&quot;text&quot;:&quot;sideBarItems&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:286,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:286,&quot;character&quot;:21,&quot;text&quot;:&quot;MainLayout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:286,&quot;character&quot;:32,&quot;text&quot;:&quot;Sidebar&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:295,&quot;character&quot;:11,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:295,&quot;character&quot;:19,&quot;text&quot;:&quot;MainLayout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:295,&quot;character&quot;:30,&quot;text&quot;:&quot;MainContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:336,&quot;character&quot;:12,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:336,&quot;character&quot;:20,&quot;text&quot;:&quot;MainLayout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:336,&quot;character&quot;:31,&quot;text&quot;:&quot;MainContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:297,&quot;character&quot;:15,&quot;text&quot;:&quot;isProductStatusFetched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/SubscriptionModule.tsx&quot;,&quot;line&quot;:300,&quot;character&quot;:54,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

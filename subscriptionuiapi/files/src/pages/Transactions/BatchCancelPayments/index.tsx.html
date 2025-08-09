@@ -1,0 +1,478 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Transactions/BatchCancelPayments/index.tsx</td><td class="">88.09%</td><td class="">80%</td><td class="">613</td><td class="">540</td><td class="">73</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import {
+  AlertModal,
+  Popup,
+  Icon,
+  // SampleFileDropdown,
+  Button,
+  Conditional,
+  Text,
+  UploadFileModal,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import BulkRecordsFileUploadSuccessModal from &#x27;components/BulkRecordsFileUploadSuccessModal&#x27;;
+import DashboardFilters from &#x27;components/DashboardFilters&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import PageDescription from &#x27;components/PageDescription&#x27;;
+import PaginatedTable from &#x27;components/PaginatedTable&#x27;;
+import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { SyntheticEvent, useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { useNavigate } from &#x27;react-router&#x27;;
+import { StyledDashBoardWrapper, StyledTabCTAWrapper } from &#x27;styles/common&#x27;;
+import { trimStringNullSafe } from &#x27;utils/common&#x27;;
+import {
+  UPLOAD_FILE_CHECKLIST,
+  UPLOAD_FILE_SIZE,
+  KNOW_MORE_URLS,
+} from &#x27;utils/constants&#x27;;
+import {
+  formatEndDateRangeFilter,
+  formatStartDateRangeFilter,
+} from &#x27;utils/date&#x27;;
+import { countPages, switchPage } from &#x27;utils/pagination&#x27;;
+import {
+  UploadFileActions,
+  FILE_STATUS,
+  FileSearchParam,
+} from &#x27;../../../@types/batch-file&#x27;;
+import { DateFilterType } from &#x27;../../../@types/types&#x27;;
+import {
+  BATCH_CANCEL_PAYMENTS_FILTER_ACCORDION,
+  BATCH_CANCEL_PAYMENTS_ROW_DATA,
+  COLUMN_ID,
+  wrapBatchCancelPaymentsActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import { useBatchCancelPaymentsSlice } from &#x27;./slice&#x27;;
+import {
+  selectBatchCancelPayments,
+  selectBatchCancelPaymentsFilter,
+  selectRecordsStatus,
+} from &#x27;./slice/selectors&#x27;;
+
+const BatchCancelPayments = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { actions } = useBatchCancelPaymentsSlice();
+  const dispatch = useAppDispatch();
+
+  const batchCancelPaymentsActions = wrapBatchCancelPaymentsActionsWithAuth(
+    dispatch,
+    useBatchCancelPaymentsSlice().actions,
+    auth,
+  );
+
+  const batchCancelPayments = useAppSelector(selectBatchCancelPayments);
+  const filterData = useAppSelector(selectBatchCancelPaymentsFilter);
+  const records = useAppSelector(selectRecordsStatus);
+
+  const checkedBoxesFilterState = filterData.checkedBoxes.reduce(
+    (obj: any, item: FILE_STATUS) =&gt; ({ ...obj, [item]: true }),
+    {},
+  );
+
+  const subQueryParams = (index?: number, limit?: number) =&gt; {
+    return {
+      index: index === 0 ? 0 : index || batchCancelPayments.index,
+      limit: limit || batchCancelPayments.limit,
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId
+          ? filterData.searchText
+          : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName
+          ? filterData.searchText
+          : &#x27;&#x27;,
+      fileStatus: filterData.checkedBoxes.filter(
+        (item) =&gt; item.indexOf(&#x27;:&#x27;) === -1,
+      ),
+      startDate: formatStartDateRangeFilter(filterData.dateRange.range[0]),
+      endDate: formatEndDateRangeFilter(filterData.dateRange.range[1]),
+    };
+  };
+
+  const initialFilterState = {
+    ...(filterData.searchText !== &#x27;&#x27;
+      ? { searchText: filterData.searchText }
+      : {}),
+    ...checkedBoxesFilterState,
+  };
+  const [filterState, setFilterState] = useState(initialFilterState);
+
+  const [uploadBatchCancelPaymentsModal, setUploadBatchCancelPaymentsModal] =
+    useState(false);
+  const [
+    successUploadBatchCancelPaymentsModal,
+    setSuccessUploadBatchCancelPaymentsModal,
+  ] = useState(false);
+  const [
+    errorUploadBatchCancelPaymentsModal,
+    setErrorUploadBatchCancelPaymentsModal,
+  ] = useState(false);
+
+  const [
+    proceedUploadBatchCancelPaymentsModal,
+    setProceedUploadBatchCancelPaymentsModal,
+  ] = useState(false);
+
+  useEffect(() =&gt; {
+    batchCancelPaymentsActions.fetchBatchCancelPayments(subQueryParams());
+  }, []);
+
+  const totalPages = countPages(
+    batchCancelPayments.totalBatchCancelPaymentsCount,
+    batchCancelPayments.limit,
+  );
+
+  const onRowClick = (subReferenceId: number) =&gt; {
+    // Do Nothing
+  };
+
+  const onTimeRangeSelect = (newDateRangeValue: DateFilterType) =&gt; {
+    batchCancelPaymentsActions.storeIndex(0);
+    batchCancelPaymentsActions.storeDateRange({
+      dateRangeValue: newDateRangeValue,
+    });
+    batchCancelPaymentsActions.fetchBatchCancelPayments({
+      ...subQueryParams(0),
+      startDate: formatStartDateRangeFilter(newDateRangeValue.range[0]),
+      endDate: formatEndDateRangeFilter(newDateRangeValue.range[1]),
+    });
+  };
+
+  const onSearchDropDownChange = (value: string) =&gt; {
+    batchCancelPaymentsActions.storeSearchParam(value);
+  };
+
+  const onApply = (appliedFilters: any) =&gt; {
+    const selectedCheckbox: string[] = [];
+    const searchText = trimStringNullSafe(appliedFilters.searchText);
+    BATCH_CANCEL_PAYMENTS_FILTER_ACCORDION[0].checkboxes.forEach((checkbox) =&gt; {
+      if (appliedFilters[checkbox.key]) {
+        selectedCheckbox.push(checkbox.key);
+      }
+    });
+    if (searchText !== &#x27;&#x27;) {
+      selectedCheckbox.push(`${filterData.searchParam}: ${searchText}`);
+    }
+    setFilterState(appliedFilters);
+    batchCancelPaymentsActions.storeIndex(0);
+    batchCancelPaymentsActions.storeBatchCancelPaymentsFilterStates(
+      selectedCheckbox,
+    );
+    batchCancelPaymentsActions.storeSearchText(searchText);
+    batchCancelPaymentsActions.fetchBatchCancelPayments({
+      ...subQueryParams(0),
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId ? searchText : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName ? searchText : &#x27;&#x27;,
+      fileStatus: selectedCheckbox.filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1),
+    });
+  };
+
+  const handleChipsRemove = (key: FILE_STATUS) =&gt; {
+    const selectedChips = filterData.checkedBoxes.filter((item: any) =&gt; {
+      if (item === key &amp;&amp; key.indexOf(&#x27;:&#x27;) !== -1) {
+        delete filterState[&#x27;searchText&#x27;];
+        setFilterState(filterState);
+        batchCancelPaymentsActions.storeSearchText(&#x27;&#x27;);
+        return false;
+      } else if (item === key) {
+        const makeFalse: { key: string; label: string }[] =
+          BATCH_CANCEL_PAYMENTS_FILTER_ACCORDION[0].checkboxes.filter(
+            (item) =&gt; item.key === key,
+          );
+        const checkboxToNegate = makeFalse[0].key;
+        delete filterState[checkboxToNegate];
+        setFilterState(filterState);
+        return false;
+      } else {
+        return true;
+      }
+    });
+    batchCancelPaymentsActions.storeIndex(0);
+    batchCancelPaymentsActions.storeBatchCancelPaymentsFilterStates(
+      selectedChips,
+    );
+    batchCancelPaymentsActions.fetchBatchCancelPayments({
+      ...subQueryParams(0),
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId
+          ? filterState.searchText
+          : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName
+          ? filterState.searchText
+          : &#x27;&#x27;,
+      fileStatus: selectedChips
+        .filter((item: any) =&gt; item.indexOf(&#x27;:&#x27;) === -1)
+        .map((i: string) =&gt; i.toUpperCase()),
+    });
+  };
+
+  const onPageChange = (type: any) =&gt; {
+    const newPage = switchPage(type, batchCancelPayments.index + 1);
+    batchCancelPaymentsActions.fetchBatchCancelPayments({
+      ...subQueryParams(newPage - 1),
+    });
+    batchCancelPaymentsActions.storeIndex(newPage - 1);
+  };
+
+  const onLimitChange = (e: any, data: any) =&gt; {
+    batchCancelPaymentsActions.fetchBatchCancelPayments(
+      subQueryParams(0, data.value),
+    );
+    batchCancelPaymentsActions.storeLimit(data.value);
+    batchCancelPaymentsActions.storeIndex(0);
+  };
+
+  const handleSampleFileDownloadBatchCancelPayments = (type: string) =&gt; {
+    batchCancelPaymentsActions.fetchBatchCancelPaymentSampleFile({
+      type: type,
+      successCb: (link: string) =&gt; {
+        window.open(link, &#x27;Download&#x27;);
+      },
+    });
+  };
+
+  const handleUploadBatchCancelPaymentsCTAClick = () =&gt; {
+    setUploadBatchCancelPaymentsModal(true);
+  };
+
+  const handleResponseUploadBatchCancelPayments = () =&gt; {};
+
+  const handleUploadBatchCancelPaymentsModalConfirm = (
+    payload: any,
+    controller: any,
+  ) =&gt; {
+    const fileData = new FormData();
+    fileData.append(&#x27;file&#x27;, payload.file);
+
+    batchCancelPaymentsActions.uploadBatchCancelPayments({
+      fileData: fileData,
+      fileType: &#x27;CANCEL_CHARGE&#x27;,
+      successCb: () =&gt; {
+        setUploadBatchCancelPaymentsModal(false);
+        setSuccessUploadBatchCancelPaymentsModal(true);
+      },
+      errorCb: () =&gt; {
+        setUploadBatchCancelPaymentsModal(false);
+        setErrorUploadBatchCancelPaymentsModal(true);
+      },
+    });
+  };
+  const handleUploadBatchCancelPaymentsModalCancel = () =&gt; {
+    setUploadBatchCancelPaymentsModal(false);
+  };
+
+  const handleSuccessUploadBatchCancelPaymentsModalConfirm = () =&gt; {
+    batchCancelPaymentsActions.proceedUploadBatchCancelPayments({
+      body: {
+        action: UploadFileActions.PROCESS,
+        fileId: records.fileId,
+      },
+      successCb: () =&gt; {
+        setSuccessUploadBatchCancelPaymentsModal(false);
+        setProceedUploadBatchCancelPaymentsModal(true);
+      },
+      errorCb: () =&gt; {
+        setSuccessUploadBatchCancelPaymentsModal(false);
+        setProceedUploadBatchCancelPaymentsModal(true);
+      },
+    });
+  };
+
+  const handleSuccessUploadBatchCancelPaymentsModalClose = () =&gt; {
+    if (records.fileStatus === FILE_STATUS.ACTION_REQUIRED) {
+      batchCancelPaymentsActions.proceedUploadBatchCancelPayments({
+        body: {
+          action: UploadFileActions.CANCEL,
+          fileId: records.fileId,
+        },
+        successCb: () =&gt; {
+          setSuccessUploadBatchCancelPaymentsModal(false);
+          batchCancelPaymentsActions.fetchBatchCancelPayments(subQueryParams());
+        },
+        errorCb: () =&gt; {
+          setSuccessUploadBatchCancelPaymentsModal(false);
+        },
+      });
+    } else {
+      setSuccessUploadBatchCancelPaymentsModal(false);
+      batchCancelPaymentsActions.fetchBatchCancelPayments(subQueryParams());
+    }
+  };
+
+  const handleDownloadErrorLog = () =&gt; {
+    batchCancelPaymentsActions.downloadErrorLog({
+      fileId: records.fileId,
+      successCb: (link: string) =&gt; {
+        window.open(link, &#x27;Download&#x27;);
+      },
+    });
+  };
+
+  const handleProceedUploadBatchCancelPaymentsModalClose = () =&gt; {
+    setProceedUploadBatchCancelPaymentsModal(false);
+    batchCancelPaymentsActions.fetchBatchCancelPayments(subQueryParams());
+  };
+
+  const handleDownloadProcessedFile = (e: SyntheticEvent, row: any) =&gt; {
+    batchCancelPaymentsActions.downloadResponseFile({ fileId: row.fileId });
+  };
+
+  const FORMATTED_COLUMN_ID = [
+    ...COLUMN_ID,
+    {
+      accessorKey: &#x27;actions&#x27;,
+      header: &#x27;Actions&#x27;,
+      content: (row: any) =&gt; (
+        &lt;Conditional
+          if={
+            row.fileStatus === FILE_STATUS.CANCELLED ||
+            row.fileStatus === FILE_STATUS.COMPLETED
+          }
+        &gt;
+          &lt;Popup
+            content=&quot;Download&quot;
+            trigger={
+              &lt;span
+                className=&quot;table-cta-item&quot;
+                onClick={(e: SyntheticEvent) =&gt;
+                  handleDownloadProcessedFile(e, row)
+                }
+              &gt;
+                &lt;Icon name=&quot;download&quot; /&gt;
+              &lt;/span&gt;
+            }
+          /&gt;
+        &lt;/Conditional&gt;
+      ),
+    },
+  ];
+
+  const NO_RECORDS = {
+    text: &#x27;No Batch payments Found&#x27;,
+    description: &#x27; &#x27;,
+    icon: &lt;Icon name=&quot;noRecordsTableIcon&quot; /&gt;,
+    action: (
+      &lt;Button
+        primary
+        data-event-name=&quot;&quot;
+        onClick={handleUploadBatchCancelPaymentsCTAClick}
+      &gt;
+        {t(&#x27;btn.uploadFile&#x27;)}
+      &lt;/Button&gt;
+    ),
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Loader active={batchCancelPayments.loading} /&gt;
+      &lt;PageDescription
+        text={t(&#x27;header.batchCancelPaymentsPage&#x27;)}
+        knowMoreUrl={KNOW_MORE_URLS.batchCancelPaymentsPage_doc}
+      /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;DashboardFilters
+          filterState={filterState}
+          reduxFilterState={filterData}
+          accordionData={BATCH_CANCEL_PAYMENTS_FILTER_ACCORDION}
+          searchOptions={Object.values(FileSearchParam)}
+          initialDateRangeValue={filterData.dateRange}
+          onTimeRangeSelect={onTimeRangeSelect}
+          onSearchDropDownChange={onSearchDropDownChange}
+          onApply={onApply}
+          handleChipsRemove={handleChipsRemove}
+        /&gt;
+        &lt;StyledTabCTAWrapper className=&quot;tab-cta-wrapper&quot;&gt;
+          {/* &lt;SampleFileDropdown
+          onDownloadClick={handleSampleFileDownloadBatchCancelPayments}
+        /&gt; */}
+          {/* Does not support disabling XLSX file, hence replaced with regular button implementation */}
+          &lt;Button
+            link
+            onClick={() =&gt; handleSampleFileDownloadBatchCancelPayments(&#x27;CSV&#x27;)}
+          &gt;
+            Download Sample File
+          &lt;/Button&gt;
+          &lt;Button
+            primary
+            data-event-name=&quot;&quot;
+            onClick={handleUploadBatchCancelPaymentsCTAClick}
+          &gt;
+            {t(&#x27;btn.uploadFile&#x27;)}
+          &lt;/Button&gt;
+        &lt;/StyledTabCTAWrapper&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+      &lt;PaginatedTable
+        data={batchCancelPayments.batchCancelPaymentFiles}
+        limit={batchCancelPayments.limit}
+        hasPrev={batchCancelPayments.index + 1 !== 1}
+        hasNext={batchCancelPayments.index + 1 !== totalPages}
+        totalCount={batchCancelPayments.totalBatchCancelPaymentsCount}
+        currentPage={batchCancelPayments.index + 1}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+        tableHeading={FORMATTED_COLUMN_ID}
+        noRecords={NO_RECORDS}
+      /&gt;
+      &lt;Conditional if={uploadBatchCancelPaymentsModal}&gt;
+        &lt;UploadFileModal
+          sizeLimit={UPLOAD_FILE_SIZE}
+          checkList={UPLOAD_FILE_CHECKLIST}
+          modalTitle=&quot;Upload Batch Payments&quot;
+          onResponse={handleResponseUploadBatchCancelPayments}
+          onFileUpload={handleUploadBatchCancelPaymentsModalConfirm}
+          onClose={handleUploadBatchCancelPaymentsModalCancel}
+          onSampleFileClick={handleSampleFileDownloadBatchCancelPayments}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={successUploadBatchCancelPaymentsModal}&gt;
+        &lt;BulkRecordsFileUploadSuccessModal
+          onConfirm={handleSuccessUploadBatchCancelPaymentsModalConfirm}
+          onClose={handleSuccessUploadBatchCancelPaymentsModalClose}
+          onDownloadErrorLog={handleDownloadErrorLog}
+          records={records}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={errorUploadBatchCancelPaymentsModal}&gt;
+        &lt;AlertModal
+          type=&quot;danger&quot;
+          title=&quot;File Upload Failed&quot;
+          onClose={() =&gt; setErrorUploadBatchCancelPaymentsModal(false)}
+        &gt;
+          &lt;Text color=&quot;bodyLight&quot;&gt;{records.message}&lt;/Text&gt;
+        &lt;/AlertModal&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={proceedUploadBatchCancelPaymentsModal}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title=&quot;File Uploaded Successfully&quot;
+          onClose={handleProceedUploadBatchCancelPaymentsModalClose}
+        &gt;&lt;/AlertModal&gt;
+      &lt;/Conditional&gt;
+    &lt;/&gt;
+  );
+};
+
+export default BatchCancelPayments;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:2,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:2,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:2,&quot;text&quot;:&quot;UploadFileModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:50,&quot;character&quot;:38,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:51,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:61,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:8,&quot;text&quot;:&quot;checkedBoxesFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:5,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:43,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:8,&quot;text&quot;:&quot;initialFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:7,&quot;text&quot;:&quot;checkedBoxesFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:9,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:49,&quot;text&quot;:&quot;initialFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:146,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:42,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:57,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:10,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:157,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:58,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:175,&quot;character&quot;:10,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:176,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:177,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:180,&quot;character&quot;:17,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:186,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:187,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:6,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:12,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:24,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:203,&quot;character&quot;:6,&quot;text&quot;:&quot;fileName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:205,&quot;character&quot;:12,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:205,&quot;character&quot;:24,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:17,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:31,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:36,&quot;text&quot;:&quot;indexOf&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:213,&quot;character&quot;:24,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:31,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:221,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:221,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:223,&quot;character&quot;:24,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:223,&quot;character&quot;:29,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:225,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:225,&quot;character&quot;:47,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:245,&quot;character&quot;:4,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:4,&quot;text&quot;:&quot;controller&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:249,&quot;character&quot;:28,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:249,&quot;character&quot;:36,&quot;text&quot;:&quot;file&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:320,&quot;character&quot;:58,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:54,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:62,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:66,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:329,&quot;character&quot;:16,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:332,&quot;character&quot;:12,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:332,&quot;character&quot;:16,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:333,&quot;character&quot;:12,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:333,&quot;character&quot;:16,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:349,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:342,&quot;character&quot;:49,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:365,&quot;character&quot;:8,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:378,&quot;character&quot;:10,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:378,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:398,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:405,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:430,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:438,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:446,&quot;character&quot;:10,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:53,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:454,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/index.tsx&quot;,&quot;line&quot;:453,&quot;character&quot;:11,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

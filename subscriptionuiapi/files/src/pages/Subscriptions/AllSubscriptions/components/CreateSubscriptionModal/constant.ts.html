@@ -1,0 +1,920 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constant.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts</td><td class="">98.46%</td><td class="">80%</td><td class="">716</td><td class="">705</td><td class="">11</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { addDays, isBefore } from &#x27;date-fns&#x27;;
+import * as Yup from &#x27;yup&#x27;;
+
+// Utils &amp; Types
+import { SubscriptionType } from &#x27;../../../../../@types/types&#x27;;
+import { format_ddMMMyyyy } from &#x27;utils/date&#x27;;
+
+const nameRegExp = /^[\w\d _.-]*$/;
+
+// Email Regex while allows alphanumeric characters, underscore, dot, dash.
+// But does not allow leading/trailing/consecutive dot, dash, underscore.
+const emailRegExp =
+  /^[a-zA-Z0-9]+([._-][a-zA-Z0-9]+)*@[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*\.[a-zA-Z]{2,}$/;
+
+const phoneRegExp = /^[6-9][0-9]{9}$/;
+const urlRegExp =
+  /^((https?|ftp):\/\/)?(www.)?(((([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(%[\da-f]{2})|[!\$&amp;&#x27;\(\)\*\+,;=]|:)*@)?(((\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5]))|((([a-z]|\d|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(([a-z]|\d|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])*([a-z]|\d|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])))\.)+(([a-z]|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(([a-z]|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])*([a-z]|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])))\.?)(:\d*)?)(\/((([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(%[\da-f]{2})|[!\$&amp;&#x27;\(\)\*\+,;=]|:|@)+(\/(([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(%[\da-f]{2})|[!\$&amp;&#x27;\(\)\*\+,;=]|:|@)*)*)?)?(\?((([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(%[\da-f]{2})|[!\$&amp;&#x27;\(\)\*\+,;=]|:|@)|[\uE000-\uF8FF]|\/|\?)*)?(\#((([a-z]|\d|-|\.|_|~|[\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])|(%[\da-f]{2})|[!\$&amp;&#x27;\(\)\*\+,;=]|:|@)|\/|\?)*)?$/i;
+const subscriptionIdRegExp = /^[\w\d ._-]+$/;
+
+const dateRegExp =
+  /^(0[1-9]|[1-2][0-9]|3[0-1])\s?\/\s?(0[1-9]|1[0-2])\s?\/\s?(19|20)\d{2}$/;
+
+const validationSchemaStep1 = (t: Function) =&gt;
+  Yup.object({
+    name: Yup.string()
+      .matches(nameRegExp, t(&#x27;validation.name&#x27;))
+      .max(200, t(&#x27;validation.200&#x27;))
+      .trim(),
+    emailId: Yup.string()
+      .matches(emailRegExp, t(&#x27;validation.emailId&#x27;))
+      .required(t(&#x27;validation.required&#x27;))
+      .trim(),
+    phoneNo: Yup.string()
+      .matches(phoneRegExp, t(&#x27;validation.phoneNo&#x27;))
+      .required(t(&#x27;validation.required&#x27;))
+      .trim(),
+    subscriptionId: Yup.string()
+      .max(250, t(&#x27;validation.250&#x27;))
+      .matches(subscriptionIdRegExp, t(&#x27;validation.subscriptionId&#x27;))
+      .required(t(&#x27;validation.required&#x27;))
+      .trim(),
+  });
+
+const validationSchemaStep2 = (t: Function, expiryOption: string) =&gt;
+  Yup.object({
+    planId: Yup.string()
+      .matches(/^[A-Za-z0-9 _.-]*$/, t(&#x27;validation.regex.planID&#x27;))
+      .max(40, t(&#x27;validation.planID&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    planName: Yup.string()
+      .matches(/^[A-Za-z0-9 _.:#&amp;,-]*$/, t(&#x27;validation.regex.planName&#x27;))
+      .max(40, t(&#x27;validation.planName&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    type: Yup.string(),
+    maxAmount: Yup.number()
+      .positive(t(&#x27;validation.positiveNumber&#x27;))
+      .min(1, t(&#x27;validation.minAmount&#x27;))
+      .max(10000000, t(&#x27;validation.maxAmount&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    amount: Yup.number().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.number()
+        .positive(t(&#x27;validation.positiveNumber&#x27;))
+        .min(1, t(&#x27;validation.minAmount&#x27;))
+        .max(Yup.ref(&#x27;maxAmount&#x27;), t(&#x27;validation.amount&#x27;))
+        .required(t(&#x27;validation.required&#x27;))
+        .typeError(t(&#x27;validation.positiveNumber&#x27;)),
+      otherwise: Yup.number().notRequired(),
+    }),
+    immediateCharges: Yup.number()
+      .min(1, t(&#x27;validation.minAmount&#x27;))
+      .nullable()
+      .notRequired(),
+
+    intervals: Yup.number().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.number()
+        .max(20, t(&#x27;validation.intervals&#x27;))
+        .required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.number().notRequired(),
+    }),
+    intervalType: Yup.string().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.string().required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.string().notRequired(),
+    }),
+    firstChargeDate: Yup.date().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.date()
+        .required(t(&#x27;validation.required&#x27;))
+        .test({
+          name: &#x27;max-fcd&#x27;,
+          exclusive: false,
+          params: {},
+          message: t(&#x27;validation.firstChargeDate&#x27;),
+          test: function (value: Date | undefined) {
+            if (value === undefined) return true;
+            if (expiryOption === &#x27;On&#x27;) {
+              if (this.parent.expiresOn === undefined) return true;
+              return isBefore(value, this.parent.expiresOn);
+            } else return true;
+          },
+        })
+        .min(
+          addDays(new Date().setHours(0, 0, 0, 0), 2),
+          t(&#x27;validation.minFirstChargeDate&#x27;) +
+            format_ddMMMyyyy(addDays(new Date().setHours(0, 0, 0, 0), 2)),
+        ),
+      otherwise: Yup.date().notRequired(),
+    }),
+    expiresOn: Yup.date().test({
+      name: &#x27;req-exp-option&#x27;,
+      exclusive: false,
+      params: {},
+      message: t(&#x27;validation.required&#x27;),
+      test: function (value: Date | undefined) {
+        if (expiryOption === &#x27;On&#x27;) return value !== undefined;
+        else return true;
+      },
+    }),
+    maxCycles: Yup.number().notRequired(),
+    returnUrl: Yup.string().matches(urlRegExp, t(&#x27;validation.regex.returnUrl&#x27;)),
+    accountNumber: Yup.string().when(&#x27;tpvEnabled&#x27;, {
+      is: true,
+      then: Yup.string().required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.string().notRequired(),
+    }),
+    accountHolderName: Yup.string().when(&#x27;tpvEnabled&#x27;, {
+      is: true,
+      then: Yup.string().required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.string().notRequired(),
+    }),
+  });
+
+const validatePeriodic = (value: any, type: SubscriptionType) =&gt; {
+  if (type === SubscriptionType.PERIODIC) return value;
+  return null;
+};
+
+const EXPIRY_RADIO_DATA = (t: Function) =&gt; {
+  return {
+    fieldLabel: t(&#x27;label.subscriptionEnds&#x27;),
+    radioOptions: [
+      {
+        label: t(&#x27;label.on&#x27;),
+        value: t(&#x27;label.on&#x27;),
+      },
+      {
+        label: t(&#x27;label.untilCancelled&#x27;),
+        value: t(&#x27;label.untilCancelled&#x27;),
+      },
+    ],
+  };
+};
+
+const TPV_FIELDS_ARRAY = [
+  &#x27;accountHolderName&#x27;,
+  &#x27;accountNumber&#x27;,
+  &#x27;ifsc&#x27;,
+  &#x27;accountType&#x27;,
+  &#x27;bankId&#x27;,
+];
+
+const accountTypeRadioData = {
+  fieldLabel: &#x27;Account Type&#x27;,
+  radioOptions: [
+    {
+      label: &#x27;Savings&#x27;,
+      name: &#x27;Savings&#x27;,
+      value: &#x27;SAVINGS&#x27;,
+    },
+    {
+      label: &#x27;Current&#x27;,
+      name: &#x27;Current&#x27;,
+      value: &#x27;CURRENT&#x27;,
+    },
+  ],
+};
+
+const bankIdentifierRadioData = {
+  fieldLabel: &#x27;Select a Bank Identifier&#x27;,
+  radioOptions: [
+    {
+      label: &#x27;Bank Name&#x27;,
+      name: &#x27;Bank Name&#x27;,
+      value: &#x27;Bank Name&#x27;,
+    },
+    {
+      label: &#x27;IFSC&#x27;,
+      name: &#x27;IFSC&#x27;,
+      value: &#x27;IFSC&#x27;,
+    },
+  ],
+};
+
+export {
+  EXPIRY_RADIO_DATA,
+  validatePeriodic,
+  validationSchemaStep1,
+  validationSchemaStep2,
+  TPV_FIELDS_ARRAY,
+  accountTypeRadioData,
+  bankIdentifierRadioData,
+};
+
+export const validCurrencies = [
+  {
+    key: &#x27;INR&#x27;,
+    text: &#x27;INR (₹)&#x27;,
+    value: &#x27;INR&#x27;,
+  },
+  {
+    key: &#x27;USD&#x27;,
+    text: &#x27;USD ($)&#x27;,
+    value: &#x27;USD&#x27;,
+  },
+  {
+    key: &#x27;GBP&#x27;,
+    text: &#x27;GBP (£)&#x27;,
+    value: &#x27;GBP&#x27;,
+  },
+  {
+    key: &#x27;THB&#x27;,
+    text: &#x27;THB (฿)&#x27;,
+    value: &#x27;THB&#x27;,
+  },
+  {
+    key: &#x27;AED&#x27;,
+    text: &#x27;AED (د.إ)&#x27;,
+    value: &#x27;AED&#x27;,
+  },
+  {
+    key: &#x27;EUR&#x27;,
+    text: &#x27;EUR (€)&#x27;,
+    value: &#x27;EUR&#x27;,
+  },
+  {
+    key: &#x27;AUD&#x27;,
+    text: &#x27;AUD ($)&#x27;,
+    value: &#x27;AUD&#x27;,
+  },
+  {
+    key: &#x27;CNY&#x27;,
+    text: &#x27;CNY (¥)&#x27;,
+    value: &#x27;CNY&#x27;,
+  },
+  {
+    key: &#x27;LKR&#x27;,
+    text: &#x27;LKR (Rs)&#x27;,
+    value: &#x27;LKR&#x27;,
+  },
+  {
+    key: &#x27;MYR&#x27;,
+    text: &#x27;MYR (RM)&#x27;,
+    value: &#x27;MYR&#x27;,
+  },
+  {
+    key: &#x27;VND&#x27;,
+    text: &#x27;VND (₫)&#x27;,
+    value: &#x27;VND&#x27;,
+  },
+  {
+    key: &#x27;SGD&#x27;,
+    text: &#x27;SGD ($)&#x27;,
+    value: &#x27;SGD&#x27;,
+  },
+  {
+    key: &#x27;SAR&#x27;,
+    text: &#x27;SAR (ر.س)&#x27;,
+    value: &#x27;SAR&#x27;,
+  },
+  {
+    key: &#x27;ZAR&#x27;,
+    text: &#x27;ZAR (R)&#x27;,
+    value: &#x27;ZAR&#x27;,
+  },
+  {
+    key: &#x27;CHF&#x27;,
+    text: &#x27;CHF (CHf)&#x27;,
+    value: &#x27;CHF&#x27;,
+  },
+  {
+    key: &#x27;CAD&#x27;,
+    text: &#x27;CAD ($)&#x27;,
+    value: &#x27;CAD&#x27;,
+  },
+  {
+    key: &#x27;NPR&#x27;,
+    text: &#x27;NPR (Rs)&#x27;,
+    value: &#x27;NPR&#x27;,
+  },
+  {
+    key: &#x27;OMR&#x27;,
+    text: &#x27;OMR (ر.ع.)&#x27;,
+    value: &#x27;OMR&#x27;,
+  },
+  {
+    key: &#x27;HKD&#x27;,
+    text: &#x27;HKD ($)&#x27;,
+    value: &#x27;HKD&#x27;,
+  },
+  {
+    key: &#x27;BDT&#x27;,
+    text: &#x27;BDT (৳)&#x27;,
+    value: &#x27;BDT&#x27;,
+  },
+  {
+    key: &#x27;JPY&#x27;,
+    text: &#x27;JPY (¥)&#x27;,
+    value: &#x27;JPY&#x27;,
+  },
+  {
+    key: &#x27;SEK&#x27;,
+    text: &#x27;SEK (kr)&#x27;,
+    value: &#x27;SEK&#x27;,
+  },
+  {
+    key: &#x27;QAR&#x27;,
+    text: &#x27;QAR (ر.ق)&#x27;,
+    value: &#x27;QAR&#x27;,
+  },
+  {
+    key: &#x27;NZD&#x27;,
+    text: &#x27;NZD ($)&#x27;,
+    value: &#x27;NZD&#x27;,
+  },
+  {
+    key: &#x27;KWD&#x27;,
+    text: &#x27;KWD (د.ك)&#x27;,
+    value: &#x27;KWD&#x27;,
+  },
+  {
+    key: &#x27;BHD&#x27;,
+    text: &#x27;BHD (.د.ب)&#x27;,
+    value: &#x27;BHD&#x27;,
+  },
+  {
+    key: &#x27;DKK&#x27;,
+    text: &#x27;DKK (kr)&#x27;,
+    value: &#x27;DKK&#x27;,
+  },
+  {
+    key: &#x27;NOK&#x27;,
+    text: &#x27;NOK (kr)&#x27;,
+    value: &#x27;NOK&#x27;,
+  },
+  {
+    key: &#x27;KES&#x27;,
+    text: &#x27;KES (Sh)&#x27;,
+    value: &#x27;KES&#x27;,
+  },
+  {
+    key: &#x27;MUR&#x27;,
+    text: &#x27;MUR (Rs)&#x27;,
+    value: &#x27;MUR&#x27;,
+  },
+  {
+    key: &#x27;PHP&#x27;,
+    text: &#x27;PHP (₱)&#x27;,
+    value: &#x27;PHP&#x27;,
+  },
+  {
+    key: &#x27;RUB&#x27;,
+    text: &#x27;RUB (₽)&#x27;,
+    value: &#x27;RUB&#x27;,
+  },
+  {
+    key: &#x27;ILS&#x27;,
+    text: &#x27;ILS (₪)&#x27;,
+    value: &#x27;ILS&#x27;,
+  },
+  {
+    key: &#x27;KRW&#x27;,
+    text: &#x27;KRW (₩)&#x27;,
+    value: &#x27;KRW&#x27;,
+  },
+  {
+    key: &#x27;TWD&#x27;,
+    text: &#x27;TWD (NT$)&#x27;,
+    value: &#x27;TWD&#x27;,
+  },
+  {
+    key: &#x27;MXN&#x27;,
+    text: &#x27;MXN ($)&#x27;,
+    value: &#x27;MXN&#x27;,
+  },
+  {
+    key: &#x27;NGN&#x27;,
+    text: &#x27;NGN (₦)&#x27;,
+    value: &#x27;NGN&#x27;,
+  },
+  {
+    key: &#x27;AWG&#x27;,
+    text: &#x27;AWG (ƒ)&#x27;,
+    value: &#x27;AWG&#x27;,
+  },
+  {
+    key: &#x27;CZK&#x27;,
+    text: &#x27;CZK (Kč)&#x27;,
+    value: &#x27;CZK&#x27;,
+  },
+  {
+    key: &#x27;GHS&#x27;,
+    text: &#x27;GHS (₵)&#x27;,
+    value: &#x27;GHS&#x27;,
+  },
+  {
+    key: &#x27;BOB&#x27;,
+    text: &#x27;BOB (Bs)&#x27;,
+    value: &#x27;BOB&#x27;,
+  },
+  {
+    key: &#x27;HTG&#x27;,
+    text: &#x27;HTG (G)&#x27;,
+    value: &#x27;HTG&#x27;,
+  },
+  {
+    key: &#x27;ZMW&#x27;,
+    text: &#x27;ZMW (ZK)&#x27;,
+    value: &#x27;ZMW&#x27;,
+  },
+  {
+    key: &#x27;BZD&#x27;,
+    text: &#x27;BZD ($)&#x27;,
+    value: &#x27;BZD&#x27;,
+  },
+  {
+    key: &#x27;HNL&#x27;,
+    text: &#x27;HNL (L)&#x27;,
+    value: &#x27;HNL&#x27;,
+  },
+  {
+    key: &#x27;UYU&#x27;,
+    text: &#x27;UYU ($)&#x27;,
+    value: &#x27;UYU&#x27;,
+  },
+  {
+    key: &#x27;WST&#x27;,
+    text: &#x27;WST (T)&#x27;,
+    value: &#x27;WST&#x27;,
+  },
+  {
+    key: &#x27;NAD&#x27;,
+    text: &#x27;NAD ($)&#x27;,
+    value: &#x27;NAD&#x27;,
+  },
+  {
+    key: &#x27;HUF&#x27;,
+    text: &#x27;HUF (Ft)&#x27;,
+    value: &#x27;HUF&#x27;,
+  },
+  {
+    key: &#x27;BGN&#x27;,
+    text: &#x27;BGN (лв)&#x27;,
+    value: &#x27;BGN&#x27;,
+  },
+  {
+    key: &#x27;DOP&#x27;,
+    text: &#x27;DOP ($)&#x27;,
+    value: &#x27;DOP&#x27;,
+  },
+  {
+    key: &#x27;YER&#x27;,
+    text: &#x27;YER (﷼)&#x27;,
+    value: &#x27;YER&#x27;,
+  },
+  {
+    key: &#x27;KZT&#x27;,
+    text: &#x27;KZT (₸)&#x27;,
+    value: &#x27;KZT&#x27;,
+  },
+  {
+    key: &#x27;EGP&#x27;,
+    text: &#x27;EGP (£)&#x27;,
+    value: &#x27;EGP&#x27;,
+  },
+  {
+    key: &#x27;ALL&#x27;,
+    text: &#x27;ALL (L)&#x27;,
+    value: &#x27;ALL&#x27;,
+  },
+  {
+    key: &#x27;TZS&#x27;,
+    text: &#x27;TZS (Sh)&#x27;,
+    value: &#x27;TZS&#x27;,
+  },
+  {
+    key: &#x27;ARS&#x27;,
+    text: &#x27;ARS ($)&#x27;,
+    value: &#x27;ARS&#x27;,
+  },
+  {
+    key: &#x27;KHR&#x27;,
+    text: &#x27;KHR (៛)&#x27;,
+    value: &#x27;KHR&#x27;,
+  },
+  {
+    key: &#x27;PYG&#x27;,
+    text: &#x27;PYG (₲)&#x27;,
+    value: &#x27;PYG&#x27;,
+  },
+  {
+    key: &#x27;XCD&#x27;,
+    text: &#x27;XCD ($)&#x27;,
+    value: &#x27;XCD&#x27;,
+  },
+  {
+    key: &#x27;XAF&#x27;,
+    text: &#x27;XAF (Fr)&#x27;,
+    value: &#x27;XAF&#x27;,
+  },
+  {
+    key: &#x27;SHP&#x27;,
+    text: &#x27;SHP (£)&#x27;,
+    value: &#x27;SHP&#x27;,
+  },
+  {
+    key: &#x27;DZD&#x27;,
+    text: &#x27;DZD (د.ج)&#x27;,
+    value: &#x27;DZD&#x27;,
+  },
+  {
+    key: &#x27;AFN&#x27;,
+    text: &#x27;AFN (؋)&#x27;,
+    value: &#x27;AFN&#x27;,
+  },
+  {
+    key: &#x27;RSD&#x27;,
+    text: &#x27;RSD (дин)&#x27;,
+    value: &#x27;RSD&#x27;,
+  },
+  {
+    key: &#x27;ERN&#x27;,
+    text: &#x27;ERN (Nfk)&#x27;,
+    value: &#x27;ERN&#x27;,
+  },
+  {
+    key: &#x27;BRL&#x27;,
+    text: &#x27;BRL (R$)&#x27;,
+    value: &#x27;BRL&#x27;,
+  },
+  {
+    key: &#x27;JMD&#x27;,
+    text: &#x27;JMD ($)&#x27;,
+    value: &#x27;JMD&#x27;,
+  },
+  {
+    key: &#x27;TTD&#x27;,
+    text: &#x27;TTD ($)&#x27;,
+    value: &#x27;TTD&#x27;,
+  },
+  {
+    key: &#x27;UZS&#x27;,
+    text: &#x27;UZS (soʻm)&#x27;,
+    value: &#x27;UZS&#x27;,
+  },
+  {
+    key: &#x27;XOF&#x27;,
+    text: &#x27;XOF (Fr)&#x27;,
+    value: &#x27;XOF&#x27;,
+  },
+  {
+    key: &#x27;IDR&#x27;,
+    text: &#x27;IDR (Rp)&#x27;,
+    value: &#x27;IDR&#x27;,
+  },
+  {
+    key: &#x27;BTN&#x27;,
+    text: &#x27;BTN (Nu)&#x27;,
+    value: &#x27;BTN&#x27;,
+  },
+  {
+    key: &#x27;MGA&#x27;,
+    text: &#x27;MGA (Ar)&#x27;,
+    value: &#x27;MGA&#x27;,
+  },
+  {
+    key: &#x27;MRU&#x27;,
+    text: &#x27;MRU (UM)&#x27;,
+    value: &#x27;MRU&#x27;,
+  },
+  {
+    key: &#x27;XPF&#x27;,
+    text: &#x27;XPF (Fr)&#x27;,
+    value: &#x27;XPF&#x27;,
+  },
+  {
+    key: &#x27;MKD&#x27;,
+    text: &#x27;MKD (ден)&#x27;,
+    value: &#x27;MKD&#x27;,
+  },
+  {
+    key: &#x27;RWF&#x27;,
+    text: &#x27;RWF (Fr)&#x27;,
+    value: &#x27;RWF&#x27;,
+  },
+  {
+    key: &#x27;TND&#x27;,
+    text: &#x27;TND (د.ت)&#x27;,
+    value: &#x27;TND&#x27;,
+  },
+  {
+    key: &#x27;SOS&#x27;,
+    text: &#x27;SOS (Sh)&#x27;,
+    value: &#x27;SOS&#x27;,
+  },
+  {
+    key: &#x27;MDL&#x27;,
+    text: &#x27;MDL (L)&#x27;,
+    value: &#x27;MDL&#x27;,
+  },
+  {
+    key: &#x27;BIF&#x27;,
+    text: &#x27;BIF (Fr)&#x27;,
+    value: &#x27;BIF&#x27;,
+  },
+  {
+    key: &#x27;CDF&#x27;,
+    text: &#x27;CDF (Fr)&#x27;,
+    value: &#x27;CDF&#x27;,
+  },
+  {
+    key: &#x27;SBD&#x27;,
+    text: &#x27;SBD ($)&#x27;,
+    value: &#x27;SBD&#x27;,
+  },
+  {
+    key: &#x27;RON&#x27;,
+    text: &#x27;RON (lei)&#x27;,
+    value: &#x27;RON&#x27;,
+  },
+  {
+    key: &#x27;BAM&#x27;,
+    text: &#x27;BAM (КМ)&#x27;,
+    value: &#x27;BAM&#x27;,
+  },
+  {
+    key: &#x27;LAK&#x27;,
+    text: &#x27;LAK (₭)&#x27;,
+    value: &#x27;LAK&#x27;,
+  },
+  {
+    key: &#x27;BMD&#x27;,
+    text: &#x27;BMD ($)&#x27;,
+    value: &#x27;BMD&#x27;,
+  },
+  {
+    key: &#x27;GNF&#x27;,
+    text: &#x27;GNF (Fr)&#x27;,
+    value: &#x27;GNF&#x27;,
+  },
+  {
+    key: &#x27;SRD&#x27;,
+    text: &#x27;SRD ($)&#x27;,
+    value: &#x27;SRD&#x27;,
+  },
+  {
+    key: &#x27;CVE&#x27;,
+    text: &#x27;CVE ($)&#x27;,
+    value: &#x27;CVE&#x27;,
+  },
+  {
+    key: &#x27;TOP&#x27;,
+    text: &#x27;TOP (T$)&#x27;,
+    value: &#x27;TOP&#x27;,
+  },
+  {
+    key: &#x27;GYD&#x27;,
+    text: &#x27;GYD ($)&#x27;,
+    value: &#x27;GYD&#x27;,
+  },
+  {
+    key: &#x27;ISK&#x27;,
+    text: &#x27;ISK (kr)&#x27;,
+    value: &#x27;ISK&#x27;,
+  },
+  {
+    key: &#x27;KGS&#x27;,
+    text: &#x27;KGS (с)&#x27;,
+    value: &#x27;KGS&#x27;,
+  },
+  {
+    key: &#x27;SCR&#x27;,
+    text: &#x27;SCR (₨)&#x27;,
+    value: &#x27;SCR&#x27;,
+  },
+  {
+    key: &#x27;TMT&#x27;,
+    text: &#x27;TMT (m)&#x27;,
+    value: &#x27;TMT&#x27;,
+  },
+  {
+    key: &#x27;GIP&#x27;,
+    text: &#x27;GIP (£)&#x27;,
+    value: &#x27;GIP&#x27;,
+  },
+  {
+    key: &#x27;MNT&#x27;,
+    text: &#x27;MNT (₮)&#x27;,
+    value: &#x27;MNT&#x27;,
+  },
+  {
+    key: &#x27;MVR&#x27;,
+    text: &#x27;MVR (ރ)&#x27;,
+    value: &#x27;MVR&#x27;,
+  },
+  {
+    key: &#x27;MWK&#x27;,
+    text: &#x27;MWK (MK)&#x27;,
+    value: &#x27;MWK&#x27;,
+  },
+  {
+    key: &#x27;JOD&#x27;,
+    text: &#x27;JOD (د.ا)&#x27;,
+    value: &#x27;JOD&#x27;,
+  },
+  {
+    key: &#x27;NIO&#x27;,
+    text: &#x27;NIO (C$)&#x27;,
+    value: &#x27;NIO&#x27;,
+  },
+  {
+    key: &#x27;SLL&#x27;,
+    text: &#x27;SLL (Le)&#x27;,
+    value: &#x27;SLL&#x27;,
+  },
+  {
+    key: &#x27;MOP&#x27;,
+    text: &#x27;MOP (P)&#x27;,
+    value: &#x27;MOP&#x27;,
+  },
+  {
+    key: &#x27;TJS&#x27;,
+    text: &#x27;TJS (ЅМ)&#x27;,
+    value: &#x27;TJS&#x27;,
+  },
+  {
+    key: &#x27;UGX&#x27;,
+    text: &#x27;UGX (Sh)&#x27;,
+    value: &#x27;UGX&#x27;,
+  },
+  {
+    key: &#x27;VUV&#x27;,
+    text: &#x27;VUV (Vt)&#x27;,
+    value: &#x27;VUV&#x27;,
+  },
+  {
+    key: &#x27;MZN&#x27;,
+    text: &#x27;MZN (MT)&#x27;,
+    value: &#x27;MZN&#x27;,
+  },
+  {
+    key: &#x27;AMD&#x27;,
+    text: &#x27;AMD (֏)&#x27;,
+    value: &#x27;AMD&#x27;,
+  },
+  {
+    key: &#x27;PEN&#x27;,
+    text: &#x27;PEN (S/)&#x27;,
+    value: &#x27;PEN&#x27;,
+  },
+  {
+    key: &#x27;CLP&#x27;,
+    text: &#x27;CLP ($)&#x27;,
+    value: &#x27;CLP&#x27;,
+  },
+  {
+    key: &#x27;CRC&#x27;,
+    text: &#x27;CRC (₡)&#x27;,
+    value: &#x27;CRC&#x27;,
+  },
+  {
+    key: &#x27;LRD&#x27;,
+    text: &#x27;LRD ($)&#x27;,
+    value: &#x27;LRD&#x27;,
+  },
+  {
+    key: &#x27;GEL&#x27;,
+    text: &#x27;GEL (₾)&#x27;,
+    value: &#x27;GEL&#x27;,
+  },
+  {
+    key: &#x27;LBP&#x27;,
+    text: &#x27;LBP (ل.ل)&#x27;,
+    value: &#x27;LBP&#x27;,
+  },
+  {
+    key: &#x27;COP&#x27;,
+    text: &#x27;COP ($)&#x27;,
+    value: &#x27;COP&#x27;,
+  },
+  {
+    key: &#x27;ETB&#x27;,
+    text: &#x27;ETB (Br)&#x27;,
+    value: &#x27;ETB&#x27;,
+  },
+  {
+    key: &#x27;BWP&#x27;,
+    text: &#x27;BWP (P)&#x27;,
+    value: &#x27;BWP&#x27;,
+  },
+  {
+    key: &#x27;UAH&#x27;,
+    text: &#x27;UAH (₴)&#x27;,
+    value: &#x27;UAH&#x27;,
+  },
+  {
+    key: &#x27;BBD&#x27;,
+    text: &#x27;BBD ($)&#x27;,
+    value: &#x27;BBD&#x27;,
+  },
+  {
+    key: &#x27;DJF&#x27;,
+    text: &#x27;DJF (Fr)&#x27;,
+    value: &#x27;DJF&#x27;,
+  },
+  {
+    key: &#x27;IQD&#x27;,
+    text: &#x27;IQD (ع.د)&#x27;,
+    value: &#x27;IQD&#x27;,
+  },
+  {
+    key: &#x27;AOA&#x27;,
+    text: &#x27;AOA (Kz)&#x27;,
+    value: &#x27;AOA&#x27;,
+  },
+  {
+    key: &#x27;GMD&#x27;,
+    text: &#x27;GMD (D)&#x27;,
+    value: &#x27;GMD&#x27;,
+  },
+  {
+    key: &#x27;LYD&#x27;,
+    text: &#x27;LYD (ل.د)&#x27;,
+    value: &#x27;LYD&#x27;,
+  },
+  {
+    key: &#x27;BND&#x27;,
+    text: &#x27;BND ($)&#x27;,
+    value: &#x27;BND&#x27;,
+  },
+  {
+    key: &#x27;KYD&#x27;,
+    text: &#x27;KYD ($)&#x27;,
+    value: &#x27;KYD&#x27;,
+  },
+  {
+    key: &#x27;AZN&#x27;,
+    text: &#x27;AZN (₼)&#x27;,
+    value: &#x27;AZN&#x27;,
+  },
+  {
+    key: &#x27;PGK&#x27;,
+    text: &#x27;PGK (K)&#x27;,
+    value: &#x27;PGK&#x27;,
+  },
+  {
+    key: &#x27;PLN&#x27;,
+    text: &#x27;PLN (zł)&#x27;,
+    value: &#x27;PLN&#x27;,
+  },
+  {
+    key: &#x27;BSD&#x27;,
+    text: &#x27;BSD ($)&#x27;,
+    value: &#x27;BSD&#x27;,
+  },
+  {
+    key: &#x27;FJD&#x27;,
+    text: &#x27;FJD ($)&#x27;,
+    value: &#x27;FJD&#x27;,
+  },
+  {
+    key: &#x27;TRY&#x27;,
+    text: &#x27;TRY (₺)&#x27;,
+    value: &#x27;TRY&#x27;,
+  },
+  {
+    key: &#x27;KMF&#x27;,
+    text: &#x27;KMF (Fr)&#x27;,
+    value: &#x27;KMF&#x27;,
+  },
+  {
+    key: &#x27;MAD&#x27;,
+    text: &#x27;MAD (د.م.)&#x27;,
+    value: &#x27;MAD&#x27;,
+  },
+  {
+    key: &#x27;FKP&#x27;,
+    text: &#x27;FKP (£)&#x27;,
+    value: &#x27;FKP&#x27;,
+  },
+  {
+    key: &#x27;GTQ&#x27;,
+    text: &#x27;GTQ (Q)&#x27;,
+    value: &#x27;GTQ&#x27;,
+  },
+  {
+    key: &#x27;SZL&#x27;,
+    text: &#x27;SZL (L)&#x27;,
+    value: &#x27;SZL&#x27;,
+  },
+];
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:23,&quot;text&quot;:&quot;parent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:30,&quot;text&quot;:&quot;expiresOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:42,&quot;text&quot;:&quot;parent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:49,&quot;text&quot;:&quot;expiresOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:134,&quot;character&quot;:26,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:135,&quot;character&quot;:49,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:141,&quot;character&quot;:4,&quot;text&quot;:&quot;fieldLabel&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:144,&quot;character&quot;:8,&quot;text&quot;:&quot;label&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:8,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:148,&quot;character&quot;:8,&quot;text&quot;:&quot;label&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/constant.ts&quot;,&quot;line&quot;:149,&quot;character&quot;:8,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

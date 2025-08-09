@@ -1,0 +1,111 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/components/DashboardFilters/index.tsx</td><td class="">79.44%</td><td class="">80%</td><td class="">107</td><td class="">85</td><td class="">22</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useState } from &#x27;react&#x27;;
+
+// Components
+import { DateFilter, Conditional } from &#x27;@cashfree-intl/coherent&#x27;;
+
+import { DATE_FILTER_OPTIONS } from &#x27;utils/constants&#x27;;
+import { StyledDashboardFilters } from &#x27;./styled&#x27;;
+import CustomFilterPopover from &#x27;components/FilterPopover&#x27;;
+import FilterChips from &#x27;components/FilterChips&#x27;;
+import { DateFilterType } from &#x27;../../@types/types&#x27;;
+
+type Props = {
+  filterState: any;
+  reduxFilterState: any;
+  accordionData: any[];
+  searchOptions: any;
+  initialDateRangeValue: DateFilterType;
+  onTimeRangeSelect: Function;
+  onSearchDropDownChange: Function;
+  onApply: Function;
+  handleChipsRemove?: Function;
+  onClear?: Function;
+  applyExtendedSearchRange?: any;
+};
+
+const DashboardFilters = ({
+  filterState,
+  reduxFilterState,
+  accordionData,
+  searchOptions,
+  initialDateRangeValue,
+  onTimeRangeSelect,
+  onSearchDropDownChange,
+  onApply,
+  handleChipsRemove,
+  onClear,
+  applyExtendedSearchRange,
+}: Props) =&gt; {
+  const hideDateFilter = false;
+  const hideFilters = false;
+
+  const [dateRangeValue, setDateRangeValue] = useState&lt;DateFilterType&gt;(
+    initialDateRangeValue,
+  );
+
+  const onSelect = (newDateValue: DateFilterType) =&gt; {
+    setDateRangeValue(newDateValue);
+    onTimeRangeSelect(newDateValue);
+  };
+
+  return (
+    &lt;StyledDashboardFilters&gt;
+      &lt;div className=&quot;filter-row&quot;&gt;
+        &lt;div className=&quot;filter-group&quot;&gt;
+          {hideDateFilter ? null : (
+            &lt;div className=&quot;date-filter&quot;&gt;
+              &lt;DateFilter
+                value={dateRangeValue}
+                options={
+                  applyExtendedSearchRange
+                    ? applyExtendedSearchRange
+                    : DATE_FILTER_OPTIONS
+                }
+                onSelect={onSelect}
+              /&gt;
+            &lt;/div&gt;
+          )}
+          {hideFilters ? null : (
+            &lt;div className=&quot;filter-popup&quot;&gt;
+              &lt;CustomFilterPopover
+                filterState={filterState}
+                reduxFilterState={reduxFilterState}
+                searchOptions={searchOptions}
+                accordionData={accordionData}
+                onSearchDropDownChange={onSearchDropDownChange}
+                onApply={(data: any) =&gt; onApply(data)}
+                onClear={onClear}
+              /&gt;
+            &lt;/div&gt;
+          )}
+          &lt;Conditional if={handleChipsRemove !== undefined}&gt;
+            &lt;FilterChips
+              chips={reduxFilterState.checkedBoxes}
+              onRemove={handleChipsRemove}
+            /&gt;
+          &lt;/Conditional&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/StyledDashboardFilters&gt;
+  );
+};
+
+export default DashboardFilters;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:9,&quot;text&quot;:&quot;DateFilter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:21,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;reduxFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;searchOptions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:2,&quot;text&quot;:&quot;applyExtendedSearchRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:26,&quot;character&quot;:2,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:2,&quot;text&quot;:&quot;reduxFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:29,&quot;character&quot;:2,&quot;text&quot;:&quot;searchOptions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:2,&quot;text&quot;:&quot;applyExtendedSearchRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:16,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:18,&quot;text&quot;:&quot;applyExtendedSearchRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:60,&quot;character&quot;:22,&quot;text&quot;:&quot;applyExtendedSearchRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:16,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:29,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:16,&quot;text&quot;:&quot;reduxFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:34,&quot;text&quot;:&quot;reduxFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:26,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:21,&quot;text&quot;:&quot;reduxFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/DashboardFilters/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:38,&quot;text&quot;:&quot;checkedBoxes&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

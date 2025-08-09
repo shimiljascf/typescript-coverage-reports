@@ -1,0 +1,42 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>CopyToClipboard.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/components/CustomIcons/CopyToClipboard.tsx</td><td class="">75.86%</td><td class="">80%</td><td class="">29</td><td class="">22</td><td class="">7</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { IconProps } from &#x27;../../@types/types&#x27;;
+
+const CopyToClipboard = ({ fill, theme }: IconProps) =&gt; (
+  &lt;svg
+    width=&quot;18&quot;
+    height=&quot;18&quot;
+    viewBox=&quot;0 0 18 18&quot;
+    fill=&quot;none&quot;
+    xmlns=&quot;http://www.w3.org/2000/svg&quot;
+  &gt;
+    &lt;path
+      fill-rule=&quot;evenodd&quot;
+      clip-rule=&quot;evenodd&quot;
+      d=&quot;M3.94502 4.215H10.59C11.1158 4.21699 11.6194 4.42726 11.9905 4.79977C12.3617 5.17229 12.57 5.67668 12.57 6.2025V14.9475C12.57 15.4733 12.3617 15.9777 11.9905 16.3502C11.6194 16.7227 11.1158 16.933 10.59 16.935H3.94502C3.4179 16.935 2.91237 16.7256 2.53964 16.3529C2.16692 15.9802 1.95752 15.4746 1.95752 14.9475V6.2025C1.95752 5.67539 2.16692 5.16986 2.53964 4.79713C2.91237 4.4244 3.4179 4.215 3.94502 4.215ZM10.59 15.465C10.7247 15.4631 10.8533 15.4087 10.9485 15.3135C11.0437 15.2183 11.0981 15.0897 11.1 14.955V6.2025C11.1 6.06724 11.0463 5.93752 10.9506 5.84188C10.855 5.74624 10.7253 5.6925 10.59 5.6925H3.94502C3.80976 5.6925 3.68004 5.74624 3.5844 5.84188C3.48875 5.93752 3.43502 6.06724 3.43502 6.2025V14.9475C3.43696 15.0822 3.49131 15.2108 3.58654 15.306C3.68177 15.4012 3.81036 15.4556 3.94502 15.4575L10.59 15.465Z&quot;
+      fill={fill || theme.COLORS.primary}
+    /&gt;
+    &lt;path
+      d=&quot;M14.0549 1.06499H7.91994C7.44454 1.06499 6.98861 1.25384 6.65245 1.59C6.31629 1.92616 6.12744 2.38209 6.12744 2.85749C6.12744 3.0564 6.20646 3.24717 6.34711 3.38782C6.48776 3.52847 6.67853 3.60749 6.87744 3.60749C7.07635 3.60749 7.26712 3.52847 7.40777 3.38782C7.54842 3.24717 7.62744 3.0564 7.62744 2.85749C7.62744 2.77394 7.66063 2.69382 7.7197 2.63475C7.77878 2.57567 7.8589 2.54249 7.94244 2.54249H14.0774C14.2121 2.54443 14.3407 2.59878 14.4359 2.69401C14.5311 2.78923 14.5855 2.91783 14.5874 3.05249V11.3025C14.5884 11.3445 14.581 11.3862 14.5657 11.4253C14.5503 11.4644 14.5272 11.5 14.4979 11.5301C14.4685 11.5601 14.4335 11.584 14.3947 11.6003C14.356 11.6166 14.3144 11.625 14.2724 11.625H13.8899C13.691 11.625 13.5003 11.704 13.3596 11.8447C13.219 11.9853 13.1399 12.1761 13.1399 12.375C13.1399 12.5739 13.219 12.7647 13.3596 12.9053C13.5003 13.046 13.691 13.125 13.8899 13.125H14.2499C14.726 13.123 15.1819 12.9325 15.5179 12.5951C15.8538 12.2578 16.0424 11.8011 16.0424 11.325V3.07499C16.0454 2.8121 15.9962 2.55123 15.8977 2.30749C15.7991 2.06375 15.6532 1.84199 15.4683 1.65504C15.2835 1.4681 15.0634 1.31969 14.8208 1.2184C14.5781 1.11711 14.3178 1.06497 14.0549 1.06499Z&quot;
+      fill={fill || theme.COLORS.primary}
+    /&gt;
+  &lt;/svg&gt;
+);
+
+export default CopyToClipboard;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:2,&quot;character&quot;:33,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:20,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:26,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:33,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:20,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:26,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/CustomIcons/CopyToClipboard.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:33,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,82 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/components/PaginatedTable/index.tsx</td><td class="">75.68%</td><td class="">80%</td><td class="">74</td><td class="">56</td><td class="">18</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { ReactNode } from &#x27;react&#x27;;
+
+// Components
+import { DataTable } from &#x27;@cashfree-intl/coherent&#x27;;
+
+type Props = {
+  data?: any[];
+  limit?: number;
+  hasPrev?: boolean;
+  hasNext?: boolean;
+  totalCount?: number;
+  currentPage?: number;
+  onPageChange?: Function;
+  onLimitChange?: Function;
+  tableHeading?: any;
+  rowDataMap?: any;
+  rowData?: any;
+  emptyTableComponent?: ReactNode;
+  isPaginated?: boolean;
+  onRowClick?: any;
+  noRecords?: any;
+};
+
+const PaginatedTable = ({
+  data,
+  limit,
+  hasPrev,
+  hasNext,
+  totalCount,
+  currentPage,
+  onPageChange,
+  onLimitChange,
+  tableHeading,
+  onRowClick,
+  emptyTableComponent,
+  isPaginated = true,
+  noRecords,
+}: Props) =&gt; {
+  const paginationInfo = {
+    limit,
+    hasPrev,
+    hasNext,
+    onPageChange,
+    onLimitChange,
+    startRecordCount: currentPage! * limit! - limit! + 1,
+    endRecordCount: totalCount
+      ? Math.min(currentPage! * limit!, totalCount)
+      : currentPage! * limit!,
+  };
+  return (
+    &lt;DataTable
+      columns={tableHeading}
+      records={data}
+      {...(isPaginated ? { pagination: paginationInfo } : {})}
+      noRecordsFound={emptyTableComponent}
+      {...(onRowClick &amp;&amp; {
+        onRowClick: ({ original }: any) =&gt; onRowClick(original),
+      })}
+      {...(noRecords ? { noRecords: noRecords } : {})}
+    /&gt;
+  );
+};
+
+export default PaginatedTable;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:9,&quot;text&quot;:&quot;DataTable&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;tableHeading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;rowDataMap&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;rowData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;onRowClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;noRecords&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:32,&quot;character&quot;:2,&quot;text&quot;:&quot;tableHeading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:2,&quot;text&quot;:&quot;onRowClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:2,&quot;text&quot;:&quot;noRecords&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:51,&quot;character&quot;:6,&quot;text&quot;:&quot;columns&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:51,&quot;character&quot;:15,&quot;text&quot;:&quot;tableHeading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:55,&quot;character&quot;:11,&quot;text&quot;:&quot;onRowClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:23,&quot;text&quot;:&quot;original&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:43,&quot;text&quot;:&quot;onRowClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:54,&quot;text&quot;:&quot;original&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:11,&quot;text&quot;:&quot;noRecords&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:25,&quot;text&quot;:&quot;noRecords&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/PaginatedTable/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:36,&quot;text&quot;:&quot;noRecords&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

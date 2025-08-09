@@ -1,0 +1,540 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>global-styles.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/global-styles.ts</td><td class="">7.85%</td><td class="">80%</td><td class="">293</td><td class="">23</td><td class="">270</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { createGlobalStyle } from &#x27;styled-components&#x27;;
+import iconsEot from &#x27;./assets/semantic-icons/icons.eot&#x27;;
+import iconsWoff2 from &#x27;./assets/semantic-icons/icons.woff2&#x27;;
+import iconsWoff from &#x27;./assets/semantic-icons/icons.woff&#x27;;
+import iconsTtf from &#x27;./assets/semantic-icons/icons.ttf&#x27;;
+import iconsSvg from &#x27;./assets/semantic-icons/icons.svg&#x27;;
+import brandIconsEot from &#x27;./assets/semantic-icons/brand-icons.eot&#x27;;
+import brandIconsWoff2 from &#x27;./assets/semantic-icons/brand-icons.woff2&#x27;;
+import brandIconsWoff from &#x27;./assets/semantic-icons/brand-icons.woff&#x27;;
+import brandIconsTtf from &#x27;./assets/semantic-icons/brand-icons.ttf&#x27;;
+import brandIconsSvg from &#x27;./assets/semantic-icons/brand-icons.svg&#x27;;
+import outlineIconsEot from &#x27;./assets/semantic-icons/outline-icons.eot&#x27;;
+import outlineIconsWoff2 from &#x27;./assets/semantic-icons/outline-icons.woff2&#x27;;
+import outlineIconsWoff from &#x27;./assets/semantic-icons/outline-icons.woff&#x27;;
+import outlineIconsTtf from &#x27;./assets/semantic-icons/outline-icons.ttf&#x27;;
+import outlineIconsSvg from &#x27;./assets/semantic-icons/outline-icons.svg&#x27;;
+
+const animations = () =&gt; `
+  @-webkit-keyframes shimmer {
+    0% {
+      background-position: top left;
+    }
+    100% {
+      background-position: top right;
+    }
+  }`;
+
+const GlobalStyle = createGlobalStyle`
+
+@font-face {
+    	font-family: Icons;
+    	src: url(${iconsEot});
+    	src: url(${iconsEot}#iefix)
+        	format(&#x27;embedded-opentype&#x27;),
+      	url(${iconsWoff2}) format(&#x27;woff2&#x27;),
+      	url(${iconsWoff}) format(&#x27;woff&#x27;),
+      	url(${iconsTtf}) format(&#x27;truetype&#x27;),
+      	url(${iconsSvg}#icons) format(&#x27;svg&#x27;);
+  	}
+    @font-face {
+    	font-family: brand-icons;
+    	src: url(${brandIconsEot});
+    	src: url(${brandIconsEot}#iefix)
+        	format(&#x27;embedded-opentype&#x27;),
+      	url(${brandIconsWoff2}) format(&#x27;woff2&#x27;),
+      	url(${brandIconsWoff}) format(&#x27;woff&#x27;),
+      	url(${brandIconsTtf}) format(&#x27;truetype&#x27;),
+      	url(${brandIconsSvg}#icons) format(&#x27;svg&#x27;);
+  	}
+    @font-face {
+    	font-family: outline-icons;
+    	src: url(${outlineIconsEot});
+    	src: url(${outlineIconsEot}#iefix)
+        	format(&#x27;embedded-opentype&#x27;),
+      	url(${outlineIconsWoff2}) format(&#x27;woff2&#x27;),
+      	url(${outlineIconsWoff}) format(&#x27;woff&#x27;),
+      	url(${outlineIconsTtf}) format(&#x27;truetype&#x27;),
+      	url(${outlineIconsSvg}#icons) format(&#x27;svg&#x27;);
+  	}
+  html,
+  body {
+    font-family: ${(props) =&gt; props.theme.FONTS.normal};
+    background-color: ${(props: any) =&gt; props.theme.COLORS.bgLight};
+    height: 100%;
+    width: 100%;
+    font-size: 1rem;
+  }  
+
+  .ui.input&gt;input,
+  .ui.form input:not([type]), 
+  .ui.form input[type=email],
+  .ui.form input[type=number],   
+  .ui.form input[type=text],
+  .ui.selection.dropdown,
+  .ui.form textarea {
+    font-family: ${(props) =&gt; props.theme.FONTS.normal};
+    border-radius: 6px;
+    border-color: ${(props) =&gt; props.theme.COLORS.placeholder};
+    line-height: 18px;
+    padding: 10px 16px;
+
+    &amp;::placeholder {
+      color:${(props) =&gt; props.theme.COLORS.placeholder};
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    &amp;:focus,&amp;:active {
+      border-color:${(props) =&gt; props.theme.COLORS.primary}
+    }
+  }    
+
+  .ui.labeled.input:not([class*=&quot;corner labeled&quot;]) .label:first-child+input:focus{
+    border-left-color: ${(props) =&gt; props.theme.COLORS.primary}
+  }
+
+  .ui.labeled.input:not([class*=&quot;corner labeled&quot;]) .label:first-child{
+    background: ${(props) =&gt; props.theme.COLORS.bg};
+    color: ${(props) =&gt; props.theme.COLORS.body};
+  }
+
+  .ui.form .ui.active.selection.dropdown {
+    border-color:${(props) =&gt; props.theme.COLORS.primary};
+
+
+    
+    .ui.selection.active.dropdown .menu {
+      border-color:${(props) =&gt; props.theme.COLORS.primary};
+
+    }
+
+    .visible.menu.transition {
+      border-color:${(props) =&gt; props.theme.COLORS.primary};
+    }
+
+    .menu {
+      .item {
+        font-size: 14px;
+        color: ${(props) =&gt; props.theme.COLORS.body};
+        background: ${(props) =&gt; props.theme.COLORS.white};
+
+
+        &amp;.selected {
+          background: ${(props) =&gt; props.theme.COLORS.selected};
+        }
+      }
+    } 
+  }
+
+  .ui.mini.label {
+    padding: 2px 0.5rem;
+    border-radius: 0.125rem;
+    font-size: 0.75rem;    
+    line-height: 16px;
+    font-weight: 600;
+    font-family: ${(props) =&gt; props.theme.FONTS.bold};
+    color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+    background-color: ${(props) =&gt; props.theme.COLORS.bg};
+    margin-left: 4px;
+  }
+
+  .ui.form .field {
+    margin: 0;
+  }
+
+  .field {
+    .ui.input {
+      input:focus {
+        border: 1px solid #6933d3 !important;
+      }
+    }
+  }
+
+  .ui.form .fields {
+    margin: 0 -.5em 24px;
+  }
+
+  .ui.form .field &gt; label {
+    color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;    
+  }  
+
+  .ui.input.error {
+    &gt; input, &gt; input:focus {
+      &amp;::placeholder {
+        color: ${(props) =&gt; props.theme.COLORS.placeholder};
+      }
+    }
+  }
+
+  .ui.selection.dropdown {        
+    &amp;.active {
+      border-color: ${(props) =&gt; props.theme.COLORS.primary};
+
+      &amp;:hover {
+        border-color: ${(props) =&gt; props.theme.COLORS.primary};
+      }
+    }
+    
+    .menu &gt; .item {
+      border: none;
+    }
+
+    .dropdown.icon {
+      font-family: Icons;          
+      color: ${(props) =&gt; props.theme.COLORS.primary};      
+
+      &amp;:before {
+        content: &#x27;\f078&#x27;;
+      }            
+    }
+
+    &amp;.active.visible .dropdown.icon {
+      &amp;:before {
+        content: &#x27;\f077&#x27;;
+      }
+    }
+
+    .visible.menu.transition {
+      background: ${(props) =&gt; props.theme.COLORS.white};
+      box-shadow: 0px 0px 6px rgba(43, 45, 66, 0.12);
+      border-radius: 6px;
+      margin-top: 0.5rem;
+      border: none;
+
+      span.text {
+        font-size: 0.875rem;
+        font-weight: normal;
+        color: ${(props) =&gt; props.theme.COLORS.body} !important;
+        background: none !important;
+      }
+    }    
+  }
+
+  .ui.dropdown {        
+    .ui.input:not(.loading) i.icon {
+      font-family: Icons;          
+      color: ${(props) =&gt; props.theme.COLORS.primary};      
+
+      &amp;:before {
+        content: &#x27;\f078&#x27;;
+      }            
+    }
+
+    &amp;.active.visible .ui.input:not(.loading)  i.icon {
+      &amp;:before {
+        content: &#x27;\f077&#x27;;
+      }
+    }
+  }
+
+  .ui.form .field.error {    
+    textarea, textarea:focus {
+      background: ${(props) =&gt; props.theme.COLORS.white};
+      border: 1px solid ${(props) =&gt; props.theme.COLORS.danger} !important;
+        
+      &amp;::placeholder {
+        color: ${(props) =&gt; props.theme.COLORS.placeholder};
+      }
+    }
+
+    &gt; .ui.input, &gt; .ui.selection.dropdown {
+      &amp; &gt; * {
+        border: 0;        
+      }
+
+      &amp; &gt; input {
+        border-radius: 8px;
+      }
+      
+      background: ${(props) =&gt; props.theme.COLORS.white};
+      border: 1px solid ${(props) =&gt; props.theme.COLORS.danger} !important;
+      border-radius: 8px;
+
+      input, i {
+        color: #434343;
+      }
+
+      input, input:focus {
+        background: ${(props) =&gt; props.theme.COLORS.white};
+        
+        &amp;::placeholder {
+          color: ${(props) =&gt; props.theme.COLORS.placeholder};
+        }
+      }
+
+      .default.text {
+        background: ${(props) =&gt; props.theme.COLORS.white};
+        color: ${(props) =&gt; props.theme.COLORS.body};
+      }
+
+      .visible.menu.transition {
+        .item {
+          background: ${(props) =&gt; props.theme.COLORS.white};
+          color: ${(props) =&gt; props.theme.COLORS.body};        
+        }
+
+        .item.selected, .item:hover {
+          background: #0000000d;
+        }
+      }
+    }
+
+    &amp; &gt; label {
+      color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+    }
+    
+    &gt; .ui.prompt.label {    
+      margin: 0.5rem 0 0;
+      font-size: 12px;
+      color: ${(props) =&gt; props.theme.COLORS.danger} !important;
+      font-weight: normal;
+      border: none !important;
+      padding: 0;
+      
+      &amp;:before {
+        display: none;
+      }
+    } 
+  }
+
+  .ui.dimmer {
+    background-color:rgb(0 0 0 / 0.6);
+  }
+
+  .ui.labeled.input .label {
+    background-color: ${(props) =&gt; props.theme.COLORS.bgLight};
+    min-width: 40px;
+    text-align: center;
+    border-radius: 6px;
+    border: 1px solid ${(props) =&gt; props.theme.COLORS.placeholder};
+    border-right: none;
+  }
+
+  .ui.labeled.input.right .label {
+    border-right: 1px solid ${(props) =&gt; props.theme.COLORS.placeholder};
+  }
+
+  .ui.checkbox:not(.radio) label, .ui.checkbox:not(.radio) + label {
+    color: ${(props) =&gt; props.theme.COLORS.bodyLight} !important;
+  }
+
+  a.link {
+    text-decoration: none;
+    &amp;:hover {
+      color: ${(props) =&gt; props.theme.COLORS.body};
+    }
+  }    
+  
+  .ui.very.basic.table tr td { border: 0px; }
+
+  .ui.table {
+    tr {
+      .copy-to-clipboard {
+        display: none;
+      }
+    }
+    tr:hover {
+        span.copy-to-clipboard {
+          display: block;
+          overflow: visible !important;
+          white-space: normal !important;
+        }
+
+        td:hover {
+          .text {
+            width: 85%;
+            word-wrap: break-word;
+
+            &amp;:hover {
+              line-height: 1.5rem;
+            }
+          }
+
+          span.copy-to-clipboard {
+            margin-bottom: 0rem;
+          }
+        }
+    }
+    th.header-align-right {
+      text-align: right;
+    }
+  }
+
+  .copy-to-clipboard-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-weight: ${(props) =&gt; props.theme.FONTS.medium};
+    gap: 0.25rem;
+    color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+
+    span.copy-to-clipboard:hover {
+      cursor: pointer;
+    }
+  }
+
+  label.filter-section-heading {
+    position: relative;
+    bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 20px;
+    color: ${(props) =&gt; props.theme.COLORS.body};
+  }
+
+  .ui.checkbox {
+      min-height: 2.625rem;
+    
+    label {
+      padding-left: 25px;
+    }
+  }
+  
+  .ui.radio.checked {
+    label::before {
+      border-color: ${(props) =&gt; props.theme.COLORS.primary} !important;
+    }
+    label::after {
+      background-color: ${(props) =&gt; props.theme.COLORS.primary} !important;
+    }
+  }
+
+  .ui.vertical.menu {
+    margin-top: 0;
+  }
+
+    /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+
+  ${animations}
+
+  iframe {
+    width: calc(100% - 46px);
+    height: 100vh;
+    margin-left: 46px;
+  }
+
+  button[disabled] {
+      pointer-events: unset;
+      cursor: not-allowed;
+    }
+
+
+    .table-cta-item {
+  cursor: pointer;
+  height: fit-content;
+  width: fit-content;
+  position: relative;
+
+  &amp;:hover {
+    &amp;::before {
+      content: &#x27;&#x27;;
+      opacity: 0.45;
+      border-radius: 50%;
+      background: ${(props) =&gt; props.theme.COLORS.hover};
+      height: 36px;
+      width: 36px;
+      position: absolute;
+      top: -9px;
+      left: -9px;
+    }
+  }
+}
+
+  div.close-icon {
+    cursor: pointer;
+  }
+
+  div.submit-and-cancel {
+    width: 100%;
+    display: flex;
+    padding: 1.5rem 2rem;
+    justify-content: flex-end;
+    background: ${(props) =&gt; props.theme.COLORS.white};
+    box-shadow: 0px -3px 7px rgba(0, 0, 0, 0.05);
+  }
+
+  div.error_border {
+    &amp;.ui.fluid.input,
+    &amp;.ui.fluid.left.labeled.input {
+      input {
+        border-bottom: 1px solid #cb2c2c !important;
+        border-top: 1px solid #cb2c2c !important;
+        border-right: 1px solid #cb2c2c !important;
+        border-left: 0.5px solid #A6A7B0 !important;
+      }
+      div {
+        border-bottom: 1px solid #cb2c2c !important;
+        border-top: 1px solid #cb2c2c !important;
+        border-left: 1px solid #cb2c2c !important;
+      }
+    }
+
+    .ui.fluid.icon.input {
+      input {
+        border: 1px solid #cb2c2c !important;
+      }
+    }
+  }
+
+  div.focused-label-input {
+    &amp;.ui.fluid.input,
+      &amp;.ui.fluid.left.labeled.input {
+        input {
+          border-bottom: 1px solid #6933d3 !important;
+          border-top: 1px solid #6933d3 !important;
+          border-right: 1px solid #6933d3 !important;
+          border-left: 0.5px solid #A6A7B0 !important;
+        }
+        div {
+          border-bottom: 1px solid #6933d3 !important;
+          border-top: 1px solid #6933d3 !important;
+          border-left: 1px solid #6933d3 !important;
+        }
+      }
+
+      .ui.fluid.icon.input {
+        input {
+          border: 1px solid #cb2c2c !important;
+        }
+      }
+  }
+
+  .ui.modals .description .ui.form .ui.dropdown button[type=&quot;submit&quot;]:first-of-type {
+    display: none;
+  }
+`;
+
+export default GlobalStyle;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:7,&quot;text&quot;:&quot;iconsEot&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:2,&quot;character&quot;:7,&quot;text&quot;:&quot;iconsWoff2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:3,&quot;character&quot;:7,&quot;text&quot;:&quot;iconsWoff&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:4,&quot;character&quot;:7,&quot;text&quot;:&quot;iconsTtf&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:7,&quot;text&quot;:&quot;iconsSvg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:6,&quot;character&quot;:7,&quot;text&quot;:&quot;brandIconsEot&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:7,&quot;character&quot;:7,&quot;text&quot;:&quot;brandIconsWoff2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:8,&quot;character&quot;:7,&quot;text&quot;:&quot;brandIconsWoff&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:7,&quot;text&quot;:&quot;brandIconsTtf&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:10,&quot;character&quot;:7,&quot;text&quot;:&quot;brandIconsSvg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:11,&quot;character&quot;:7,&quot;text&quot;:&quot;outlineIconsEot&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:12,&quot;character&quot;:7,&quot;text&quot;:&quot;outlineIconsWoff2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:13,&quot;character&quot;:7,&quot;text&quot;:&quot;outlineIconsWoff&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:7,&quot;text&quot;:&quot;outlineIconsTtf&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:15,&quot;character&quot;:7,&quot;text&quot;:&quot;outlineIconsSvg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:42,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:48,&quot;text&quot;:&quot;normal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:62,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:62,&quot;character&quot;:40,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:62,&quot;character&quot;:46,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:62,&quot;character&quot;:52,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:62,&quot;character&quot;:59,&quot;text&quot;:&quot;bgLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:75,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:75,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:75,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:75,&quot;character&quot;:42,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:75,&quot;character&quot;:48,&quot;text&quot;:&quot;normal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:50,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:15,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:31,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:37,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:44,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:22,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:32,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:38,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:44,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:51,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:36,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:42,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:48,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:55,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:19,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:29,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:48,&quot;text&quot;:&quot;bg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:99,&quot;character&quot;:43,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:42,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:49,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:22,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:32,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:38,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:44,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:51,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:22,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:32,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:38,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:44,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:51,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:47,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:52,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:54,&quot;text&quot;:&quot;selected&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:42,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:48,&quot;text&quot;:&quot;bold&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:43,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:138,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:138,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:138,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:138,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:138,&quot;character&quot;:54,&quot;text&quot;:&quot;bg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:43,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:168,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:168,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:168,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:168,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:168,&quot;character&quot;:47,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:52,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:54,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:45,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:202,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:202,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:202,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:202,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:202,&quot;character&quot;:50,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:211,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:211,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:211,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:211,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:211,&quot;character&quot;:47,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:220,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:220,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:220,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:220,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:220,&quot;character&quot;:45,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:236,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:236,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:236,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:236,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:236,&quot;character&quot;:50,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:27,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:37,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:43,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:49,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:56,&quot;text&quot;:&quot;danger&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:240,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:240,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:240,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:240,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:240,&quot;character&quot;:47,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:50,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:254,&quot;character&quot;:27,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:254,&quot;character&quot;:37,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:254,&quot;character&quot;:43,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:254,&quot;character&quot;:49,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:254,&quot;character&quot;:56,&quot;text&quot;:&quot;danger&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:262,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:262,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:262,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:262,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:262,&quot;character&quot;:52,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:265,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:265,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:265,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:265,&quot;character&quot;:42,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:265,&quot;character&quot;:49,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:270,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:270,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:270,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:270,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:270,&quot;character&quot;:52,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:271,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:271,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:271,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:271,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:271,&quot;character&quot;:47,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:276,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:276,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:276,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:276,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:276,&quot;character&quot;:54,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:277,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:277,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:277,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:277,&quot;character&quot;:42,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:277,&quot;character&quot;:49,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:287,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:287,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:287,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:287,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:287,&quot;character&quot;:45,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:293,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:293,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:293,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:293,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:293,&quot;character&quot;:45,&quot;text&quot;:&quot;danger&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:309,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:309,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:309,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:309,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:309,&quot;character&quot;:54,&quot;text&quot;:&quot;bgLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:313,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:313,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:313,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:313,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:313,&quot;character&quot;:54,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:318,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:318,&quot;character&quot;:41,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:318,&quot;character&quot;:47,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:318,&quot;character&quot;:53,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:318,&quot;character&quot;:60,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:322,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:322,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:322,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:322,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:322,&quot;character&quot;:43,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:328,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:328,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:328,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:328,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:328,&quot;character&quot;:45,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:371,&quot;character&quot;:20,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:371,&quot;character&quot;:30,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:371,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:371,&quot;character&quot;:42,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:371,&quot;character&quot;:48,&quot;text&quot;:&quot;medium&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:373,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:373,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:373,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:373,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:373,&quot;character&quot;:43,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:386,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:386,&quot;character&quot;:24,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:386,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:386,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:386,&quot;character&quot;:43,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:399,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:399,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:399,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:399,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:399,&quot;character&quot;:52,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:402,&quot;character&quot;:27,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:402,&quot;character&quot;:37,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:402,&quot;character&quot;:43,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:402,&quot;character&quot;:49,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:402,&quot;character&quot;:56,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:447,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:447,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:447,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:447,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:447,&quot;character&quot;:50,&quot;text&quot;:&quot;hover&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:466,&quot;character&quot;:19,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:466,&quot;character&quot;:29,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:466,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:466,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/global-styles.ts&quot;,&quot;line&quot;:466,&quot;character&quot;:48,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,152 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/TransactionDetails/constants.tsx</td><td class="">82.97%</td><td class="">80%</td><td class="">182</td><td class="">151</td><td class="">31</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { ReactElement } from &#x27;react&#x27;;
+
+// Components
+import StatusChip from &#x27;components/StatusChip&#x27;;
+
+// Utils, Types &amp; Constants
+import {
+  PaymentItem,
+  PaymentStates,
+} from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import { PAYMENT_MODES } from &#x27;pages/Subscriptions/constants&#x27;;
+import { convertToCamelCase, showPlaceHolderIfEmpty } from &#x27;utils/common&#x27;;
+import { PAYMENT_STATUS_COLOR_MAP } from &#x27;utils/constants&#x27;;
+import { formatDateTimeToDateTime, formatDateToDate } from &#x27;utils/date&#x27;;
+import { CustomerMetaResponse } from &#x27;./slice/types&#x27;;
+import { fetchBounceMemo } from &#x27;./slice/saga&#x27;;
+
+type TimelineItem = {
+  label: string | ReactElement;
+  addedOn?: string;
+  type: string;
+  fields: any;
+};
+
+export const customerDetailsGridData = (
+  customerDetails: CustomerMetaResponse,
+) =&gt; [
+  {
+    key: &#x27;Customer Name&#x27;,
+    value: showPlaceHolderIfEmpty(customerDetails?.customerName),
+  },
+  {
+    key: &#x27;Mobile No.&#x27;,
+    value: showPlaceHolderIfEmpty(customerDetails?.customerPhone),
+  },
+  {
+    key: &#x27;Email&#x27;,
+    value: showPlaceHolderIfEmpty(customerDetails?.customerEmail),
+  },
+];
+
+const fetchTimelineType = (status: PaymentStates) =&gt; {
+  switch (status) {
+    case PaymentStates.SUCCESS:
+    case PaymentStates.CANCELLED:
+      return &#x27;SUCCESS&#x27;;
+    case PaymentStates.FAILED:
+    case PaymentStates.INCOMPLETE:
+      return &#x27;DANGER&#x27;;
+    default:
+      return &#x27;&#x27;;
+  }
+};
+
+const getTimelineMetaData = (
+  chargeDetails: PaymentItem,
+  status?: PaymentStates,
+) =&gt; {
+  switch (status || chargeDetails?.status) {
+    case PaymentStates.INITIALIZED:
+      return {
+        &#x27;PG Order ID&#x27;: showPlaceHolderIfEmpty(chargeDetails?.orderId),
+        &#x27;CF Txn. ID&#x27;: showPlaceHolderIfEmpty(chargeDetails?.transactionId),
+        &#x27;Payment Mode&#x27;: showPlaceHolderIfEmpty(
+          PAYMENT_MODES[chargeDetails?.paymentMode],
+        ),
+        &#x27;Payment Scheduled On&#x27;: formatDateToDate(chargeDetails?.scheduledOn),
+        &#x27;Transaction Message&#x27;: showPlaceHolderIfEmpty(chargeDetails?.remarks),
+        &#x27;Payment Cycle&#x27;: chargeDetails?.cycle,
+      };
+    case PaymentStates.FAILED:
+      return {
+        &#x27;Failure Reason&#x27;: showPlaceHolderIfEmpty(chargeDetails?.failureReason),
+      };
+    default:
+      return {};
+  }
+};
+
+export const getTimelinePanels = (
+  chargeDetails: PaymentItem,
+): TimelineItem[] =&gt; {
+  let panels: TimelineItem[] = [];
+  if (chargeDetails === undefined) return panels;
+  if (
+    [
+      PaymentStates.SUCCESS,
+      PaymentStates.FAILED,
+      PaymentStates.CANCELLED,
+      PaymentStates.INCOMPLETE,
+    ].includes(chargeDetails?.status)
+  ) {
+    panels.push({
+      label: (
+        &lt;div className=&quot;timeline-label&quot;&gt;
+          {`Payment ${convertToCamelCase(chargeDetails?.status)}`}
+          &lt;StatusChip
+            status={chargeDetails?.status}
+            statusColorMap={PAYMENT_STATUS_COLOR_MAP}
+          /&gt;
+        &lt;/div&gt;
+      ),
+      addedOn: formatDateTimeToDateTime(chargeDetails?.updatedOn),
+      type: fetchTimelineType(chargeDetails?.status),
+      fields: getTimelineMetaData(chargeDetails),
+    });
+  }
+  panels.push({
+    label: &#x27;Payment Created&#x27;,
+    addedOn: formatDateTimeToDateTime(chargeDetails?.addedOn),
+    type: &#x27;SUCCESS&#x27;,
+    fields: getTimelineMetaData(chargeDetails, PaymentStates.INITIALIZED),
+  });
+
+  return panels;
+};
+
+export const wrapTransactionDetailActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchTransactionDetail: (data: string | undefined, onError: Function) =&gt;
+    dispatch(
+      actions.fetchTransactionDetail({ paymentId: data, auth, onError }),
+    ),
+  cancelPayment: (data: any) =&gt;
+    dispatch(actions.cancelPayment({ payload: data, auth })),
+  fetchBounceMemo: (data: any) =&gt; {
+    dispatch(actions.fetchBounceMemo({ payload: data, auth }));
+  },
+  sendRefundCreation: (data: any, successCb: any) =&gt;
+    dispatch(actions.sendRefundCreation({ payload: data, auth, successCb })),
+});
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;fields&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:118,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:119,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:120,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:6,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:14,&quot;text&quot;:&quot;fetchTransactionDetail&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:18,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:21,&quot;text&quot;:&quot;cancelPayment&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:37,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:46,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:52,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:20,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchBounceMemo&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:39,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:54,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:23,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:34,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:21,&quot;text&quot;:&quot;sendRefundCreation&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:42,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:51,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:57,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:63,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

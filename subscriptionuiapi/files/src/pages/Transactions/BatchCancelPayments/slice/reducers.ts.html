@@ -1,0 +1,189 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>reducers.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Transactions/BatchCancelPayments/slice/reducers.ts</td><td class="">91.85%</td><td class="">80%</td><td class="">233</td><td class="">214</td><td class="">19</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { PayloadAction } from &#x27;@reduxjs/toolkit&#x27;;
+import { BatchCancelPaymentsState } from &#x27;./types&#x27;;
+import { FetchFilesResponse } from &#x27;../../../../@types/batch-file&#x27;;
+
+const storeLoadingError = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+const fetchBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+const storeBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;FetchFilesResponse&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.totalBatchCancelPaymentsCount = action.payload.data.totalCount;
+  if (action.payload.data.bulkFiles !== undefined) {
+    state.batchCancelPaymentFiles = action.payload.data.bulkFiles;
+  } else {
+    state.batchCancelPaymentFiles = action.payload.data.batchCancelPaymentFiles;
+  }
+};
+
+const errorBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+
+const storeIndex = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.index = action.payload;
+};
+
+const storeLimit = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.limit = action.payload;
+};
+const storeSearchText = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchCancelPaymentsFilter.searchText = action.payload;
+};
+
+const storeSearchParam = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchCancelPaymentsFilter.searchParam = action.payload;
+};
+const storeDateRange = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchCancelPaymentsFilter.dateRange = action.payload.dateRangeValue;
+};
+
+const storeBatchCancelPaymentsFilterStates = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchCancelPaymentsFilter.checkedBoxes = action.payload;
+};
+
+const uploadBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storeUploadBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.uploadRecordsStatus = {
+    ...action.payload.data,
+    message: action.payload.message,
+  };
+};
+
+const errorUploadBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+  state.uploadRecordsStatus = {
+    ...action.payload.data,
+    message: action.payload.message,
+  };
+};
+
+const downloadErrorLog = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const proceedUploadBatchCancelPayments = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storeProceedUploadBatchCancelPaymentResponse = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.uploadRecordsStatus.fileStatus = action.payload.data.fileStatus;
+};
+
+const downloadResponseFile = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const fetchBatchCancelPaymentSampleFile = (
+  state: BatchCancelPaymentsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const reducers = {
+  storeLoadingError,
+  fetchBatchCancelPayments,
+  storeBatchCancelPayments,
+  errorBatchCancelPayments,
+  storeIndex,
+  storeLimit,
+  storeSearchText,
+  storeSearchParam,
+  storeDateRange,
+  storeBatchCancelPaymentsFilterStates,
+
+  uploadBatchCancelPayments,
+  storeUploadBatchCancelPayments,
+  errorUploadBatchCancelPayments,
+
+  downloadErrorLog,
+  proceedUploadBatchCancelPayments,
+  storeProceedUploadBatchCancelPaymentResponse,
+
+  // Download Response File
+  downloadResponseFile,
+
+  fetchBatchCancelPaymentSampleFile,
+};
+
+export default reducers;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:37,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:57,&quot;character&quot;:54,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:64,&quot;character&quot;:55,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:70,&quot;character&quot;:53,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:70,&quot;character&quot;:61,&quot;text&quot;:&quot;dateRangeValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:56,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:95,&quot;character&quot;:14,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:95,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:96,&quot;character&quot;:20,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:96,&quot;character&quot;:28,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:105,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:107,&quot;character&quot;:14,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:107,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:20,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:28,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:131,&quot;character&quot;:48,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:131,&quot;character&quot;:56,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/slice/reducers.ts&quot;,&quot;line&quot;:131,&quot;character&quot;:61,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,235 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>styled.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Plans/components/CreatePlanModal/styled.ts</td><td class="">20.00%</td><td class="">80%</td><td class="">15</td><td class="">3</td><td class="">12</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import styled from &#x27;styled-components&#x27;;
+import { ModalContent, ModalHeader } from &#x27;@cashfree-intl/coherent&#x27;;
+
+export const ModalWrapper = styled(ModalHeader)`
+  &amp;&amp;.header {
+    background-color: ${(props) =&gt; props.theme.COLORS.bg};
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    div.modal-header-wrapper {
+      width: 100%;
+      padding-right: 1.5rem;
+      div.heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        align-items: baseline;
+        font-style: normal;
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 24px;
+      }
+      div.icon {
+        align-items: baseline;
+        font-size: 1.125rem;
+      }
+    }
+  }
+`;
+
+export const ModalContentWrapper = styled(ModalContent)`
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+
+  &amp;&amp;.content {
+    div.form-input-wrapper {
+      .field {
+        margin-bottom: 0.5rem !important;
+        .ui.input {
+          input {
+            max-width: 416px;
+          }
+        }
+      }
+    }
+    div.form-input-wrapper-2 {
+      div.form-input-label {
+        background-color: ${(props) =&gt; props.theme.COLORS.bg};
+        margin-bottom: 8px;
+      }
+      .field {
+        margin-bottom: 8px;
+        .ui.input {
+          input {
+            max-width: 416px;
+            height: 94px;
+          }
+        }
+      }
+
+      div.remarks {
+        margin-top: 0.5rem;
+      }
+    }
+
+    div.form-input-wrapper-3 {
+      margin-bottom: 1.5rem;
+      div.form-input-label {
+        display: flex;
+        gap: 0.5rem;
+        font-style: normal;
+        font-weight: 400;
+        font-size: 14px;
+        color: #6b6c7b;
+        margin-bottom: 8px !important;
+      }
+      div.payment-interval-wrapper {
+        display: flex;
+        gap: 1rem;
+        max-height: 42px;
+        margin-bottom: 8px;
+        .field {
+          margin-bottom: 10px;
+          margin-right: 5px;
+          input {
+            min-width: 195px;
+          }
+          .intervals-input {
+            min-width: 195px;
+            box-sizing: border-box;
+            border: 1px solid #979797;
+            border-radius: 0.375rem;
+            position: relative;
+            max-height: 2.5rem;
+            padding-right: 2.5rem;
+            &amp;.error_border {
+              border-color: red;
+              margin-bottom: 1.75rem;
+            }
+            &amp; &gt; input {
+              border: none;
+              max-width: 115px;
+              border-radius: 0.5rem;
+              text-align: center;
+              height: 38px;
+              max-height: 38px !important;
+            }
+            .intervals-label {
+              display: flex;
+              background-color: white;
+              border-color: white;
+              .intervals-cta {
+                width: 1.5rem;
+                height: 1.5rem;
+                background: #efe5ff;
+                /* margin: auto; */
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                border-radius: 0.25rem;
+                cursor: pointer;
+                &amp;.disabled {
+                  cursor: unset;
+                  background-color: #e6e5e8;
+                }
+                position: absolute;
+                &amp;:first-child {
+                  left: 1rem;
+                  bottom: 7px;
+                }
+                &amp;:last-child {
+                  right: 1rem;
+                  bottom: 7px;
+                }
+              }
+            }
+          }
+        }
+      }
+      div.dropdown-payment-interval {
+        margin-left: -1rem; // To counter Dropdown ml-1 given in coherent
+        align-items: baseline;
+        .field {
+          .dropdown {
+            display: flex;
+            justify-content: space-between;
+            min-width: 187px;
+            height: 2.5rem !important;
+            min-height: 2.5rem !important;
+          }
+        }
+      }
+    }
+
+    .helper-text {
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 16px;
+      color: #6b6c7b;
+      margin: 0.5rem 0rem;
+    }
+
+    div.remarks {
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 16px;
+      color: #6b6c7b;
+      margin-bottom: 24px;
+    }
+
+    .amount-fields {
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+
+      .amount-input {
+        min-width: 195px;
+      }
+      .recurring-amount-input {
+        min-width: 195px;
+      }
+
+      label.form-input-label {
+        display: flex;
+        gap: 0.5rem;
+        min-height: 23px;
+      }
+
+      .ui.fluid.left.labeled.input {
+        input {
+          border-top-left-radius: 0px !important;
+          border-bottom-left-radius: 0px !important;
+        }
+      }
+    }
+
+    .ui.input,
+    .ui.selection.dropdown {
+      margin-bottom: 0rem !important;
+    }
+
+    .max-cycles-wrapper {
+      margin-bottom: 1.5rem;
+      .field {
+        margin-bottom: 8px;
+        .ui.input {
+          input {
+            max-width: 200px;
+          }
+        }
+      }
+    }
+  }
+`;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;ModalContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:23,&quot;text&quot;:&quot;ModalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:35,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:54,&quot;text&quot;:&quot;bg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:29,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:39,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:45,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:51,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/styled.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:58,&quot;text&quot;:&quot;bg&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

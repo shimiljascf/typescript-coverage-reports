@@ -1,0 +1,105 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>saga.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Settings/Preferences/slice/saga.ts</td><td class="">86.05%</td><td class="">80%</td><td class="">86</td><td class="">74</td><td class="">12</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import {
+  all,
+  call,
+  cancel,
+  put,
+  spawn,
+  take,
+  takeLatest,
+} from &#x27;redux-saga/effects&#x27;;
+import { FETCH_PREFERENCES_URL, SAVE_LINK_EXPIRY_TIME_URL } from &#x27;./endpoints&#x27;;
+import request from &#x27;utils/api&#x27;;
+import { FetchPreferencesResponse } from &#x27;./types&#x27;;
+import { ErrorResponse } from &#x27;../../../../@types/types&#x27;;
+import { LOCATION_CHANGE } from &#x27;redux-first-history&#x27;;
+import { preferencesActions as actions } from &#x27;.&#x27;;
+
+export function* fetchPreferences({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = FETCH_PREFERENCES_URL;
+    const response: FetchPreferencesResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      payload,
+      null,
+      {
+        auth,
+      },
+    );
+    yield put(actions.storePreferences(response));
+  } catch (err) {}
+}
+
+export function* fetchPreferencesSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchPreferences.type,
+    fetchPreferences,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* saveLinkExpiryPreferences({
+  payload: { payload, auth },
+}: any) {
+  const { data, ...rest } = payload;
+  try {
+    let { url, method } = SAVE_LINK_EXPIRY_TIME_URL;
+    // const response: ErrorResponse = yield call(
+    //   request,
+    //   url,
+    //   method,
+    //   data,
+    //   rest,
+    //   { auth },
+    // );
+    yield put(actions.storePreferences({ data: data }));
+  } catch (err) {
+    // yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* saveLinkExpiryPreferencesSaga(): any {
+  const watcher = yield takeLatest(
+    actions.saveLinkExpiryPreferences.type,
+    saveLinkExpiryPreferences,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* preferencesSaga() {
+  const sagas = [fetchPreferencesSaga, saveLinkExpiryPreferencesSaga];
+  yield all(
+    sagas.map((saga) =&gt;
+      // eslint-disable-next-line func-names
+      spawn(function* () {
+        while (true) {
+          try {
+            yield call(saga);
+            break;
+          } catch (e) {}
+        }
+      }),
+    ),
+  );
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:16,&quot;character&quot;:47,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:16,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:23,&quot;character&quot;:6,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:43,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:43,&quot;character&quot;:22,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:45,&quot;character&quot;:10,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:45,&quot;character&quot;:19,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:41,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:47,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/slice/saga.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

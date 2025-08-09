@@ -1,0 +1,282 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Plans/index.tsx</td><td class="">93.84%</td><td class="">80%</td><td class="">406</td><td class="">381</td><td class="">25</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+
+import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { usePlanSlice } from &#x27;./slice&#x27;;
+import { selectPlan, selectPlanFilter } from &#x27;./slice/selectors&#x27;;
+
+// Components &amp; Styles
+import { Shell, Button, Icon } from &#x27;@cashfree-intl/coherent&#x27;;
+import ConfirmationModal from &#x27;components/ConfirmModal&#x27;;
+import DashboardFilters from &#x27;components/DashboardFilters&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import PageDescription from &#x27;components/PageDescription&#x27;;
+import PaginatedTable from &#x27;components/PaginatedTable&#x27;;
+import CreatePlanModal from &#x27;./components/CreatePlanModal&#x27;;
+import { StyledDashBoardWrapper } from &#x27;styles/common&#x27;;
+
+// Utils, Types &amp; Constants
+import { trimStringNullSafe } from &#x27;utils/common&#x27;;
+import { DEFAULT_FILTER_STATE, KNOW_MORE_URLS } from &#x27;utils/constants&#x27;;
+import { countPages, switchPage } from &#x27;utils/pagination&#x27;;
+import { plansEvents } from &#x27;utils/analytics/track&#x27;;
+import { DateFilterType } from &#x27;../../@types/types&#x27;;
+import {
+  COLUMN_ID,
+  PLAN_FILTER_ACCORDION,
+  wrapPlansActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import { PlanItem, PlanSearchParam, PlanStates } from &#x27;./slice/types&#x27;;
+
+const Plans = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+
+  // Already knows that `dispatch` can accept a thunk
+  const { t } = useTranslation();
+  const { actions } = usePlanSlice();
+  const dispatch = useAppDispatch();
+  const plan = useAppSelector(selectPlan);
+  const planFilter = useAppSelector(selectPlanFilter);
+
+  const plansActions = wrapPlansActionsWithAuth(dispatch, actions, auth);
+
+  const [isModalOpen, setModalOpen] = useState(false);
+  const [isConfirm, setConfirm] = useState(false);
+  const [limit, setLimit] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = countPages(plan.totalPlanCount, limit);
+
+  useEffect(() =&gt; {
+    // Page Load
+    //dispatch(actions.storeLimit(limit));
+    plansActions.storeLimit(limit);
+    plansActions.storeIndex(currentPage - 1);
+    plansActions.fetchPlan({ ...plan });
+  }, []);
+
+  const onPageChange = (type: string) =&gt; {
+    const newPage = switchPage(type, currentPage);
+    setCurrentPage(newPage);
+    plansActions.storeIndex(newPage - 1);
+    plansActions.fetchPlan({ ...plan, limit: limit, index: newPage - 1 });
+  };
+
+  const onLimitChange = (e: any, data: any) =&gt; {
+    setLimit(data.value);
+    setCurrentPage(1);
+    plansActions.storeLimit(limit);
+    plansActions.storeIndex(0);
+    plansActions.fetchPlan({
+      ...plan,
+      limit: data.value,
+      index: 0,
+    });
+  };
+
+  const setFormData = (values: PlanItem) =&gt; {
+    plansActions.createPlan({
+      plan: values,
+      onSuccess: () =&gt; {
+        setModalOpen(false);
+        setConfirm(true);
+        plansActions.clearCreatePlanModalFields();
+      },
+    });
+  };
+
+  const hasPrev = currentPage !== 1;
+  const hasNext = currentPage !== totalPages;
+
+  const closeConfirmationModal = () =&gt; {
+    setConfirm(false);
+    plansEvents.confirmPopupPlanCloseEvent();
+    plansActions.fetchPlan({ ...plan, index: 0, limit: limit });
+    plansActions.storeIndex(0);
+  };
+
+  const [filterState, setFilterState] = useState(DEFAULT_FILTER_STATE);
+
+  const onTimeRangeSelect = (newDateRangeValue: DateFilterType) =&gt; {
+    plansActions.storeDateRange({
+      dateRangeValue: newDateRangeValue,
+    });
+    plansActions.fetchPlan({
+      ...plan,
+      planFilter: {
+        ...planFilter,
+        dateRange: newDateRangeValue,
+      },
+      index: 0,
+      limit: limit,
+    });
+    setCurrentPage(1);
+    plansActions.storeIndex(0);
+  };
+
+  const onSearchDropDownChange = (value: PlanSearchParam) =&gt; {
+    plansActions.storeSearchParam(value);
+  };
+
+  const onApply = (appliedFilters: any) =&gt; {
+    const selectedCheckbox: string[] = [];
+    const searchText = trimStringNullSafe(appliedFilters.searchText);
+    PLAN_FILTER_ACCORDION[0].checkboxes.forEach((checkbox) =&gt; {
+      if (appliedFilters[checkbox.key])
+        selectedCheckbox.push(PlanStates[checkbox.key]);
+    });
+    if (searchText !== &#x27;&#x27;) {
+      selectedCheckbox.push(`Plan ID: ${searchText}`);
+    }
+    setFilterState(appliedFilters);
+    plansActions.storePlanStates(selectedCheckbox);
+    plansActions.storeIndex(currentPage - 1);
+    plansActions.storeSearchText(trimStringNullSafe(searchText));
+    plansActions.fetchPlan({
+      ...plan,
+      planFilter: {
+        ...planFilter,
+        searchText: searchText,
+        checkedBoxes: selectedCheckbox.filter(
+          (item) =&gt; item.indexOf(&#x27;:&#x27;) === -1,
+        ),
+      },
+      index: 0,
+      limit: limit,
+    });
+    setCurrentPage(1);
+    plansActions.storeIndex(0);
+  };
+
+  const handleChipsRemove = (key: PlanStates) =&gt; {
+    const selectedChips: PlanStates[] = planFilter.checkedBoxes.filter(
+      (item) =&gt; {
+        if (item === key &amp;&amp; key.indexOf(&#x27;:&#x27;) !== -1) {
+          delete filterState[&#x27;searchText&#x27;];
+          setFilterState(filterState);
+          plansActions.storeSearchText(&#x27;&#x27;);
+          return false;
+        } else if (item === key) {
+          const makeFalse: { key: string; label: string }[] =
+            PLAN_FILTER_ACCORDION[0].checkboxes.filter(
+              (item) =&gt; item.key === key,
+            );
+          const checkboxToNegate = makeFalse[0].key;
+          delete filterState[checkboxToNegate];
+          setFilterState(filterState);
+          return false;
+        } else return true;
+      },
+    );
+    plansActions.storePlanStates(selectedChips);
+    plansActions.fetchPlan({
+      ...plan,
+      planFilter: {
+        ...planFilter,
+        checkedBoxes: selectedChips.filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1),
+        searchText: filterState[&#x27;searchText&#x27;],
+      },
+      index: 0,
+      limit: limit,
+    });
+    setCurrentPage(1);
+    plansActions.storeIndex(0);
+  };
+
+  const openCreatePlanModal = () =&gt; {
+    setModalOpen(true);
+  };
+
+  const closeCreatePlanModal = (closeType = &#x27;button&#x27;) =&gt; {
+    closeType === &#x27;button&#x27;
+      ? plansEvents.cancelPlanModalCancelButtonEvent()
+      : plansEvents.cancelPlanModalCloseIconButtonEvent();
+    setModalOpen(false);
+  };
+
+  const NO_RECORDS = {
+    text: &#x27;No Plans Found&#x27;,
+    description: &#x27; &#x27;,
+    icon: &lt;Icon name=&quot;noRecordsTableIcon&quot; /&gt;,
+    action: (
+      &lt;Button primary data-event-name=&quot;&quot; onClick={openCreatePlanModal}&gt;
+        {t(&#x27;helper.createPlanBtn&#x27;)}
+      &lt;/Button&gt;
+    ),
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Shell.Summary.Header&gt;Plans&lt;/Shell.Summary.Header&gt;
+      &lt;Loader active={plan.loading} /&gt;
+      &lt;PageDescription
+        text={t(&#x27;header.plansPage&#x27;)}
+        knowMoreUrl={KNOW_MORE_URLS.plansPage_doc}
+      /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;DashboardFilters
+          filterState={filterState}
+          reduxFilterState={planFilter}
+          accordionData={PLAN_FILTER_ACCORDION}
+          searchOptions={Object.values(PlanSearchParam)}
+          initialDateRangeValue={planFilter.dateRange}
+          onTimeRangeSelect={onTimeRangeSelect}
+          onSearchDropDownChange={onSearchDropDownChange}
+          onApply={onApply}
+          handleChipsRemove={handleChipsRemove}
+        /&gt;
+        &lt;div className=&quot;tab-cta-wrapper&quot;&gt;
+          &lt;Button primary data-event-name=&quot;&quot; onClick={openCreatePlanModal}&gt;
+            {t(&#x27;helper.createPlanBtn&#x27;)}
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+      &lt;PaginatedTable
+        data={plan.plansTableData}
+        limit={limit}
+        hasPrev={hasPrev}
+        hasNext={hasNext}
+        totalCount={plan.totalPlanCount}
+        currentPage={currentPage}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+        tableHeading={COLUMN_ID}
+        noRecords={NO_RECORDS}
+      /&gt;
+      {isModalOpen &amp;&amp; (
+        &lt;CreatePlanModal
+          closeModal={closeCreatePlanModal}
+          loading={plan.loading}
+          setFormData={setFormData}
+          plansActions={plansActions}
+        /&gt;
+      )}
+      {isConfirm &amp;&amp; (
+        &lt;ConfirmationModal
+          closeModal={closeConfirmationModal}
+          formData={plan.plan}
+          type=&quot;Plan&quot;
+        /&gt;
+      )}
+    &lt;/&gt;
+  );
+};
+
+export default Plans;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:9,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:16,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:24,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:24,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:31,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:67,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:64,&quot;character&quot;:13,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:64,&quot;character&quot;:18,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:6,&quot;text&quot;:&quot;limit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:13,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:18,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:119,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:42,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:57,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:10,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:202,&quot;character&quot;:8,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:7,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:13,&quot;text&quot;:&quot;Summary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:21,&quot;text&quot;:&quot;Header&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:35,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:41,&quot;text&quot;:&quot;Summary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:49,&quot;text&quot;:&quot;Header&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/index.tsx&quot;,&quot;line&quot;:229,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

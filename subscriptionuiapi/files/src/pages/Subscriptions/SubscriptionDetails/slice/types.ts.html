@@ -1,0 +1,209 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>types.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/SubscriptionDetails/slice/types.ts</td><td class="">100.00%</td><td class="">80%</td><td class="">153</td><td class="">153</td><td class="">0</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { DateFilterType, SubscriptionType } from &#x27;../../../../@types/types&#x27;;
+
+export enum PaymentType {
+  CARD = &#x27;CARD&#x27;,
+  UPI = &#x27;UPI&#x27;,
+  E_MANDATE = &#x27;E_MANDATE&#x27;,
+  PHYSICAL_MANDATE = &#x27;PHYSICAL_MANDATE&#x27;,
+}
+
+export type PaymentInfoType = {
+  paymentType: string;
+  cardHolderName?: string;
+  cardNumber?: string;
+  accountHolderName?: string;
+  accountNumber?: string;
+  accountType?: string;
+  bankId?: string;
+  bankName?: string;
+  authMode?: string;
+  umrn?: string;
+  umn?: string;
+  vpa?: string;
+  authFlow?: string;
+};
+
+type CustomerDetailsType = {
+  name?: string;
+  phoneNumber: string;
+  emailId: string;
+  paymentInfo: PaymentInfoType;
+};
+
+type PayerAccountDetailsType = {
+  accountHolderName: string;
+  accountNumber: string;
+  bankId: string;
+  ifsc?: string;
+  accountType: string;
+};
+
+type SubscriptionDetailsType = {
+  subReferenceId: number;
+  subscriptionId: string;
+  status: string;
+  planName: string;
+  type: SubscriptionType;
+  authLink?: string;
+  authorizedOn?: string;
+  intervals?: number;
+  intervalType?: string;
+  maxCycles?: number;
+  createdOn: string;
+  updatedOn: string;
+  activatedOn?: string;
+  maxAmount: number;
+  recurringAmount?: number;
+  firstChargeDate?: string;
+  scheduledOn?: string;
+  expiresOn?: string;
+  tpvEnabled?: boolean;
+  payerAccountDetails?: PayerAccountDetailsType;
+  currency?: string;
+};
+
+export enum PaymentSearchParam {
+  PaymentId = &#x27;Payment ID&#x27;,
+  CFTxnId = &#x27;CF Txn ID&#x27;,
+  SubReferenceId = &#x27;Sub. Ref. ID&#x27;,
+}
+
+export type PaymentFilterState = {
+  searchParam: PaymentSearchParam;
+  searchText: string;
+  checkedBoxes: PaymentStates[];
+  addedOnDateRange: DateFilterType;
+  scheduledOnDateRange: DateFilterType;
+};
+
+export type AuthorizationDetailsType = {
+  authId: string;
+  authPresent: boolean;
+  authStatus: string;
+  revokeMandateFailureReason: string;
+  createdOn: string;
+  updatedOn: string;
+};
+
+export type SubscriptionDetailState = {
+  loading: boolean;
+  error?: boolean | null;
+  customerDetails: CustomerDetailsType;
+  subscriptionDetails: SubscriptionDetailsType;
+  authorizationDetails: AuthorizationDetailsType;
+  ellipsisMenu: EllipsisMenu[];
+  selectedEllipsisMenu: string;
+  tableData: {
+    transactionsTotalCount: number;
+    transactions: PaymentItem[];
+    index?: number;
+    limit?: number;
+  };
+  filterData: PaymentFilterState;
+  reactivateModal: {
+    radioOption: ReactivateRadioOptions;
+    amount: number;
+    retryOn: string;
+    nextPaymentOn: string;
+  };
+};
+
+export type FetchSubscriptionDetailResponse = {
+  status: number;
+  message: string;
+  data: {
+    customerDetails: CustomerDetailsType;
+    subscriptionDetails: SubscriptionDetailsType;
+  };
+};
+
+export enum EllipsisMenu {
+  CANCEL = &#x27;CANCEL&#x27;,
+  REACTIVATE = &#x27;REACTIVATE&#x27;,
+  PAUSE = &#x27;PAUSE&#x27;,
+  FAILED = &#x27;FAILED&#x27;,
+}
+
+export type FetchSubscriptionTransactionsResponse = {
+  status: number;
+  message: string;
+  data: {
+    totalCount: number;
+    bounceMemoEnabled: boolean;
+    transactions: PaymentItem[];
+  };
+};
+
+export type PaymentItem = {
+  subReferenceId: number;
+  merchantId: number;
+  orderId: number;
+  externalOrderId: string;
+  currency: string;
+  paymentMode: string;
+  remarks: string;
+  addedOn: string;
+  updatedOn: string;
+  paymentId: number;
+  scheduledOn: string;
+  amount: number;
+  initiatedOn: string;
+  transactionId: number;
+  cycle: number;
+  failureReason: string;
+  status: PaymentStates;
+  retryAttempts: number;
+  merchantTxnId: string;
+  txRefund: string;
+  txRef: string;
+  bounceMemoAvailable: boolean;
+  refundAmountType?: string;
+};
+
+export type RaisePaymentResponse = {
+  status: number;
+  message: string;
+  data: PaymentItem;
+};
+
+export type ActivateSubscriptionResponse = {
+  status: number;
+  message: string;
+  data: {
+    subReferenceId: number;
+    status: string;
+    nextScheduledOn: string;
+  };
+};
+
+export enum PaymentStates {
+  INITIALIZED = &#x27;INITIALIZED&#x27;,
+  PENDING = &#x27;PENDING&#x27;,
+  SUCCESS = &#x27;SUCCESS&#x27;,
+  FAILED = &#x27;FAILED&#x27;,
+  CANCELLED = &#x27;CANCELLED&#x27;,
+  INCOMPLETE = &#x27;INCOMPLETE&#x27;,
+}
+
+export enum ReactivateRadioOptions {
+  REACTIVATE_ONLY = &#x27;REACTIVATE_ONLY&#x27;,
+  REACTIVATE_AND_RETRY = &#x27;REACTIVATE_AND_RETRY&#x27;,
+}
+</textarea><pre id="annotations" style="display:none">[]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

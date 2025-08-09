@@ -1,0 +1,309 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>saga.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts</td><td class="">83.62%</td><td class="">80%</td><td class="">348</td><td class="">291</td><td class="">57</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { LOCATION_CHANGE } from &#x27;redux-first-history&#x27;;
+import {
+  all,
+  call,
+  cancel,
+  delay,
+  put,
+  spawn,
+  take,
+  takeLatest,
+} from &#x27;redux-saga/effects&#x27;;
+import { batchSubscriptionActions as actions } from &#x27;.&#x27;;
+import { ErrorResponse } from &#x27;../../../../@types/types&#x27;;
+
+// Utils
+import request, { replacePathParams } from &#x27;utils/api&#x27;;
+
+// Endpoints
+import { downloadFile } from &#x27;utils/common&#x27;;
+import {
+  DownloadBatchErrorLogResponse,
+  DownloadFileResponse,
+  FILE_STATUS,
+  FetchFileStatusResponse,
+  FetchFilesResponse,
+  FetchSampleFileResponse,
+  ProceedUploadBatchFileResponse,
+  UploadFileResponse,
+} from &#x27;../../../../@types/batch-file&#x27;;
+import {
+  DOWNLOAD_ERROR_LOG_UPLOAD_BATCH_SUBSCRIPTIONS_URL,
+  DOWNLOAD_RESPONSE_FILE_BATCH_SUBSCRIPTIONS_URL,
+  FETCH_BATCH_SUBSCRIPTIONS_URL,
+  FETCH_BATCH_SUBSCRIPTION_SAMPLE_FILE_URL,
+} from &#x27;./endpoints&#x27;;
+import {
+  FETCH_BATCH_FILE_STATUS_URL,
+  PROCEED_UPLOAD_BATCH_FILE_URL,
+  UPLOAD_BATCH_FILE_URL,
+} from &#x27;pages/Subscriptions/BatchAmount/slice/endpoints&#x27;;
+
+export function* fetchBatchSubscriptions({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = FETCH_BATCH_SUBSCRIPTIONS_URL;
+    const response: FetchFilesResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      payload,
+      null,
+      { auth },
+    );
+    yield put(actions.storeBatchSubscriptions(response as FetchFilesResponse));
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+    // yield put(actions.errorBatchSubscriptions(err));
+  }
+}
+
+export function* fetchBatchSubscriptionsSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchBatchSubscriptions.type,
+    fetchBatchSubscriptions,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* fetchBatchSubscriptionSampleFile({
+  payload: { payload, auth },
+}: any) {
+  try {
+    const { option, successCb, ...rest } = payload;
+    let { url, method } = FETCH_BATCH_SUBSCRIPTION_SAMPLE_FILE_URL;
+    url = replacePathParams(url, [
+      { replace: &#x27;{fileType}&#x27;, replaceWith: option },
+    ]);
+    const response: FetchSampleFileResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      rest,
+      null,
+      { auth },
+    );
+    successCb((response as FetchSampleFileResponse).data.link);
+  } catch (err) {
+    console.error(&#x27;Failed to fetch sample file&#x27;);
+  }
+}
+
+export function* fetchBatchSubscriptionSampleFileSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchBatchSubscriptionSampleFile.type,
+    fetchBatchSubscriptionSampleFile,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* uploadBatchSubscriptions({ payload: { payload, auth } }: any) {
+  const { fileData, successCb, errorCb, ...rest } = payload;
+  try {
+    let { url, method } = UPLOAD_BATCH_FILE_URL;
+    const response: UploadFileResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      rest,
+      fileData,
+      {
+        fileUpload: true,
+        auth,
+      },
+    );
+
+    if (
+      &#x27;data&#x27; in response &amp;&amp;
+      response.data.fileStatus === FILE_STATUS.INITIALIZED
+    ) {
+      const fileId = response.data.fileId;
+      let { url, method } = FETCH_BATCH_FILE_STATUS_URL;
+      url = replacePathParams(url, [
+        {
+          replace: &#x27;{fileId}&#x27;,
+          replaceWith: (substring: string, ...args: any[]) =&gt; fileId.toString(),
+        },
+      ]);
+
+      // Initialize a counter for the polling attempts
+      let attemptCount = 0;
+
+      while (attemptCount &lt; 24) {
+        const pollResponse: FetchFileStatusResponse | ErrorResponse =
+          yield call(request, url, method, {}, null, { auth });
+        if (
+          &#x27;data&#x27; in pollResponse &amp;&amp;
+          pollResponse.data.fileStatus !== FILE_STATUS.INITIALIZED
+        ) {
+          yield put(actions.storeUploadBatchSubscriptionResponse(pollResponse));
+          break;
+        }
+        yield delay(5000); // Wait for 5 seconds
+        attemptCount++;
+      }
+
+      if (attemptCount === 24) {
+        yield put(
+          actions.storeUploadBatchSubscriptionResponse({
+            message: &quot;Something wen&#x27;t wrong, please try again later.&quot;,
+            data: { fileStatus: FILE_STATUS.FAILED },
+          }),
+        );
+      }
+    } else {
+      yield put(actions.storeUploadBatchSubscriptionResponse(response));
+    }
+    successCb();
+  } catch (err) {
+    errorCb();
+    yield put(actions.errorUploadBatchSubscriptionResponse(err));
+    // yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* uploadBatchSubscriptionsSaga(): any {
+  const watcher = yield takeLatest(
+    actions.uploadBatchSubscriptions.type,
+    uploadBatchSubscriptions,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+``;
+
+export function* downloadErrorLog({ payload: { payload, auth } }: any) {
+  // const { successCb, ...rest } = payload;
+  const { fileId, successCb, ...rest } = payload;
+  try {
+    let { url, method } = DOWNLOAD_ERROR_LOG_UPLOAD_BATCH_SUBSCRIPTIONS_URL;
+    url = replacePathParams(url, [
+      { replace: &#x27;{fileId}&#x27;, replaceWith: fileId },
+    ]);
+    const response: DownloadBatchErrorLogResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      rest,
+      null,
+      { auth },
+    );
+    successCb((response as DownloadBatchErrorLogResponse).data.link);
+  } catch (err) {
+    // yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* downloadErrorLogSaga(): any {
+  const watcher = yield takeLatest(
+    actions.downloadErrorLog.type,
+    downloadErrorLog,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* proceedUploadBatchSubscriptions({
+  payload: { payload, auth },
+}: any) {
+  const { body, successCb, ...rest } = payload;
+  try {
+    let { url, method } = PROCEED_UPLOAD_BATCH_FILE_URL;
+    const response: ProceedUploadBatchFileResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      rest,
+      body,
+      { auth },
+    );
+
+    yield put(actions.storeProceedUploadBatchSubscriptionResponse(response));
+    successCb();
+  } catch (err) {
+    // yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* proceedUploadBatchSubscriptionsSaga(): any {
+  const watcher = yield takeLatest(
+    actions.proceedUploadBatchSubscriptions.type,
+    proceedUploadBatchSubscriptions,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* downloadResponseFile({ payload: { payload, auth } }: any) {
+  const { fileId, successCb, ...rest } = payload;
+  try {
+    let { url, method } = DOWNLOAD_RESPONSE_FILE_BATCH_SUBSCRIPTIONS_URL;
+    url = replacePathParams(url, [
+      { replace: &#x27;{fileId}&#x27;, replaceWith: fileId },
+    ]);
+    const response: DownloadFileResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      rest,
+      null,
+      { auth },
+    );
+    downloadFile((response as any).data.link);
+    successCb();
+  } catch (err) {
+    // yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* downloadResponseFileSaga(): any {
+  const watcher = yield takeLatest(
+    actions.downloadResponseFile.type,
+    downloadResponseFile,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* batchSubscriptionsSaga() {
+  const sagas = [
+    fetchBatchSubscriptionsSaga,
+    fetchBatchSubscriptionSampleFileSaga,
+    uploadBatchSubscriptionsSaga,
+    proceedUploadBatchSubscriptionsSaga,
+    downloadErrorLogSaga,
+    downloadResponseFileSaga,
+  ];
+  yield all(
+    sagas.map((saga) =&gt;
+      // eslint-disable-next-line func-names
+      spawn(function* () {
+        while (true) {
+          try {
+            yield call(saga);
+            break;
+          } catch (e) {}
+        }
+      }),
+    ),
+  );
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:41,&quot;character&quot;:54,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:41,&quot;character&quot;:63,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:48,&quot;character&quot;:6,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:50,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:60,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:69,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:69,&quot;character&quot;:22,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:72,&quot;character&quot;:12,&quot;text&quot;:&quot;option&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:72,&quot;character&quot;:20,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:72,&quot;character&quot;:34,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:81,&quot;character&quot;:6,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:4,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:92,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:100,&quot;character&quot;:55,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:100,&quot;character&quot;:64,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:10,&quot;text&quot;:&quot;fileData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:20,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:31,&quot;text&quot;:&quot;errorCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:43,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:108,&quot;character&quot;:6,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:109,&quot;character&quot;:6,&quot;text&quot;:&quot;fileData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:112,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:134,&quot;character&quot;:55,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:157,&quot;character&quot;:4,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:159,&quot;character&quot;:4,&quot;text&quot;:&quot;errorCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:166,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:47,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:175,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:177,&quot;character&quot;:10,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:177,&quot;character&quot;:18,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:177,&quot;character&quot;:32,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:187,&quot;character&quot;:6,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:189,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:191,&quot;character&quot;:4,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:198,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:207,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:207,&quot;character&quot;:22,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:209,&quot;character&quot;:10,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:209,&quot;character&quot;:16,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:209,&quot;character&quot;:30,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:216,&quot;character&quot;:6,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:217,&quot;character&quot;:6,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:218,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:222,&quot;character&quot;:4,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:229,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:51,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:237,&quot;character&quot;:60,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:238,&quot;character&quot;:10,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:238,&quot;character&quot;:18,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:238,&quot;character&quot;:32,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:248,&quot;character&quot;:6,&quot;text&quot;:&quot;rest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:250,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:252,&quot;character&quot;:35,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:252,&quot;character&quot;:40,&quot;text&quot;:&quot;link&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:253,&quot;character&quot;:4,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchSubscriptions/slice/saga.ts&quot;,&quot;line&quot;:260,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

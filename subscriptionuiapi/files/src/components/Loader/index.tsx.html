@@ -1,0 +1,105 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/components/Loader/index.tsx</td><td class="">93.15%</td><td class="">80%</td><td class="">73</td><td class="">68</td><td class="">5</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">/**
+ *
+ * Loader
+ *
+ */
+
+import { Conditional } from &#x27;@cashfree-intl/coherent&#x27;;
+import { StyledLoader } from &#x27;./styled&#x27;;
+
+const Loader = ({ active }: any) =&gt; {
+  const height = window.innerHeight;
+  return (
+    &lt;&gt;
+      &lt;Conditional if={active}&gt;
+        &lt;StyledLoader
+          className=&quot;loader-full&quot;
+          style={{
+            height,
+          }}
+        &gt;
+          &lt;div className=&quot;loader-box-wrapper&quot;&gt;
+            &lt;div className=&quot;box&quot;&gt;
+              &lt;svg
+                id=&quot;roller&quot;
+                style={{
+                  margin: &#x27;auto&#x27;,
+                  display: &#x27;block&#x27;,
+                  shapeRendering: &#x27;auto&#x27;,
+                }}
+                width=&quot;45px&quot;
+                height=&quot;45px&quot;
+                viewBox=&quot;0 0 100 100&quot;
+                preserveAspectRatio=&quot;xMidYMid&quot;
+              &gt;
+                &lt;circle
+                  cx=&quot;50&quot;
+                  cy=&quot;50&quot;
+                  fill=&quot;none&quot;
+                  stroke=&quot;#6930CA&quot;
+                  strokeWidth=&quot;4&quot;
+                  r=&quot;45&quot;
+                  strokeDasharray=&quot;212.05750411731105 72.68583470577035&quot;
+                  transform=&quot;rotate(198.706 50 50)&quot;
+                &gt;
+                  &lt;animateTransform
+                    attributeName=&quot;transform&quot;
+                    type=&quot;rotate&quot;
+                    repeatCount=&quot;indefinite&quot;
+                    dur=&quot;1s&quot;
+                    values=&quot;0 50 50;360 50 50&quot;
+                    keyTimes=&quot;0;1&quot;
+                  /&gt;
+                &lt;/circle&gt;
+              &lt;/svg&gt;
+              &lt;svg
+                id=&quot;logo&quot;
+                version=&quot;1.1&quot;
+                width=&quot;50&quot;
+                height=&quot;50&quot;
+                viewBox=&quot;0, 0, 400,400&quot;
+              &gt;
+                &lt;g id=&quot;svgg&quot;&gt;
+                  &lt;path
+                    id=&quot;path0&quot;
+                    d=&quot;M92.423 39.208 C 85.378 40.702,78.717 46.862,76.423 54.006 C 75.657 56.392,67.200 140.781,67.200 146.041 L 67.200 147.600 70.900 147.594 C 82.536 147.575,92.277 140.467,95.976 129.295 C 97.049 126.053,97.329 123.729,99.840 97.200 C 101.329 81.470,102.583 68.546,102.626 68.481 C 102.670 68.415,106.348 68.748,110.799 69.220 C 117.581 69.939,118.978 69.990,119.413 69.539 C 120.240 68.680,122.966 42.395,122.298 41.726 C 121.103 40.532,96.114 38.425,92.423 39.208 M151.701 44.900 C 151.071 45.692,148.384 71.622,148.842 72.479 C 149.169 73.090,149.766 73.200,152.750 73.200 C 165.900 73.200,177.075 63.600,179.249 50.434 C 179.860 46.738,181.090 47.184,166.100 45.668 C 151.623 44.204,152.228 44.236,151.701 44.900 &quot;
+                    stroke=&quot;none&quot;
+                    fill=&quot;#f4b71c&quot;
+                    fillRule=&quot;evenodd&quot;
+                  /&gt;
+                  &lt;path
+                    id=&quot;path1&quot;
+                    d=&quot;M144.200 1.079 C 135.856 2.187,127.872 8.500,125.199 16.106 C 124.147 19.100,121.751 40.709,122.362 41.688 C 122.968 42.658,120.169 68.723,119.362 69.631 C 118.971 70.071,118.259 75.341,117.012 87.031 C 116.028 96.254,115.148 104.452,115.057 105.249 C 114.779 107.659,114.966 107.739,120.259 107.489 C 133.812 106.850,144.718 98.731,147.513 87.200 C 148.373 83.650,149.315 73.570,148.876 72.607 C 148.302 71.347,151.054 45.683,151.863 44.755 C 152.220 44.345,152.703 41.592,153.187 37.213 C 153.606 33.421,154.006 30.277,154.075 30.229 C 154.144 30.180,164.280 31.197,176.600 32.488 C 207.831 35.763,210.080 35.695,217.533 31.267 C 224.470 27.147,230.400 17.599,230.400 10.553 L 230.400 8.875 228.500 8.635 C 227.455 8.503,209.918 6.686,189.529 4.598 C 155.752 1.137,148.186 0.550,144.200 1.079 &quot;
+                    stroke=&quot;none&quot;
+                    fill=&quot;#0c9494&quot;
+                    fillRule=&quot;evenodd&quot;
+                  /&gt;
+                &lt;/g&gt;
+              &lt;/svg&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/StyledLoader&gt;
+      &lt;/Conditional&gt;
+    &lt;/&gt;
+  );
+};
+
+export default Loader;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/components/Loader/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:9,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/Loader/index.tsx&quot;,&quot;line&quot;:9,&quot;character&quot;:18,&quot;text&quot;:&quot;active&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/Loader/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:19,&quot;text&quot;:&quot;if&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/Loader/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:23,&quot;text&quot;:&quot;active&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/components/Loader/index.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

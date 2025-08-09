@@ -1,0 +1,138 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>styled.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Settings/Preferences/styled.ts</td><td class="">31.82%</td><td class="">80%</td><td class="">44</td><td class="">14</td><td class="">30</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import styled from &#x27;styled-components&#x27;;
+import { Accordion } from &#x27;@cashfree-intl/coherent&#x27;;
+
+export const StyledPreferencesContainer = styled.div``;
+
+export const StyledAccordion = styled(Accordion)`
+  display: flex;
+  flex-direction: column;
+  clear: right;
+  background-color: ${(props) =&gt; props.theme.COLORS.white};
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  .title,
+  .content {
+    padding: 0 !important;
+    .ui.form .field {
+      margin-right: 6rem !important;
+      padding: 0;
+    }
+  }
+  .input-wrapper {
+    height: 5rem;
+  }
+`;
+
+export const StyledPreferencesHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+export const StyledPreferencesText = styled.div`
+  max-width: 38rem;
+  color: ${(props: any) =&gt; props.theme.COLORS.bodyLight};
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+  user-select: none;
+`;
+
+export const StyledRadioOptions = styled.div`
+  margin-bottom: -1rem;
+  .ui.radio label {
+    padding-left: 1.5rem !important;
+  }
+`;
+
+export const DaysInputWrapper = styled.div`
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 1.5rem;
+  margin-right: 2.5rem;
+  width: 12rem;
+  .ui.input {
+    width: 8rem;
+    margin-bottom: 0rem;
+    input {
+      max-height: 2.5rem !important;
+      border-radius: 0.375rem !important;
+      &amp;:active {
+        border-color: ${(props) =&gt; props.theme.COLORS.placeholder};
+      }
+    }
+  }
+`;
+
+export const TimeInputWrapper = styled.div`
+  display: inline-flex;
+  flex-direction: column;
+  .time-wrapper {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .label {
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: ${(props) =&gt; props.theme.COLORS.white} !important;
+  }
+  .ui.input {
+    margin-bottom: 0rem !important;
+  }
+  input {
+    height: 1rem !important;
+  }
+
+  .link-expiry-time {
+    box-sizing: border-box;
+    border: 1px solid ${(props: any) =&gt; props.theme.COLORS.placeholder};
+    border-radius: 0.375rem;
+    width: 6.25rem;
+    max-height: 2.5rem;
+    padding: 0.75rem 0.5rem;
+    input {
+      padding: 0 0.5rem !important;
+      border: none !important;
+      width: 60% !important;
+      font-size: 0.875rem !important;
+      line-height: 1.125rem !important;
+      font-family: &#x27;proxima-nova-semi-bold&#x27;;
+    }
+    .label {
+      padding: 0 !important;
+      font-size: 0.875rem;
+      font-family: &#x27;proxima-nova-semi-bold&#x27;;
+      line-height: 1.125rem !important;
+      color: ${(props: any) =&gt; props.theme.COLORS.bodyLight};
+    }
+  }
+  .error-border {
+    border-color: ${(props) =&gt; props.theme.COLORS.danger};
+  }
+
+  .time-colon {
+    font-size: 1rem;
+    line-height: 1.25rem;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
+`;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:52,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:12,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:27,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:33,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:39,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:46,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:60,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:60,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:60,&quot;character&quot;:54,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:41,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:47,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:54,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:25,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:40,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:46,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:52,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:59,&quot;text&quot;:&quot;placeholder&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:106,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:106,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:106,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:106,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:106,&quot;character&quot;:50,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:110,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:110,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/styled.ts&quot;,&quot;line&quot;:110,&quot;character&quot;:50,&quot;text&quot;:&quot;danger&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

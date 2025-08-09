@@ -1,0 +1,939 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/SubscriptionDetails/index.tsx</td><td class="">87.90%</td><td class="">80%</td><td class="">1297</td><td class="">1140</td><td class="">157</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { SyntheticEvent, useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { useNavigate, useParams } from &#x27;react-router-dom&#x27;;
+
+import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { useSubscriptionDetailSlice } from &#x27;./slice&#x27;;
+import {
+  selectSubscriptionDetail,
+  selectSubscriptionTxnFilter,
+} from &#x27;./slice/selectors&#x27;;
+
+// Components &amp; Styles
+import {
+  AlertModal,
+  Button,
+  Conditional,
+  Grid,
+  Icon,
+  Accordion,
+  Dropdown,
+  Popup,
+  Divider,
+  toast,
+  ConfirmModal,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import BackButton from &#x27;components/BackButton&#x27;;
+import CancelModal from &#x27;components/CancelModal&#x27;;
+import DashboardFilters from &#x27;components/DashboardFilters&#x27;;
+import { default as CustomIcons } from &#x27;components/Icon&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import PaginatedTable from &#x27;components/PaginatedTable&#x27;;
+import StatusChip from &#x27;components/StatusChip&#x27;;
+import { StyledDashBoardWrapper } from &#x27;styles/common&#x27;;
+import PaymentModeModal from &#x27;./components/PaymentModeModal&#x27;;
+import RaisePaymentModal from &#x27;./components/RaisePaymentModal&#x27;;
+import ReactivateModal from &#x27;./components/ReactivateModal&#x27;;
+import RefundModal from &#x27;./components/RefundModal&#x27;;
+import {
+  DetailsWrapper,
+  StyledContent,
+  StyledHeader,
+  StyledSubIdWrapper,
+} from &#x27;./styled&#x27;;
+
+// Utils, Types &amp; Constants
+import ApiError from &#x27;utils/ApiError&#x27;;
+import { renderGridRow, trimStringNullSafe } from &#x27;utils/common&#x27;;
+
+import {
+  CURRENCY,
+  DATE_FILTER_OPTIONS,
+  DEFAULT_FILTER_STATE,
+  DOES_NOT_EXIST_REGEX,
+  SUBSCRIPTION_STATUS_COLOR_MAP,
+} from &#x27;utils/constants&#x27;;
+import {
+  formatDateTimeToDate,
+  formatEndDateRangeFilter,
+  formatStartDateRangeFilter,
+} from &#x27;utils/date&#x27;;
+import { countPages, switchPage } from &#x27;utils/pagination&#x27;;
+import { subscriptionsEvents } from &#x27;utils/analytics/track&#x27;;
+import { DateFilterType, SubscriptionType } from &#x27;../../../@types/types&#x27;;
+import SubscriptionDetailsLayout from &#x27;../SubscriptionDetailsLayout&#x27;;
+import {
+  COLUMN_ID,
+  SUB_TXN_ROW_DATA,
+  TXN_FILTER_ACCORDION,
+  customerDetailsGridData,
+  authorizationDetailsGridData,
+  subscriptionDetailsGridData,
+  tpvDetailsGridData,
+  wrapSubscriptionDetailActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import {
+  EllipsisMenu,
+  PaymentItem,
+  PaymentSearchParam,
+  PaymentStates,
+} from &#x27;./slice/types&#x27;;
+import FailureReasonModal from &#x27;./components/FailureReasonModal&#x27;;
+
+type EllipsisMenuType = {
+  key: EllipsisMenu;
+  text: string;
+  value: string;
+  image: any;
+  isVisible: boolean;
+};
+
+const SubscriptionDetails = (props: { auth: any }) =&gt; {
+  const [showFailureReasonModal, setShowFailureReasonModal] =
+    useState&lt;boolean&gt;(false);
+  const [failureReasonText, setFailureReasonText] = useState&lt;string&gt;(&#x27;&#x27;);
+  const { auth } = props;
+  const { subReferenceId } = useParams();
+  const navigate = useNavigate();
+  const { actions } = useSubscriptionDetailSlice();
+  const { t } = useTranslation();
+
+  const dispatch = useAppDispatch();
+  const subscriptionDetail = useAppSelector(selectSubscriptionDetail);
+  const filterData = useAppSelector(selectSubscriptionTxnFilter);
+
+  const subscriptionDetailActions = wrapSubscriptionDetailActionsWithAuth(
+    dispatch,
+    actions,
+    auth,
+  );
+
+  const [filterState, setFilterState] = useState&lt;any&gt;(DEFAULT_FILTER_STATE);
+
+  const latestPayment =
+    subscriptionDetail.tableData.index === 0 &amp;&amp;
+    filterState === DEFAULT_FILTER_STATE
+      ? subscriptionDetail.tableData.transactions[0]
+      : undefined;
+  const [selectedPayment, setSelectedPayment] = useState&lt;PaymentItem&gt;();
+
+  const [manageSubscriptionOpen, setManageSubscriptionOpen] =
+    useState&lt;boolean&gt;(false);
+  const [customerAccordion, setCustomerAccordion] = useState&lt;boolean&gt;(true);
+  const [subscriptionAccordion, setSubscriptionAccordion] =
+    useState&lt;boolean&gt;(true);
+  const [subscriptionTpvAccordion, setSubscriptionTpvAccordion] =
+    useState&lt;boolean&gt;(true);
+  const [authorizationDetailsAccordion, setauthorizationDetailsAccordion] =
+    useState&lt;boolean&gt;(false);
+  const [paymentAccordion, setPaymentAccordion] = useState&lt;boolean&gt;(false);
+
+  const [showPaymentModeModal, setShowPaymentModeModal] =
+    useState&lt;boolean&gt;(false);
+
+  const [showCancelSubscriptionModal, setShowCancelSubscriptionModal] =
+    useState&lt;boolean&gt;(false);
+
+  const [cancelPaymentModal, setCancelPaymentModal] = useState&lt;boolean&gt;(false);
+  const [pauseSubscriptionModal, setPauseSubscriptionModal] =
+    useState&lt;boolean&gt;(false);
+
+  const [showRefundModal, setShowRefundModal] = useState&lt;boolean&gt;(false);
+  const [refundConfirmModalData, setRefundConfirmModalData] = useState&lt;{
+    show: boolean;
+    refundAmount: number;
+  }&gt;({ show: false, refundAmount: 0 });
+
+  const [showPaymentRequestModal, setShowPaymentRequestModal] =
+    useState&lt;boolean&gt;(false);
+  const [raisePaymentConfirmModalData, setRaisePaymentConfirmModalData] =
+    useState&lt;{ show: boolean; data: any }&gt;({ show: false, data: {} });
+  const [scheduleOnApiError, setScheduleOnApiError] = useState(undefined);
+
+  const [showReactivateModal, setShowReactivateModal] =
+    useState&lt;boolean&gt;(false);
+  const [reactivateConfirmModalData, setReactivateConfirmModalData] = useState&lt;{
+    show: boolean;
+    data: any;
+  }&gt;({ show: false, data: {} });
+
+  const subTxnSearchQueryParams = (
+    searchParam: PaymentSearchParam,
+    searchText?: string,
+  ) =&gt; {
+    return {
+      paymentId:
+        searchParam === PaymentSearchParam.PaymentId ? searchText : undefined,
+      cfTxnId:
+        searchParam === PaymentSearchParam.CFTxnId ? searchText : undefined,
+    };
+  };
+
+  const subTxnQueryParams = (index?: number, limit?: number) =&gt; {
+    return {
+      subReferenceId: subReferenceId!.toString(),
+      index: index === 0 ? 0 : index || subscriptionDetail.tableData.index,
+      limit: limit || subscriptionDetail.tableData.limit,
+      startDate: formatStartDateRangeFilter(
+        filterData.addedOnDateRange.range[0],
+      ),
+      endDate: formatEndDateRangeFilter(filterData.addedOnDateRange.range[1]),
+    };
+  };
+
+  const fetchDetailsOnError = (err: ApiError) =&gt; {
+    if (DOES_NOT_EXIST_REGEX.test(err.message)) {
+      navigate(`../../subscriptions/all-subscriptions?env=${auth.env}`, {
+        replace: true,
+      });
+    }
+  };
+
+  useEffect(() =&gt; {
+    fetchSubscriptionDetails();
+  }, []);
+
+  const fetchSubscriptionDetails = () =&gt; {
+    subscriptionDetailActions.fetchSubscriptionDetail(
+      subReferenceId!.toString(),
+      fetchDetailsOnError,
+    );
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(),
+    });
+  };
+
+  const menuItems = [
+    {
+      key: EllipsisMenu.REACTIVATE,
+      text: t(&#x27;btn.reactivate&#x27;),
+      value: EllipsisMenu.REACTIVATE.toString(),
+      image: &lt;CustomIcons name=&quot;TICK&quot; /&gt;,
+      isVisible:
+        subscriptionDetail.subscriptionDetails.status === &#x27;ON_HOLD&#x27; ||
+        subscriptionDetail.subscriptionDetails.status === &#x27;PAUSED&#x27;,
+    },
+    {
+      key: EllipsisMenu.PAUSE,
+      text: t(&#x27;btn.pauseSubscription&#x27;),
+      value: EllipsisMenu.PAUSE.toString(),
+      image: &lt;CustomIcons name=&quot;PAUSE&quot; /&gt;,
+      isVisible:
+        subscriptionDetail.subscriptionDetails.status === &#x27;ACTIVE&#x27; &amp;&amp;
+        subscriptionDetail.subscriptionDetails.type === &#x27;PERIODIC&#x27;,
+    },
+    {
+      key: EllipsisMenu.CANCEL,
+      text: t(&#x27;btn.cancel&#x27;),
+      value: EllipsisMenu.CANCEL.toString(),
+      image: &lt;CustomIcons name=&quot;CANCEL&quot; /&gt;,
+      isVisible:
+        subscriptionDetail.subscriptionDetails.status !== &#x27;CANCELLED&#x27; &amp;&amp;
+        subscriptionDetail.subscriptionDetails.status !== &#x27;COMPLETED&#x27;,
+    },
+  ];
+
+  const getMenuItems = (): EllipsisMenuType[] =&gt; {
+    return menuItems.filter((item: EllipsisMenuType) =&gt; item.isVisible);
+  };
+
+  const cancelSubscription = () =&gt; {
+    subscriptionDetailActions.cancelSubscription(
+      subscriptionDetail.subscriptionDetails.subReferenceId.toString(),
+      () =&gt; {
+        subscriptionsEvents.detailsEvents.cancelSubscriptionEvent();
+        subscriptionDetailActions.fetchSubscriptionDetail(
+          subReferenceId!.toString(),
+          fetchDetailsOnError,
+        );
+      },
+    );
+    subscriptionDetailActions.storeIndex(0);
+    subscriptionDetailActions.storeLimit(10);
+
+    setShowCancelSubscriptionModal(false);
+  };
+
+  const cancelPayment = () =&gt; {
+    subscriptionDetailActions.cancelSubscriptionPayment({
+      subReferenceId:
+        subscriptionDetail.subscriptionDetails.subReferenceId.toString(),
+      paymentId:
+        selectedPayment !== undefined
+          ? selectedPayment?.paymentId.toString()
+          : &#x27;&#x27;,
+      onSuccess: () =&gt; {
+        subscriptionDetailActions.fetchSubscriptionTransactions({
+          ...subTxnQueryParams(0, 10),
+        });
+      },
+    });
+
+    setCancelPaymentModal(false);
+  };
+
+  const pauseSubscription = () =&gt; {
+    subscriptionDetailActions.pauseSubscription({
+      subscriptionId:
+        subscriptionDetail.subscriptionDetails.subReferenceId.toString(),
+      onSuccess: () =&gt; {
+        fetchSubscriptionDetails();
+        toast.success(&#x27;Successfully paused the subscription&#x27;);
+      },
+    });
+
+    setPauseSubscriptionModal(false);
+  };
+
+  const onDropdownClick = (e: any) =&gt; {
+    switch (e.target.innerText) {
+      case t(&#x27;btn.cancel&#x27;):
+        setShowCancelSubscriptionModal(true);
+        subscriptionsEvents.detailsEvents.manageSubscriptionsButtonClickEvent(
+          t(&#x27;btn.cancel&#x27;),
+        );
+        break;
+      case t(&#x27;btn.reactivate&#x27;):
+        setShowReactivateModal(true);
+        subscriptionsEvents.detailsEvents.manageSubscriptionsButtonClickEvent(
+          t(&#x27;btn.reactivate&#x27;),
+        );
+        break;
+      case t(&#x27;btn.pauseSubscription&#x27;):
+        setPauseSubscriptionModal(true);
+        subscriptionsEvents.detailsEvents.manageSubscriptionsButtonClickEvent(
+          t(&#x27;btn.pauseSubscription&#x27;),
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
+  const onTimeRangeSelect = (newDateRangeValue: DateFilterType) =&gt; {
+    subscriptionDetailActions.storeCreatedOnDateRange({
+      dateRangeValue: newDateRangeValue,
+    });
+
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(),
+      startDate: formatStartDateRangeFilter(newDateRangeValue.range[0]),
+      endDate: formatEndDateRangeFilter(newDateRangeValue.range[1]),
+    });
+
+    subscriptionDetailActions.storeIndex(0);
+  };
+
+  const onSearchDropDownChange = (value: string) =&gt; {
+    if (filterState.searchText) {
+      delete filterState[&#x27;searchText&#x27;];
+      setFilterState(filterState);
+    }
+    subscriptionDetailActions.storeSearchParam(value);
+  };
+
+  const onApply = (appliedFilters: any) =&gt; {
+    const selectedCheckbox: string[] = [];
+    TXN_FILTER_ACCORDION[0].checkboxes?.forEach((checkbox) =&gt; {
+      if (appliedFilters[checkbox.key]) selectedCheckbox.push(checkbox.key);
+    });
+    const searchText = trimStringNullSafe(appliedFilters.searchText);
+    if (searchText !== &#x27;&#x27;) {
+      selectedCheckbox.push(`${filterData.searchParam}: ${searchText}`);
+    }
+    setFilterState(appliedFilters);
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(0, 10),
+      status: selectedCheckbox.filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1),
+      ...subTxnSearchQueryParams(filterData.searchParam, searchText),
+    });
+    subscriptionDetailActions.storeIndex(0);
+    subscriptionDetailActions.storeLimit(10);
+    subscriptionDetailActions.storePaymentStates(selectedCheckbox);
+  };
+
+  const handleChipsRemove = (key: string) =&gt; {
+    const selectedChips = filterData.checkedBoxes.filter((item) =&gt; {
+      if (item === key &amp;&amp; key.indexOf(&#x27;:&#x27;) !== -1) {
+        delete filterState[&#x27;searchText&#x27;];
+        setFilterState(filterState);
+        return false;
+      } else if (item === key) {
+        const makeFalse: { key: string; label: string }[] =
+          TXN_FILTER_ACCORDION[0].checkboxes.filter((item) =&gt; item.key === key);
+        const checkboxToNegate = makeFalse[0].key;
+        delete filterState[checkboxToNegate];
+        setFilterState(filterState);
+        return false;
+      } else return true;
+    });
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(0),
+      ...subTxnSearchQueryParams(
+        filterData.searchParam,
+        filterState.searchText,
+      ),
+      status: selectedChips
+        .filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1)
+        .map((i) =&gt; i.toUpperCase()),
+    });
+    subscriptionDetailActions.storeIndex(0);
+    subscriptionDetailActions.storeLimit(10);
+    subscriptionDetailActions.storePaymentStates(selectedChips);
+  };
+
+  const handleRefundClick = (payment: PaymentItem) =&gt; {
+    setSelectedPayment(payment);
+    setShowRefundModal(true);
+  };
+
+  const createRefund = (values: any) =&gt; {
+    subscriptionDetailActions.createRefund({
+      refund: {
+        paymentId: selectedPayment?.paymentId,
+        cfTxnId: selectedPayment?.transactionId,
+        refundAmount: values.refundAmount,
+        refundNote: trimStringNullSafe(values.refundNote),
+      },
+      onSuccess: () =&gt; {
+        setShowRefundModal(false);
+        setRefundConfirmModalData({
+          show: true,
+          refundAmount: values.refundAmount,
+        });
+      },
+    });
+  };
+
+  const raisePayment = async (values: any) =&gt; {
+    setScheduleOnApiError(undefined);
+    await subscriptionDetailActions.raisePayment({
+      data: {
+        ...values,
+      },
+      onSuccess: (response: any) =&gt; {
+        setShowPaymentRequestModal(false);
+        setRaisePaymentConfirmModalData({
+          show: true,
+          data: response.data,
+        });
+        subscriptionDetailActions.fetchSubscriptionTransactions({
+          ...subTxnQueryParams(0, 10),
+        });
+        subscriptionDetailActions.storeIndex(0);
+        subscriptionDetailActions.storeLimit(10);
+      },
+      errorCb: (message: any) =&gt; {
+        const regex = /\d+/;
+        const count = regex.exec(message)?.[0] ?? &#x27;&#x27;;
+
+        if (trimStringNullSafe(count) !== &#x27;&#x27;) {
+          setScheduleOnApiError(message);
+        }
+      },
+    });
+  };
+
+  const reactivateSubscription = async (values: any) =&gt; {
+    await subscriptionDetailActions.reactivateSubscription({
+      data: {
+        ...values,
+      },
+      onSuccess: (response: any) =&gt; {
+        setShowReactivateModal(false);
+        setReactivateConfirmModalData({
+          show: true,
+          data: response.data,
+        });
+        subscriptionDetailActions.fetchSubscriptionDetail(
+          subReferenceId!.toString(),
+          fetchDetailsOnError,
+        );
+        subscriptionDetailActions.fetchSubscriptionTransactions({
+          ...subTxnQueryParams(0, 10),
+        });
+        subscriptionDetailActions.storeIndex(0);
+        subscriptionDetailActions.storeLimit(10);
+      },
+    });
+  };
+
+  const handleCancelPayment = (e: SyntheticEvent, payment: PaymentItem) =&gt; {
+    e.stopPropagation();
+    setSelectedPayment(payment);
+    setCancelPaymentModal(true);
+  };
+
+  const totalPages = countPages(
+    subscriptionDetail.tableData.transactionsTotalCount,
+    subscriptionDetail.tableData.limit!,
+  );
+
+  const onPageChange = (type: string) =&gt; {
+    const newPage = switchPage(type, subscriptionDetail.tableData.index! + 1);
+    subscriptionDetailActions.storeIndex(newPage - 1);
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(newPage - 1),
+    });
+  };
+
+  const onLimitChange = (e: any, data: any) =&gt; {
+    const limit = data.value;
+    subscriptionDetailActions.storeLimit(limit);
+    subscriptionDetailActions.storeIndex(0);
+    subscriptionDetailActions.fetchSubscriptionTransactions({
+      ...subTxnQueryParams(0, limit),
+    });
+  };
+
+  const onRowClick = (paymentId: number) =&gt; {
+    subscriptionsEvents.detailsEvents.transactionTableRowClickEvent({
+      table: &#x27;Payment_Request_Transaction&#x27;,
+      id: paymentId,
+    });
+    navigate(
+      `../../transactions/payments/all-payments/${paymentId}/details?env=${auth.env}`,
+    );
+  };
+
+  const navigateBack = () =&gt; {
+    subscriptionDetailActions.storeIndex(0);
+    subscriptionDetailActions.storeLimit(10);
+    subscriptionDetailActions.storePaymentStates([]);
+    subscriptionDetailActions.storeCreatedOnDateRange({
+      dateRangeValue: DATE_FILTER_OPTIONS[3],
+    });
+    navigate(-1);
+    subscriptionsEvents.detailsEvents.backButtonClickEvent();
+  };
+
+  const FORMATTED_COLUMN_ID = [
+    ...COLUMN_ID,
+    {
+      accessorKey: &#x27;actions&#x27;,
+      header: &#x27;&#x27;,
+      cell: (row: PaymentItem) =&gt; (
+        &lt;&gt;
+          &lt;Conditional
+            if={
+              row.status === PaymentStates.INITIALIZED &amp;&amp;
+              subscriptionDetail.subscriptionDetails.type ===
+                SubscriptionType.ON_DEMAND &amp;&amp;
+              row.cycle &gt; 0
+            }
+          &gt;
+            &lt;Popup
+              content=&quot;Cancel Payment&quot;
+              trigger={
+                &lt;span
+                  className=&quot;table-cta-item&quot;
+                  onClick={(e: SyntheticEvent) =&gt; handleCancelPayment(e, row)}
+                &gt;
+                  &lt;Icon name=&quot;burger-close&quot; /&gt;
+                &lt;/span&gt;
+              }
+            /&gt;
+          &lt;/Conditional&gt;
+        &lt;/&gt;
+      ),
+    },
+  ];
+
+  return (
+    &lt;SubscriptionDetailsLayout&gt;
+      &lt;Loader active={subscriptionDetail.loading} /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;BackButton onClick={navigateBack} /&gt;
+        &lt;div className=&quot;tab-cta-wrapper&quot;&gt;
+          &lt;Conditional
+            if={
+              subscriptionDetail.subscriptionDetails.type ===
+                SubscriptionType.ON_DEMAND &amp;&amp;
+              subscriptionDetail.subscriptionDetails.status === &#x27;ACTIVE&#x27;
+            }
+          &gt;
+            &lt;Button
+              style={{ padding: &#x27;1em&#x27; }}
+              primary
+              data-event-name=&quot;&quot;
+              onClick={() =&gt; {
+                setShowPaymentRequestModal(true);
+              }}
+            &gt;
+              {t(&#x27;helper.raisePaymentRequestBtn&#x27;)}
+            &lt;/Button&gt;
+          &lt;/Conditional&gt;
+          &lt;Conditional if={getMenuItems().length &gt; 0}&gt;
+            &lt;Dropdown
+              text={t(&#x27;btn.manageSubs&#x27;)}
+              icon={
+                &lt;Icon
+                  name={manageSubscriptionOpen ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;}
+                  fill=&quot;#ffffff&quot;
+                /&gt;
+              }
+              onOpen={() =&gt; {
+                setManageSubscriptionOpen(true);
+                subscriptionsEvents.detailsEvents.manageSubscriptionsButtonClickEvent(
+                  &#x27;open&#x27;,
+                );
+              }}
+              onClose={() =&gt; {
+                setManageSubscriptionOpen(false);
+                subscriptionsEvents.detailsEvents.manageSubscriptionsButtonClickEvent(
+                  &#x27;close&#x27;,
+                );
+              }}
+              iconPosition=&quot;right&quot;
+              className=&quot;details-dropdown&quot;
+            &gt;
+              &lt;Dropdown.Menu&gt;
+                {getMenuItems().map((item: EllipsisMenuType) =&gt; {
+                  if (item.isVisible)
+                    return (
+                      &lt;Dropdown.Item
+                        text={item.text}
+                        icon={item.image}
+                        onClick={(e: SyntheticEvent) =&gt; onDropdownClick(e)}
+                        className={
+                          item.key === EllipsisMenu.CANCEL ? &#x27;cancel&#x27; : &#x27;&#x27;
+                        }
+                      /&gt;
+                    );
+                })}
+              &lt;/Dropdown.Menu&gt;
+            &lt;/Dropdown&gt;
+          &lt;/Conditional&gt;
+        &lt;/div&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+      &lt;DetailsWrapper&gt;
+        &lt;StyledHeader&gt;
+          &lt;StyledSubIdWrapper&gt;
+            &lt;label className=&quot;text-sm font-medium&quot;&gt;Subscription ID&lt;/label&gt;
+            &lt;div className=&quot;sub-id&quot;&gt;
+              {subscriptionDetail.subscriptionDetails.subscriptionId}
+            &lt;/div&gt;
+          &lt;/StyledSubIdWrapper&gt;
+          &lt;StatusChip
+            status={subscriptionDetail.subscriptionDetails.status}
+            statusColorMap={SUBSCRIPTION_STATUS_COLOR_MAP}
+          /&gt;
+        &lt;/StyledHeader&gt;
+
+        &lt;Divider fitted /&gt;
+
+        &lt;Accordion key={0}&gt;
+          &lt;Accordion.Title
+            active={customerAccordion}
+            index={0}
+            onClick={() =&gt; setCustomerAccordion(!customerAccordion)}
+          &gt;
+            &lt;StyledHeader&gt;
+              &lt;span&gt;{t(&#x27;title.customerDetails&#x27;)}&lt;/span&gt;
+              &lt;Icon name={customerAccordion ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;} /&gt;
+            &lt;/StyledHeader&gt;
+          &lt;/Accordion.Title&gt;
+          &lt;Accordion.Content active={customerAccordion}&gt;
+            &lt;StyledContent&gt;
+              &lt;Grid columns={4}&gt;
+                {renderGridRow(
+                  customerDetailsGridData(subscriptionDetail, () =&gt; {
+                    setShowPaymentModeModal(!showPaymentModeModal);
+                    subscriptionsEvents.detailsEvents.showDetailsClickEvent();
+                  }),
+                )}
+              &lt;/Grid&gt;
+            &lt;/StyledContent&gt;
+          &lt;/Accordion.Content&gt;
+        &lt;/Accordion&gt;
+
+        &lt;Divider fitted /&gt;
+
+        &lt;Accordion key={1}&gt;
+          &lt;Accordion.Title
+            active={subscriptionAccordion}
+            index={1}
+            onClick={() =&gt; setSubscriptionAccordion(!subscriptionAccordion)}
+          &gt;
+            &lt;StyledHeader&gt;
+              &lt;span&gt;{t(&#x27;title.subscriptionDetails&#x27;)}&lt;/span&gt;
+              &lt;Icon
+                name={subscriptionAccordion ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;}
+              /&gt;
+            &lt;/StyledHeader&gt;
+          &lt;/Accordion.Title&gt;
+          &lt;Accordion.Content active={subscriptionAccordion}&gt;
+            &lt;StyledContent&gt;
+              &lt;Grid columns={4}&gt;
+                {renderGridRow(subscriptionDetailsGridData(subscriptionDetail))}
+              &lt;/Grid&gt;
+            &lt;/StyledContent&gt;
+          &lt;/Accordion.Content&gt;
+        &lt;/Accordion&gt;
+
+        &lt;Divider fitted /&gt;
+
+        &lt;Conditional
+          if={subscriptionDetail.subscriptionDetails.tpvEnabled || false}
+        &gt;
+          &lt;Accordion key={2}&gt;
+            &lt;Accordion.Title
+              active={subscriptionTpvAccordion}
+              index={2}
+              onClick={() =&gt;
+                setSubscriptionTpvAccordion(!subscriptionTpvAccordion)
+              }
+            &gt;
+              &lt;StyledHeader&gt;
+                &lt;span&gt;{t(&#x27;title.tpv&#x27;)}&lt;/span&gt;
+                &lt;Icon
+                  name={
+                    subscriptionTpvAccordion ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;
+                  }
+                /&gt;
+              &lt;/StyledHeader&gt;
+            &lt;/Accordion.Title&gt;
+            &lt;Accordion.Content active={subscriptionTpvAccordion}&gt;
+              &lt;StyledContent&gt;
+                &lt;Grid columns={4}&gt;
+                  {renderGridRow(tpvDetailsGridData(subscriptionDetail))}
+                &lt;/Grid&gt;
+              &lt;/StyledContent&gt;
+            &lt;/Accordion.Content&gt;
+          &lt;/Accordion&gt;
+          &lt;Divider fitted /&gt;
+        &lt;/Conditional&gt;
+
+        &lt;Conditional
+          if={subscriptionDetail?.authorizationDetails?.authPresent || false}
+        &gt;
+          &lt;Accordion key={3}&gt;
+            &lt;Accordion.Title
+              active={authorizationDetailsAccordion}
+              index={3}
+              onClick={() =&gt;
+                setauthorizationDetailsAccordion(!authorizationDetailsAccordion)
+              }
+            &gt;
+              &lt;StyledHeader&gt;
+                &lt;span&gt;{t(&#x27;title.authorizationDetails&#x27;)}&lt;/span&gt;
+                &lt;Icon
+                  name={
+                    authorizationDetailsAccordion
+                      ? &#x27;chevron-up&#x27;
+                      : &#x27;chevron-down&#x27;
+                  }
+                /&gt;
+              &lt;/StyledHeader&gt;
+            &lt;/Accordion.Title&gt;
+            &lt;Accordion.Content active={authorizationDetailsAccordion}&gt;
+              &lt;StyledContent&gt;
+                &lt;Grid columns={4}&gt;
+                  {renderGridRow(
+                    authorizationDetailsGridData(
+                      subscriptionDetail,
+                      setShowFailureReasonModal,
+                      setFailureReasonText,
+                    ),
+                  )}
+                &lt;/Grid&gt;
+              &lt;/StyledContent&gt;
+            &lt;/Accordion.Content&gt;
+          &lt;/Accordion&gt;
+          &lt;Divider fitted /&gt;
+        &lt;/Conditional&gt;
+
+        &lt;Accordion key={4}&gt;
+          &lt;Accordion.Title
+            active={paymentAccordion}
+            index={4}
+            onClick={() =&gt; setPaymentAccordion(!paymentAccordion)}
+          &gt;
+            &lt;StyledHeader&gt;
+              &lt;span&gt;{t(&#x27;title.paymentsAndTxns&#x27;)}&lt;/span&gt;
+              &lt;Icon name={paymentAccordion ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;} /&gt;
+            &lt;/StyledHeader&gt;
+          &lt;/Accordion.Title&gt;
+          &lt;Accordion.Content active={paymentAccordion}&gt;
+            &lt;StyledContent&gt;
+              &lt;DashboardFilters
+                filterState={filterState}
+                reduxFilterState={filterData}
+                accordionData={TXN_FILTER_ACCORDION}
+                searchOptions={Object.values(PaymentSearchParam)}
+                initialDateRangeValue={DATE_FILTER_OPTIONS[3]}
+                onTimeRangeSelect={onTimeRangeSelect}
+                onSearchDropDownChange={onSearchDropDownChange}
+                onApply={onApply}
+                handleChipsRemove={handleChipsRemove}
+              /&gt;
+              &lt;PaginatedTable
+                data={subscriptionDetail.tableData.transactions}
+                limit={subscriptionDetail.tableData.limit || 10}
+                hasPrev={subscriptionDetail.tableData.index! + 1 !== 1}
+                hasNext={subscriptionDetail.tableData.index! + 1 !== totalPages}
+                totalCount={subscriptionDetail.tableData.transactionsTotalCount}
+                currentPage={subscriptionDetail.tableData.index! + 1}
+                onPageChange={onPageChange}
+                onLimitChange={onLimitChange}
+                tableHeading={FORMATTED_COLUMN_ID}
+                onRowClick={(data: any) =&gt; {
+                  onRowClick(data.paymentId);
+                }}
+              /&gt;
+            &lt;/StyledContent&gt;
+          &lt;/Accordion.Content&gt;
+        &lt;/Accordion&gt;
+      &lt;/DetailsWrapper&gt;
+      &lt;Conditional if={subscriptionDetail.customerDetails.paymentInfo != null}&gt;
+        &lt;PaymentModeModal
+          showModal={showPaymentModeModal}
+          paymentInfo={subscriptionDetail.customerDetails.paymentInfo}
+          onClose={() =&gt; setShowPaymentModeModal(!showPaymentModeModal)}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={subscriptionDetail.customerDetails.paymentInfo != null}&gt;
+        &lt;RaisePaymentModal
+          show={showPaymentRequestModal}
+          loading={subscriptionDetail.loading}
+          onClose={() =&gt; setShowPaymentRequestModal(false)}
+          raisePayment={raisePayment}
+          scheduleOnApiError={scheduleOnApiError}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={showFailureReasonModal}&gt;
+        &lt;FailureReasonModal
+          showModal={showFailureReasonModal}
+          failureReason={failureReasonText}
+          onClose={() =&gt; setShowFailureReasonModal(false)}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={showCancelSubscriptionModal}&gt;
+        &lt;CancelModal
+          title={t(&#x27;helper.cancelSubscriptionTitle&#x27;)}
+          description={t(&#x27;helper.cancelSubscriptionDescription&#x27;)}
+          confirmText={t(&#x27;helper.cancelSubscriptionConfirm&#x27;)}
+          cancelText={t(&#x27;helper.no&#x27;)}
+          onClose={() =&gt; {
+            setShowCancelSubscriptionModal(false);
+            subscriptionsEvents.detailsEvents.closeSubscriptionCancelPopupEvent();
+          }}
+          onConfirm={cancelSubscription}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;RefundModal
+        payment={selectedPayment}
+        loading={subscriptionDetail.loading}
+        showModal={showRefundModal}
+        onClose={() =&gt; setShowRefundModal(false)}
+        refundPayment={createRefund}
+      /&gt;
+      &lt;Conditional if={refundConfirmModalData.show}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title={t(&#x27;helper.refundSuccessTitle&#x27;)}
+          children={
+            &lt;p&gt;{`Refund of ${CURRENCY[&#x27;INR&#x27;].symbol}${refundConfirmModalData.refundAmount} is initiated.`}&lt;/p&gt;
+          }
+          onClose={() =&gt;
+            setRefundConfirmModalData({ show: false, refundAmount: 0 })
+          }
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={raisePaymentConfirmModalData.show}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title={t(&#x27;helper.paymentRequestInitiated&#x27;)}
+          children={
+            &lt;div&gt;
+              &lt;p&gt;
+                {t(&#x27;text.paymentInitiated1&#x27;)}
+                {subscriptionDetail.subscriptionDetails.subscriptionId}
+                {t(&#x27;text.paymentInitiated2&#x27;)}
+              &lt;/p&gt;
+              &lt;p style={{ marginTop: &#x27;2rem&#x27; }}&gt;
+                Payment ID
+                &lt;b style={{ paddingLeft: &#x27;2rem&#x27; }}&gt;
+                  {raisePaymentConfirmModalData.data.paymentId}
+                &lt;/b&gt;
+              &lt;/p&gt;
+            &lt;/div&gt;
+          }
+          onClose={() =&gt; {
+            setRaisePaymentConfirmModalData({ show: false, data: {} });
+            subscriptionsEvents.raisePaymentModalEvents.successModalOkButtonClickEvent();
+          }}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={reactivateConfirmModalData.show}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title={t(&#x27;title.reactivationSuccess&#x27;)}
+          children={
+            &lt;p&gt;{`${t(&#x27;helper.reactivationSuccess1&#x27;)}${
+              reactivateConfirmModalData.data.nextScheduledOn !== &#x27;&#x27;
+                ? t(&#x27;helper.reactivationSuccess2&#x27;) +
+                  formatDateTimeToDate(
+                    reactivateConfirmModalData.data.nextScheduledOn,
+                  )
+                : &#x27;&#x27;
+            }`}&lt;/p&gt;
+          }
+          onClose={() =&gt; {
+            subscriptionsEvents.reactivateEvents.popUpCloseButtonClickEvent();
+            setReactivateConfirmModalData({ show: false, data: {} });
+          }}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;ReactivateModal
+        show={showReactivateModal}
+        loading={subscriptionDetail.loading}
+        closeModal={() =&gt; setShowReactivateModal(false)}
+        failedPayment={latestPayment}
+        reactivateSubscription={reactivateSubscription}
+      /&gt;
+      &lt;Conditional if={cancelPaymentModal}&gt;
+        &lt;CancelModal
+          title={t(&#x27;helper.cancelPaymentTitle&#x27;)}
+          description={t(&#x27;helper.cancelPaymentDescription&#x27;)}
+          confirmText={t(&#x27;helper.cancelPaymentConfirm&#x27;)}
+          cancelText={t(&#x27;helper.no&#x27;)}
+          onClose={() =&gt; setCancelPaymentModal(false)}
+          onConfirm={cancelPayment}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={pauseSubscriptionModal}&gt;
+        &lt;ConfirmModal
+          title={t(&#x27;helper.pauseSubscriptionTitle&#x27;)}
+          confirmText={t(&#x27;helper.pauseSubscriptionConfirm&#x27;)}
+          onClose={() =&gt; setPauseSubscriptionModal(false)}
+          onConfirm={pauseSubscription}
+        &gt;
+          &lt;div style={{ whiteSpace: &#x27;pre-line&#x27; }}&gt;
+            {t(&#x27;helper.pauseSubscriptionDescription&#x27;)}
+          &lt;/div&gt;
+        &lt;/ConfirmModal&gt;
+      &lt;/Conditional&gt;
+    &lt;/SubscriptionDetailsLayout&gt;
+  );
+};
+
+export default SubscriptionDetails;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;Divider&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:2,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:2,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:2,&quot;text&quot;:&quot;image&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:38,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:110,&quot;character&quot;:9,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:4,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:149,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:156,&quot;character&quot;:4,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:185,&quot;character&quot;:60,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:185,&quot;character&quot;:65,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:280,&quot;character&quot;:8,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:280,&quot;character&quot;:14,&quot;text&quot;:&quot;success&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:287,&quot;character&quot;:27,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:12,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:14,&quot;text&quot;:&quot;target&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:21,&quot;text&quot;:&quot;innerText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:327,&quot;character&quot;:8,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:327,&quot;character&quot;:20,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:328,&quot;character&quot;:13,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:329,&quot;character&quot;:21,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:334,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:337,&quot;character&quot;:10,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:339,&quot;character&quot;:42,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:339,&quot;character&quot;:57,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:343,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:357,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:358,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:364,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:365,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:373,&quot;character&quot;:8,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:373,&quot;character&quot;:20,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:389,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:394,&quot;character&quot;:8,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:394,&quot;character&quot;:22,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:394,&quot;character&quot;:29,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:395,&quot;character&quot;:39,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:395,&quot;character&quot;:46,&quot;text&quot;:&quot;refundNote&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:401,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:401,&quot;character&quot;:31,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:407,&quot;character&quot;:30,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:410,&quot;character&quot;:6,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:411,&quot;character&quot;:11,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:413,&quot;character&quot;:18,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:417,&quot;character&quot;:10,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:417,&quot;character&quot;:16,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:417,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:425,&quot;character&quot;:16,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:436,&quot;character&quot;:40,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:438,&quot;character&quot;:6,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:11,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:441,&quot;character&quot;:18,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:10,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:16,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:479,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:479,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:480,&quot;character&quot;:10,&quot;text&quot;:&quot;limit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:480,&quot;character&quot;:18,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:480,&quot;character&quot;:23,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:494,&quot;character&quot;:75,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:494,&quot;character&quot;:80,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:535,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:564,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:563,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:605,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:604,&quot;character&quot;:14,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:589,&quot;character&quot;:15,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:589,&quot;character&quot;:24,&quot;text&quot;:&quot;Menu&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:603,&quot;character&quot;:16,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:603,&quot;character&quot;:25,&quot;text&quot;:&quot;Menu&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:595,&quot;character&quot;:24,&quot;text&quot;:&quot;icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:595,&quot;character&quot;:35,&quot;text&quot;:&quot;image&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:593,&quot;character&quot;:23,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:593,&quot;character&quot;:32,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:647,&quot;character&quot;:10,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:625,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:625,&quot;character&quot;:21,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:634,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:634,&quot;character&quot;:22,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:635,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:635,&quot;character&quot;:21,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:646,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:646,&quot;character&quot;:22,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:644,&quot;character&quot;:16,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:671,&quot;character&quot;:10,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:652,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:652,&quot;character&quot;:21,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:663,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:663,&quot;character&quot;:22,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:664,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:664,&quot;character&quot;:21,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:670,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:670,&quot;character&quot;:22,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:668,&quot;character&quot;:16,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:704,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:702,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:679,&quot;character&quot;:13,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:679,&quot;character&quot;:23,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:694,&quot;character&quot;:14,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:694,&quot;character&quot;:24,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:695,&quot;character&quot;:13,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:695,&quot;character&quot;:23,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:701,&quot;character&quot;:14,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:701,&quot;character&quot;:24,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:699,&quot;character&quot;:18,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:743,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:741,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:710,&quot;character&quot;:13,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:710,&quot;character&quot;:23,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:727,&quot;character&quot;:14,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:727,&quot;character&quot;:24,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:728,&quot;character&quot;:13,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:728,&quot;character&quot;:23,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:740,&quot;character&quot;:14,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:740,&quot;character&quot;:24,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:738,&quot;character&quot;:18,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:785,&quot;character&quot;:10,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:746,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:746,&quot;character&quot;:21,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:755,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:755,&quot;character&quot;:22,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:756,&quot;character&quot;:11,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:756,&quot;character&quot;:21,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:784,&quot;character&quot;:12,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:784,&quot;character&quot;:22,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:759,&quot;character&quot;:16,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:759,&quot;character&quot;:29,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:779,&quot;character&quot;:29,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:780,&quot;character&quot;:29,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:780,&quot;character&quot;:34,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:793,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:802,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:809,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:822,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:841,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:866,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:856,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:856,&quot;character&quot;:53,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:886,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:873,&quot;character&quot;:41,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:873,&quot;character&quot;:46,&quot;text&quot;:&quot;nextScheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:876,&quot;character&quot;:47,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:876,&quot;character&quot;:52,&quot;text&quot;:&quot;nextScheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:903,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:915,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/index.tsx&quot;,&quot;line&quot;:914,&quot;character&quot;:10,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

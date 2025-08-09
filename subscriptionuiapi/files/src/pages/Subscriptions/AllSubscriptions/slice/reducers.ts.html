@@ -1,0 +1,237 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>reducers.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts</td><td class="">78.51%</td><td class="">80%</td><td class="">335</td><td class="">263</td><td class="">72</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { PayloadAction } from &#x27;@reduxjs/toolkit&#x27;;
+import { fetchConfirmationIntervalField } from &#x27;utils/common&#x27;;
+import { SubscriptionState } from &#x27;./types&#x27;;
+import { SubscriptionType } from &#x27;../../../../@types/types&#x27;;
+
+const storeLoadingError = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+
+const fetchSubscription = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+const storeSubscription = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.totalSubscriptionCount = action.payload.data.totalCount;
+  state.subscriptions = action.payload.data.subscriptions;
+};
+
+const storeBankNames = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.bankNames = action.payload.bankEntities;
+};
+
+const storeIndex = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.index = action.payload;
+};
+
+const storeDateRange = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.subscriptionFilter.dateRange = action.payload.dateRangeValue;
+};
+
+const storeSearchParam = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.subscriptionFilter.searchParam = action.payload;
+};
+
+const storeSearchText = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.subscriptionFilter.searchText = action.payload;
+};
+
+const storeSubscriptionStates = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.subscriptionFilter.checkedBoxes = action.payload;
+};
+
+const storeLimit = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.limit = action.payload;
+};
+
+const storeCreateSubscriptionStep1State = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  const { field, value } = action.payload;
+  state.createSubscriptionStep1[field] = value;
+};
+
+const storeCreateSubscriptionStep2State = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  const { field, value } = action.payload;
+  state.createSubscriptionStep2[field] = value;
+};
+
+const storePayerAccountInfoState = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  const { field, value } = action.payload;
+
+  state.createSubscriptionStep2.paymentInstrumentInfo[field] = value;
+};
+
+const fetchPlanByPlanId = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storePlanFetchedByPlanId = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  if (action.payload.data.plans.length &gt; 0) {
+    state.planSearchData = action.payload.data.plans;
+  }
+};
+
+const createSubscription = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storeCreatedSubscription = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  const { response, subscription } = action.payload;
+  state.loading = false;
+  state.error = false;
+  state.newSubscription.authLink = response.data.authLink;
+  state.newSubscription.status = response.data.status;
+  state.newSubscription.subReferenceId = response.data.subReferenceId;
+  state.newSubscription.subscriptionId = subscription.subscriptionId;
+  state.newSubscription.planName =
+    subscription.planId || subscription.planDetails.planName;
+  state.newSubscription.recurringAmount =
+    subscription.planDetails.recurringAmount;
+  state.newSubscription.mandateAmount = subscription.planDetails.mandateAmount;
+  state.newSubscription.currency = subscription.planDetails.currency;
+  state.newSubscription.interval = fetchConfirmationIntervalField(
+    subscription.planDetails.intervals,
+    subscription.planDetails.intervalType,
+  );
+  state.newSubscription.subscriptionType = subscription.planDetails.type;
+};
+
+const clearCreateSubscriptionModalFields = (
+  state: SubscriptionState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.createSubscriptionStep1 = {
+    name: &#x27;&#x27;,
+    emailId: &#x27;&#x27;,
+    phoneNo: &#x27;&#x27;,
+    subscriptionId: &#x27;&#x27;,
+    sendSmsEmail: false,
+  };
+  state.createSubscriptionStep2 = {
+    planId: &#x27;Create Subscription without Plan&#x27;,
+    type: SubscriptionType.ON_DEMAND,
+    planName: &#x27;&#x27;,
+    maxAmount: undefined,
+    amount: undefined,
+    intervals: 1,
+    intervalType: &#x27;MONTH&#x27;,
+    maxCycles: undefined,
+    firstChargeDate: &#x27;&#x27;,
+    expiresOn: &#x27;&#x27;,
+    immediateCharges: undefined,
+    returnUrl: &#x27;&#x27;,
+    tpvEnabled: false,
+    paymentInstrumentInfo: {
+      accountNumber: &#x27;&#x27;,
+      accountHolderName: &#x27;&#x27;,
+      bankId: &#x27;&#x27;,
+      accountType: &#x27;SAVINGS&#x27;,
+      bankIFSC: &#x27;&#x27;,
+    },
+  };
+  state.planSearchData = [];
+};
+
+const reducers = {
+  storeLoadingError,
+  // Fetch Subscription Table Data
+  fetchSubscription,
+  // Store Subscription Table Data
+  storeSubscription,
+  storeIndex,
+  storeLimit,
+  storeDateRange,
+  storeSearchParam,
+  storeSearchText,
+  storeSubscriptionStates,
+
+  storeCreateSubscriptionStep1State,
+  storeCreateSubscriptionStep2State,
+  storePayerAccountInfoState,
+
+  fetchPlanByPlanId,
+  storePlanFetchedByPlanId,
+  createSubscription,
+  storeCreatedSubscription,
+  clearCreateSubscriptionModalFields,
+  storeBankNames,
+};
+
+export default reducers;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:10,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:40,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:53,&quot;text&quot;:&quot;totalCount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:31,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:39,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:44,&quot;text&quot;:&quot;subscriptions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:27,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:35,&quot;text&quot;:&quot;bankEntities&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:50,&quot;character&quot;:46,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:50,&quot;character&quot;:54,&quot;text&quot;:&quot;dateRangeValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:57,&quot;character&quot;:48,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:64,&quot;character&quot;:47,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:71,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:10,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:17,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:32,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:10,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:17,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:32,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:10,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:17,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:32,&quot;text&quot;:&quot;paymentInstrumentInfo&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:54,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:63,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:26,&quot;text&quot;:&quot;plans&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:32,&quot;text&quot;:&quot;length&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:121,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:121,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:121,&quot;character&quot;:47,&quot;text&quot;:&quot;plans&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:10,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:20,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:137,&quot;character&quot;:44,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:140,&quot;character&quot;:35,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:140,&quot;character&quot;:44,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:140,&quot;character&quot;:49,&quot;text&quot;:&quot;authLink&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:141,&quot;character&quot;:33,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:141,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:141,&quot;character&quot;:47,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:142,&quot;character&quot;:41,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:142,&quot;character&quot;:50,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:142,&quot;character&quot;:55,&quot;text&quot;:&quot;subReferenceId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:143,&quot;character&quot;:41,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:143,&quot;character&quot;:54,&quot;text&quot;:&quot;subscriptionId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:4,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:17,&quot;text&quot;:&quot;planId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:27,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:40,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:145,&quot;character&quot;:52,&quot;text&quot;:&quot;planName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:147,&quot;character&quot;:4,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:147,&quot;character&quot;:17,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:147,&quot;character&quot;:29,&quot;text&quot;:&quot;recurringAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:148,&quot;character&quot;:40,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:148,&quot;character&quot;:53,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:148,&quot;character&quot;:65,&quot;text&quot;:&quot;mandateAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:149,&quot;character&quot;:35,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:149,&quot;character&quot;:48,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:149,&quot;character&quot;:60,&quot;text&quot;:&quot;currency&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:151,&quot;character&quot;:4,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:151,&quot;character&quot;:17,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:151,&quot;character&quot;:29,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:4,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:17,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:29,&quot;text&quot;:&quot;intervalType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:154,&quot;character&quot;:43,&quot;text&quot;:&quot;subscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:154,&quot;character&quot;:56,&quot;text&quot;:&quot;planDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/reducers.ts&quot;,&quot;line&quot;:154,&quot;character&quot;:68,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

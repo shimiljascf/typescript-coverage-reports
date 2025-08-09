@@ -1,0 +1,353 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>common.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/styles/common.ts</td><td class="">40.37%</td><td class="">80%</td><td class="">109</td><td class="">44</td><td class="">65</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import styled, { css } from &#x27;styled-components&#x27;;
+import { Form } from &#x27;@cashfree-intl/coherent&#x27;;
+
+export const BackButtonWrapper = styled.nav`
+  display: inline-block;
+  cursor: pointer;
+  margin-bottom: 1rem;
+
+  * {
+    vertical-align: middle;
+  }
+`;
+
+export const FilterRowContainer = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  margin-top: 1rem;
+  align-items: flex-start;
+
+  &gt; div {
+    display: flex;
+    align-items: center;
+
+    &amp;:first-of-type {
+      align-items: flex-start;
+      button {
+        margin-right: 1rem;
+      }
+    }
+  }
+`;
+
+const flexStyles = css`
+  display: flex;
+  flex-direction: ${(props: any) =&gt; props.direction &amp;&amp; props.direction};
+  gap: ${(props: any) =&gt; (props.gap ? props.gap * 8 : 0)}px;
+  flex-wrap: ${(props: any) =&gt; props.wrap &amp;&amp; &#x27;wrap&#x27;};
+  align-items: ${(props: any) =&gt; props.alignItems &amp;&amp; props.alignItems};
+  justify-content: ${(props: any) =&gt;
+    props.justifyContent &amp;&amp; props.justifyContent};
+`;
+
+const containStyles = (props: any) =&gt;
+  props.contain &amp;&amp;
+  `
+width: 100%;
+margin-left: 0;
+`;
+
+export const Divider = styled.div`
+  background-color: ${(props) =&gt; props.theme.COLORS.bg};
+  height: 1px;
+  margin: 1.5rem 0;
+  width: calc(100% + 3rem);
+  margin-left: -1.5rem;
+
+  ${containStyles}
+`;
+
+export const BtnContainer = styled.div`
+  text-align: ${(props: any) =&gt; props.textAlign || &#x27;right&#x27;};
+  margin-top: 1.5rem;
+`;
+
+export const BatchDetailsFilterWrapper = styled.div`
+  display: flex;
+  margin-bottom: 1.5rem;
+  align-items: center;
+
+  &amp; &gt; div:first-child {
+    border: 1px solid #75757580;
+    border-radius: 6px;
+    margin-right: 1rem;
+  }
+`;
+
+export const HoverCopy = styled.div`
+  color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+  position: relative;
+
+  span {
+    max-width: calc(100% - 28px);
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: inherit;
+  }
+
+  svg {
+    display: none;
+  }
+
+  &amp;:hover svg {
+    display: inline-block;
+    cursor: pointer;
+  }
+`;
+
+export const EmptyTableView = styled.div.attrs({ children: &#x27;No record found&#x27; })`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 126px;
+  background: ${(props) =&gt; props.theme.COLORS.white};
+  border-radius: 8px;
+  font-size: 1rem;
+`;
+
+export const PageHeading = styled.h3`
+  font-weight: 600;
+  margin-bottom: 2rem;
+  font-family: ${(props) =&gt; props.theme.FONTS.medium};
+  span {
+    font-family: ${(props) =&gt; props.theme.FONTS.light};
+    font-weight: 400;
+  }
+`;
+
+export const DetailsRow = styled.div`
+  display: flex;
+  margin-bottom: 16px;
+  gap: 16px;
+
+  &gt; div:nth-child(1) {
+    flex: 3;
+  }
+
+  &gt; div:nth-child(2) {
+    flex: 5;
+  }
+
+  &gt; div:nth-child(3) {
+    flex: 3;
+  }
+
+  &gt; div:nth-child(4) {
+    flex: 5;
+  }
+`;
+
+export const Action = styled.div`
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &amp;:hover {
+    cursor: pointer;
+    border-radius: 50%;
+    background: ${(props) =&gt; props.theme.COLORS.hover};
+  }
+`;
+
+export const StyledLabel = styled.div`
+  display: flex;
+  justify-content: flex-start;
+
+  .label {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    color: #6b6c7b;
+    margin-bottom: 0.5rem;
+    margin-right: 0.5rem;
+  }
+
+  .optional {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2px 8px;
+    width: 62px;
+    height: 20px;
+    background: #e6e9ee;
+    border-radius: 2px;
+    margin-right: 8px;
+  }
+`;
+
+export const StyledDashBoardWrapper = styled.div`
+  margin-top: 1rem;
+  border-top: 10px;
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+
+  div.tab-cta-wrapper {
+    display: flex;
+    align-items: baseline;
+    min-width: fit-content;
+    margin-left: 0.75rem;
+    gap: 1rem;
+  }
+
+  div.details-dropdown {
+    div {
+      color: ${(props) =&gt; props.theme.COLORS.white};
+    }
+    background: ${(props) =&gt; props.theme.COLORS.primary};
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 16px;
+    gap: 8px;
+
+    div.menu.transition.visible {
+      margin-top: 0.5rem;
+      div.item {
+        width: 12.875rem;
+        display: flex;
+        gap: 0.75rem;
+        font-weight: 600;
+        font-size: 14px;
+        color: ${(props) =&gt; props.theme.COLORS.bodyLight};
+        align-items: center;
+      }
+
+      div.item.cancel {
+        color: ${(props) =&gt; props.theme.COLORS.danger} !important;
+      }
+    }
+  }
+`;
+
+export const StyledTabCTAWrapper = styled.div`
+  &amp; .ui.dropdown button[type=&#x27;submit&#x27;]:first-of-type {
+    display: none;
+  }
+`;
+
+export const StyledTableWrapper = styled.div`
+  overflow-x: auto;
+
+  div.basic {
+    position: absolute;
+    right: 1.5rem;
+  }
+
+  table {
+    min-width: 100%;
+    td {
+      * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &amp;:hover,
+      *:hover {
+        overflow: visible !important;
+        white-space: normal !important;
+        word-wrap: break-word;
+        line-height: 2rem !important;
+
+        // height: auto;
+        .flex .table-content {
+          padding-top: 0.875rem;
+          padding-bottom: 0.875rem;
+        }
+      }
+    }
+  }
+`;
+
+export const StyledRadioGroup = styled(Form.Field)`
+  div.radio-label {
+    display: flex;
+    justify-content: unset;
+    .radio-field-label {
+      color: ${(props) =&gt; props.theme.COLORS.bodyLight} !important;
+      margin-bottom: 8px !important;
+      line-height: 18px;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      margin-right: 8px;
+    }
+    .pointer {
+      display: flex;
+      align-items: baseline;
+      margin-right: 8px;
+    }
+    .form-popup-style {
+      padding: 0.25rem 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6b6c7b;
+    }
+  }
+  div.radio-button {
+    display: flex;
+    justify-content: flex-start;
+    align-items: start !important;
+    .field {
+      .checkbox {
+        margin-right: 56px;
+      }
+    }
+  }
+`;
+
+export const StyledSettings = styled.div`
+  padding-top: 0.5rem;
+`;
+
+export const StyledSettingsTitleWrapper = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  .title {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-family: &#x27;proxima-nova-semi-bold&#x27;;
+  }
+`;
+
+export const BackNavigationWrapper = styled.div`
+  margin-top: 2rem;
+  display: flex;
+`;
+
+export const StyledInfoWrapper = styled.div`
+  display: flex;
+  flex-direction: row !important;
+  gap: 4px;
+  width: fit-content;
+  background-color: #e6e9ee;
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+  align-items: center;
+`;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:21,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:36,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:42,&quot;text&quot;:&quot;direction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:55,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:61,&quot;text&quot;:&quot;direction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:10,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:32,&quot;text&quot;:&quot;gap&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:38,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:36,&quot;character&quot;:44,&quot;text&quot;:&quot;gap&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:37,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:37,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:37,&quot;character&quot;:37,&quot;text&quot;:&quot;wrap&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:38,&quot;character&quot;:18,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:38,&quot;character&quot;:33,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:38,&quot;character&quot;:39,&quot;text&quot;:&quot;alignItems&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:38,&quot;character&quot;:53,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:38,&quot;character&quot;:59,&quot;text&quot;:&quot;alignItems&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:39,&quot;character&quot;:22,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:4,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:10,&quot;text&quot;:&quot;justifyContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:28,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:34,&quot;text&quot;:&quot;justifyContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:43,&quot;character&quot;:23,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:44,&quot;character&quot;:2,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:44,&quot;character&quot;:8,&quot;text&quot;:&quot;contain&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:51,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:51,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:51,&quot;character&quot;:52,&quot;text&quot;:&quot;bg&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:17,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:32,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:38,&quot;text&quot;:&quot;textAlign&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:78,&quot;character&quot;:28,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:78,&quot;character&quot;:34,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:78,&quot;character&quot;:41,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:105,&quot;character&quot;:33,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:105,&quot;character&quot;:39,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:105,&quot;character&quot;:46,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:40,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:46,&quot;text&quot;:&quot;medium&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:36,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:42,&quot;text&quot;:&quot;FONTS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:48,&quot;text&quot;:&quot;light&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:48,&quot;text&quot;:&quot;hover&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:199,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:199,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:199,&quot;character&quot;:45,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:201,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:201,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:201,&quot;character&quot;:48,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:217,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:217,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:217,&quot;character&quot;:47,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:222,&quot;character&quot;:34,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:222,&quot;character&quot;:40,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:222,&quot;character&quot;:47,&quot;text&quot;:&quot;danger&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:273,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:273,&quot;character&quot;:26,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:273,&quot;character&quot;:32,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:273,&quot;character&quot;:38,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/styles/common.ts&quot;,&quot;line&quot;:273,&quot;character&quot;:45,&quot;text&quot;:&quot;bodyLight&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

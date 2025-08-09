@@ -1,0 +1,318 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx</td><td class="">69.69%</td><td class="">80%</td><td class="">386</td><td class="">269</td><td class="">117</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { forwardRef, useRef, useState } from &#x27;react&#x27;;
+import { addDays } from &#x27;date-fns&#x27;;
+import classNames from &#x27;classnames&#x27;;
+
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { Formik } from &#x27;formik&#x27;;
+
+// Components
+import {
+  StyledModalContentWrapper,
+  StyledModalWrapper,
+} from &#x27;pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/styled&#x27;;
+import {
+  Modal,
+  Text,
+  DateSelect,
+  InputField,
+  Button,
+  Ref,
+  Form,
+  InputWithAction,
+  Cross,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import {
+  validationSchema,
+  INITIAL_VALUES,
+  rewordApiChargeCountErrorMessage,
+} from &#x27;./constant&#x27;;
+import { StyledLabel } from &#x27;styles/common&#x27;;
+import CharacterLimit from &#x27;components/CharacterLimit&#x27;;
+import { StyledRaisePaymentModal } from &#x27;./styled&#x27;;
+
+import { CURRENCY } from &#x27;utils/constants&#x27;;
+import { selectSubscriptionDetail } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/selectors&#x27;;
+import { useAppSelector } from &#x27;hooks/redux&#x27;;
+import { format_ddMMMyyyy, format_yyyymmdd } from &#x27;utils/date&#x27;;
+import { subscriptionsEvents } from &#x27;utils/analytics/track&#x27;;
+
+const RaisePaymentModal = ({
+  show,
+  loading,
+  onClose,
+  raisePayment,
+  scheduleOnApiError,
+}: Props) =&gt; {
+  const subscriptionDetail = useAppSelector(selectSubscriptionDetail);
+
+  const { t } = useTranslation();
+
+  INITIAL_VALUES.subscriptionId =
+    subscriptionDetail.subscriptionDetails.subscriptionId;
+  INITIAL_VALUES.maxAmount = subscriptionDetail.subscriptionDetails.maxAmount;
+
+  const formRef = useRef&lt;any&gt;();
+  const handleSubmit = () =&gt; {
+    if (formRef.current) {
+      scheduleOnApiError = undefined;
+      formRef.current.handleSubmit();
+    }
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Modal $maxWidth=&quot;500&quot; open={show}&gt;
+        &lt;StyledModalWrapper&gt;
+          &lt;div className=&quot;modal-header-wrapper&quot;&gt;
+            &lt;div className=&quot;heading&quot;&gt;{t(&#x27;helper.raisePaymentRequestBtn&#x27;)}&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;Cross
+            onClick={() =&gt; {
+              onClose();
+              subscriptionsEvents.raisePaymentModalEvents.closeByIconClickEvent();
+            }}
+          /&gt;
+        &lt;/StyledModalWrapper&gt;
+        &lt;StyledModalContentWrapper&gt;
+          &lt;Formik
+            initialValues={INITIAL_VALUES}
+            validationSchema={validationSchema(
+              t,
+              subscriptionDetail.customerDetails.paymentInfo.paymentType,
+            )}
+            onSubmit={(values) =&gt; {
+              raisePayment({
+                subReferenceId:
+                  subscriptionDetail.subscriptionDetails.subReferenceId,
+                amount: values.amount,
+                scheduledOn:
+                  values.scheduledOn !== &#x27;&#x27;
+                    ? format_yyyymmdd(new Date(values.scheduledOn)) +
+                      &#x27; 00:00:00&#x27;
+                    : null,
+                remarks: values.remarks,
+              });
+              subscriptionsEvents.raisePaymentModalEvents.raisePaymentEvent(
+                values,
+              );
+            }}
+            innerRef={formRef}
+          &gt;
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleBlur,
+              handleSubmit,
+              setFieldValue,
+            }: any) =&gt; {
+              const [amountFocused, setAmountFocused] =
+                useState&lt;boolean&gt;(false);
+              return (
+                &lt;Form onSubmit={handleSubmit} autoComplete=&quot;off&quot;&gt;
+                  &lt;StyledRaisePaymentModal&gt;
+                    &lt;InputField
+                      fluid
+                      className=&quot;input-100&quot;
+                      id=&quot;subscriptionId&quot;
+                      name=&quot;subscriptionId&quot;
+                      label={t(&#x27;label.subscriptionId&#x27;)}
+                      value={values.subscriptionId}
+                      disabled={true}
+                    /&gt;
+                    &lt;div className=&quot;amount-fields&quot;&gt;
+                      &lt;Form.Field className=&quot;amount-input&quot;&gt;
+                        &lt;label className=&quot;form-input-label&quot;&gt;
+                          {t(&#x27;label.paymentAmt&#x27;)}
+                        &lt;/label&gt;
+                        &lt;InputWithAction
+                          fluid
+                          className={classNames({
+                            error_border: !!errors.amount &amp;&amp; !!touched.amount,
+                            &#x27;focused-label-input&#x27;: amountFocused,
+                          })}
+                          label={CURRENCY[&#x27;INR&#x27;].symbol}
+                          name=&quot;amount&quot;
+                          type=&quot;number&quot;
+                          id=&quot;amount&quot;
+                          value={values.amount}
+                          onChange={handleChange}
+                          labelPosition=&quot;left&quot;
+                          errors={touched?.amount ? errors : {}}
+                          touched={touched}
+                          onBlur={(e: any) =&gt; {
+                            setAmountFocused(false);
+                            handleBlur(e);
+                          }}
+                          onFocus={(e: any) =&gt; setAmountFocused(true)}
+                        /&gt;
+                      &lt;/Form.Field&gt;
+                      &lt;Form.Field className=&quot;amount-input&quot;&gt;
+                        &lt;label className=&quot;form-input-label&quot;&gt;
+                          {t(&#x27;label.maxAmt&#x27;)}
+                        &lt;/label&gt;
+                        &lt;InputWithAction
+                          fluid
+                          label={CURRENCY[&#x27;INR&#x27;].symbol}
+                          name=&quot;maxAmount&quot;
+                          type=&quot;number&quot;
+                          id=&quot;maxAmount&quot;
+                          value={values.maxAmount}
+                          labelPosition=&quot;left&quot;
+                          maxLength={6}
+                          disabled={true}
+                        /&gt;
+                      &lt;/Form.Field&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;scheduled-on-input&quot;&gt;
+                      &lt;DateSelect
+                        min={new Date()}
+                        max={addDays(new Date(), 14)}
+                        trigger={forwardRef((props, ref) =&gt; (
+                          &lt;Ref innerRef={ref}&gt;
+                            &lt;Form.Field
+                              fluid
+                              id=&quot;scheduledOn&quot;
+                              name=&quot;scheduledOn&quot;
+                              className={classNames(&#x27;date-select-field&#x27;, {
+                                error_border:
+                                  (!!errors.scheduledOn &amp;&amp;
+                                    touched.scheduledOn) ||
+                                  !!scheduleOnApiError,
+                              })}
+                              control={InputField}
+                              label={
+                                &lt;StyledLabel&gt;
+                                  &lt;div className=&quot;label&quot;&gt;
+                                    {t(&#x27;label.scheduleOn&#x27;)}
+                                  &lt;/div&gt;
+                                &lt;/StyledLabel&gt;
+                              }
+                              type=&quot;text&quot;
+                              placeholder=&quot;Select&quot;
+                              icon={&lt;Icon name=&quot;DATE&quot; /&gt;}
+                              value={
+                                values.scheduledOn
+                                  ? format_ddMMMyyyy(values.scheduledOn)
+                                  : &#x27;&#x27;
+                              }
+                              errors={errors}
+                              touched={touched}
+                              onBlur={handleBlur}
+                              {...props}
+                            /&gt;
+                          &lt;/Ref&gt;
+                        ))}
+                        value={values.scheduledOn ? values.scheduledOn : null}
+                        onSelect={(date: any) =&gt; {
+                          setFieldValue(&#x27;scheduledOn&#x27;, date);
+                          scheduleOnApiError = undefined;
+                        }}
+                        className={classNames({
+                          error_border:
+                            !!errors.scheduledOn &amp;&amp; !!touched.scheduledOn,
+                        })}
+                      /&gt;
+                      &lt;Text
+                        variant=&quot;b12&quot;
+                        color=&quot;danger&quot;
+                        style={{ whiteSpace: &#x27;pre-line&#x27;, marginTop: &#x27;0.5rem&#x27; }}
+                      &gt;
+                        {(touched[&#x27;scheduledOn&#x27;] &amp;&amp; errors[&#x27;scheduledOn&#x27;]) ||
+                          (!!scheduleOnApiError &amp;&amp;
+                            rewordApiChargeCountErrorMessage(
+                              scheduleOnApiError,
+                              format_ddMMMyyyy(
+                                values.scheduledOn || new Date(),
+                              ),
+                            ))}
+                      &lt;/Text&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;field remarks&quot;&gt;
+                      &lt;Form.Field&gt;
+                        &lt;StyledLabel&gt;
+                          &lt;div className=&quot;label&quot;&gt;{t(&#x27;label.remarks&#x27;)}&lt;/div&gt;
+                          &lt;div className=&quot;optional&quot;&gt;
+                            &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                              {t(&#x27;text.optional&#x27;)}
+                            &lt;/Text&gt;
+                          &lt;/div&gt;
+                        &lt;/StyledLabel&gt;
+                        &lt;Form.TextArea
+                          name=&quot;remarks&quot;
+                          value={values.remarks}
+                          maxLength={200}
+                          onChange={handleChange}
+                          errors={errors}
+                          touched={touched}
+                        /&gt;
+                      &lt;/Form.Field&gt;
+                      &lt;CharacterLimit
+                        className=&quot;helper&quot;
+                        limit={200}
+                        text={values.remarks}
+                      /&gt;
+                    &lt;/div&gt;
+                  &lt;/StyledRaisePaymentModal&gt;
+                &lt;/Form&gt;
+              );
+            }}
+          &lt;/Formik&gt;
+        &lt;/StyledModalContentWrapper&gt;
+        &lt;div className=&quot;submit-and-cancel&quot;&gt;
+          &lt;Button
+            type=&quot;button&quot;
+            link
+            className=&quot;link&quot;
+            onClick={() =&gt; {
+              onClose();
+              subscriptionsEvents.raisePaymentModalEvents.closeByButtonClickEvent();
+            }}
+          &gt;
+            {t(&#x27;btn.cancel&#x27;)}
+          &lt;/Button&gt;
+          &lt;Button
+            type=&quot;submit&quot;
+            loading={loading}
+            disabled={loading}
+            primary
+            data-event-name=&quot;&quot;
+            onClick={handleSubmit}
+          &gt;
+            {t(&#x27;btn.raisePayment&#x27;)}
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      &lt;/Modal&gt;
+    &lt;/&gt;
+  );
+};
+
+type Props = {
+  show: boolean;
+  loading: boolean;
+  onClose: any;
+  raisePayment: Function;
+  scheduleOnApiError?: string;
+};
+
+export default RaisePaymentModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;DateSelect&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;InputField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;Ref&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;InputWithAction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;Cross&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:2,&quot;text&quot;:&quot;onClose&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:16,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:14,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:58,&quot;character&quot;:22,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:286,&quot;character&quot;:8,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:14,&quot;text&quot;:&quot;onClose&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:14,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:103,&quot;character&quot;:14,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:14,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:105,&quot;character&quot;:14,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:14,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:14,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:14,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:113,&quot;character&quot;:22,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:113,&quot;character&quot;:32,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:258,&quot;character&quot;:18,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:22,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:29,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:36,&quot;text&quot;:&quot;subscriptionId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:23,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:28,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:24,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:29,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:44,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:51,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:63,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:71,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:139,&quot;character&quot;:26,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:139,&quot;character&quot;:33,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:139,&quot;character&quot;:40,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:140,&quot;character&quot;:26,&quot;text&quot;:&quot;onChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:140,&quot;character&quot;:36,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:26,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:34,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:43,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:52,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:143,&quot;character&quot;:26,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:143,&quot;character&quot;:35,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:144,&quot;character&quot;:35,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:146,&quot;character&quot;:28,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:146,&quot;character&quot;:39,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:36,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:151,&quot;character&quot;:23,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:151,&quot;character&quot;:28,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:166,&quot;character&quot;:24,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:166,&quot;character&quot;:29,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:161,&quot;character&quot;:26,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:161,&quot;character&quot;:33,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:161,&quot;character&quot;:40,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:205,&quot;character&quot;:28,&quot;text&quot;:&quot;Ref&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:179,&quot;character&quot;:32,&quot;text&quot;:&quot;error_border&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:180,&quot;character&quot;:37,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:180,&quot;character&quot;:44,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:181,&quot;character&quot;:36,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:181,&quot;character&quot;:44,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:184,&quot;character&quot;:30,&quot;text&quot;:&quot;control&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:184,&quot;character&quot;:39,&quot;text&quot;:&quot;InputField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:32,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:39,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:197,&quot;character&quot;:53,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:197,&quot;character&quot;:60,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:30,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:38,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:30,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:39,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:202,&quot;character&quot;:30,&quot;text&quot;:&quot;onBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:202,&quot;character&quot;:38,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:29,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:34,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:24,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:31,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:38,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:52,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:59,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:35,&quot;text&quot;:&quot;date&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:209,&quot;character&quot;:26,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:209,&quot;character&quot;:55,&quot;text&quot;:&quot;date&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:30,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:37,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:54,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:62,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:230,&quot;character&quot;:24,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:222,&quot;character&quot;:26,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:222,&quot;character&quot;:52,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:227,&quot;character&quot;:32,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:227,&quot;character&quot;:39,&quot;text&quot;:&quot;scheduledOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:233,&quot;character&quot;:23,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:233,&quot;character&quot;:28,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:24,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:29,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:239,&quot;character&quot;:30,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:244,&quot;character&quot;:26,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:244,&quot;character&quot;:33,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:244,&quot;character&quot;:40,&quot;text&quot;:&quot;remarks&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:26,&quot;text&quot;:&quot;onChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:36,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:247,&quot;character&quot;:26,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:247,&quot;character&quot;:34,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:248,&quot;character&quot;:26,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:248,&quot;character&quot;:35,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:242,&quot;character&quot;:25,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:242,&quot;character&quot;:30,&quot;text&quot;:&quot;TextArea&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:254,&quot;character&quot;:30,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:254,&quot;character&quot;:37,&quot;text&quot;:&quot;remarks&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:269,&quot;character&quot;:14,&quot;text&quot;:&quot;onClose&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:274,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:284,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RaisePaymentModal/index.tsx&quot;,&quot;line&quot;:294,&quot;character&quot;:2,&quot;text&quot;:&quot;onClose&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

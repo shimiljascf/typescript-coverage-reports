@@ -1,0 +1,176 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>common.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/utils/common.tsx</td><td class="">88.03%</td><td class="">80%</td><td class="">259</td><td class="">228</td><td class="">31</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { captureException, setTag } from &#x27;@sentry/react&#x27;;
+import { Column } from &#x27;@cashfree-intl/coherent&#x27;;
+import { PLACEHOLDER_TEXT } from &#x27;./constants&#x27;;
+
+export const isSubscriptionEnabled = (productStatuses: any) =&gt; {
+  if (!productStatuses) return undefined;
+  return productStatuses?.SBC === &#x27;APPROVED&#x27;;
+};
+
+export const fetchConfirmationIntervalField = (
+  intervals: number,
+  intervalType: string,
+) =&gt; {
+  if (intervalType === &#x27;&#x27; || intervalType === undefined) return &#x27;AD-HOC&#x27;;
+  return intervals + &#x27; &#x27; + intervalType;
+};
+
+export const trimStringNullSafe = (str: string) =&gt; {
+  if (str === null || str === undefined) return &#x27;&#x27;;
+  return str.trim();
+};
+
+export const removeTrailingSlash = (str: string) =&gt;
+  (str || &#x27;&#x27;).replace(/\/+$/, &#x27;&#x27;);
+
+const roundTo = (n: number, digits: number) =&gt; {
+  let num = n;
+  let noOfDecimals = digits;
+  if (digits === undefined) {
+    noOfDecimals = 0;
+  }
+
+  const multiplicator = Math.pow(10, digits);
+  num = parseFloat((n * multiplicator).toFixed(11));
+  const test = Math.round(num) / multiplicator;
+  return test.toFixed(noOfDecimals);
+};
+
+export const roundOffNumber = (num?: number) =&gt; {
+  if (num === undefined || num === null || !num) return num;
+  return roundTo(num, 2);
+};
+
+export const showPlaceHolderIfEmpty = (
+  str?: string | number,
+  symbol?: string,
+) =&gt; {
+  if (str === null || str === undefined || str === &#x27;&#x27; || str === 0)
+    return PLACEHOLDER_TEXT;
+  return `${symbol ? symbol : &#x27;&#x27;} ${str}`;
+};
+
+export const showCurrencyText = (str?: string | number, currency?: string) =&gt; {
+  if (str === null || str === undefined || str === &#x27;&#x27; || str === 0)
+    return PLACEHOLDER_TEXT;
+  return `${currency ? currency : &#x27;&#x27;} ${str}`;
+};
+
+export const convertToCamelCase = (str?: string): string =&gt; {
+  if (str === null || str === undefined || str === &#x27;&#x27;)
+    return showPlaceHolderIfEmpty(str);
+  const words = str.toLowerCase().split(&#x27;_&#x27;);
+  const capitalizedWords = words.map(
+    (word) =&gt; word.charAt(0).toUpperCase() + word.slice(1),
+  );
+  return capitalizedWords.join(&#x27; &#x27;);
+};
+
+export const camelCaseToReadable = (str?: string): string =&gt; {
+  if (str === null || str === undefined || str === &#x27;&#x27;)
+    return showPlaceHolderIfEmpty(str);
+  const words = str.split(/(?=[A-Z])/);
+  const capitalizedWords = words.map(
+    (word) =&gt; word.charAt(0).toUpperCase() + word.slice(1),
+  );
+  return capitalizedWords.join(&#x27; &#x27;);
+};
+
+export const exportToCSV = (filename: string, rows: any[]) =&gt; {
+  const processRow = (oRow: any) =&gt; {
+    let finalVal = &#x27;&#x27;;
+    let row;
+    if (typeof oRow === &#x27;object&#x27;) {
+      row = Object.values(oRow);
+    } else {
+      row = oRow;
+    }
+    for (let j = 0; j &lt; row.length; j += 1) {
+      let innerValue = row[j] === null ? &#x27;&#x27; : row[j].toString();
+      if (row[j] instanceof Date) {
+        innerValue = row[j].toLocaleString();
+      }
+      let result = innerValue.replace(/&quot;/g, &#x27;&quot;&quot;&#x27;);
+      if (result.search(/(&quot;|,|\n)/g) &gt;= 0) {
+        result = `&quot;${result}&quot;`;
+      }
+      if (j &gt; 0) {
+        finalVal += &#x27;,&#x27;;
+      }
+      finalVal += result;
+    }
+    return `${finalVal}\n`;
+  };
+
+  let csvFile = &#x27;&#x27;;
+  for (let i = 0; i &lt; rows.length; i += 1) {
+    csvFile += processRow(rows[i]);
+  }
+
+  const blob = new Blob([csvFile], { type: &#x27;text/csv;charset=utf-8;&#x27; });
+  if (navigator.msSaveBlob) {
+    // IE 10+
+    navigator.msSaveBlob(blob, filename);
+  } else {
+    const link = document.createElement(&#x27;a&#x27;);
+    if (link.download !== undefined) {
+      // feature detection
+      // Browsers that support HTML5 download attribute
+      const url = URL.createObjectURL(blob);
+      link.setAttribute(&#x27;href&#x27;, url);
+      link.setAttribute(&#x27;download&#x27;, filename);
+      link.style.visibility = &#x27;hidden&#x27;;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }
+};
+
+export const renderGridRow = (data: { key: string; value: any }[]) =&gt; {
+  return data.map((item) =&gt; (
+    &lt;&gt;
+      &lt;Column className=&quot;label&quot;&gt;{item.key}&lt;/Column&gt;
+      &lt;Column className=&quot;value&quot;&gt;{item.value}&lt;/Column&gt;
+    &lt;/&gt;
+  ));
+};
+
+export const downloadFile = (url: string) =&gt; {
+  window.open(url, &#x27;_blank&#x27;);
+};
+
+/**
+ * The function `setupAPIErrors` sets tags and captures exceptions related to API errors.
+ * @param {string} url - The `url` parameter is a string that represents the endpoint URL of an API.
+ * @param {string} message - The `message` parameter in the `setupAPIErrors` function is a string that
+ * represents the error message or description related to the API error that occurred. It is used to
+ * provide more context or details about the specific error that was captured.
+ */
+export const setupAPIErrors = (url: string, message: string) =&gt; {
+  try {
+    setTag(&#x27;errorType&#x27;, &#x27;api&#x27;);
+    setTag(&#x27;apiEndpoint&#x27;, url);
+    captureException(message);
+  } catch (error) {
+    console.error(error);
+  }
+};
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:4,&quot;character&quot;:38,&quot;text&quot;:&quot;productStatuses&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:7,&quot;text&quot;:&quot;productStatuses&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:9,&quot;text&quot;:&quot;productStatuses&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:26,&quot;text&quot;:&quot;SBC&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:22,&quot;text&quot;:&quot;oRow&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:8,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:15,&quot;text&quot;:&quot;oRow&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:6,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:6,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:12,&quot;text&quot;:&quot;oRow&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:24,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:28,&quot;text&quot;:&quot;length&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:10,&quot;text&quot;:&quot;innerValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:23,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:46,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:10,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:8,&quot;text&quot;:&quot;innerValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:21,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:10,&quot;text&quot;:&quot;result&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:19,&quot;text&quot;:&quot;innerValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:30,&quot;text&quot;:&quot;replace&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:10,&quot;text&quot;:&quot;result&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:17,&quot;text&quot;:&quot;search&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:8,&quot;text&quot;:&quot;result&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:21,&quot;text&quot;:&quot;result&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:18,&quot;text&quot;:&quot;result&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:51,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:44,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:46,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/common.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:38,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

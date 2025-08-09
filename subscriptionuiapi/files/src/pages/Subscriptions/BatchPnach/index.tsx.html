@@ -1,0 +1,519 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/BatchPnach/index.tsx</td><td class="">89.10%</td><td class="">80%</td><td class="">697</td><td class="">621</td><td class="">76</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { SyntheticEvent, useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+
+// Libraries
+import {
+  AlertModal,
+  Button,
+  Conditional,
+  DownloadSamplePopup,
+  Text,
+  UploadFileModal,
+  Popup,
+  Icon as CoherentIcon,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import { UploadFileModalWrapper } from &#x27;./styled&#x27;;
+
+// Components
+import BulkRecordsFileUploadSuccessModal from &#x27;components/BulkRecordsFileUploadSuccessModal&#x27;;
+import DashboardFilters from &#x27;components/DashboardFilters&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import PageDescription from &#x27;components/PageDescription&#x27;;
+import PaginatedTable from &#x27;components/PaginatedTable&#x27;;
+import DownloadSampleFileNote from &#x27;./components/DownloadSampleFileNote&#x27;;
+
+// State
+import {
+  BATCH_PNACH_FILTER_ACCORDION,
+  BATCH_PNACH_ROW_DATA,
+  COLUMN_ID,
+  DOWNLOAD_SAMPLE_FILE_OPTIONS,
+  wrapBatchPnachActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import { useBatchPnachSlice } from &#x27;./slice&#x27;;
+import {
+  selectBatchPnach,
+  selectBatchPnachFilter,
+  selectErrorLog,
+  selectRecordsStatus,
+} from &#x27;./slice/selectors&#x27;;
+
+// Styles
+import { StyledDashBoardWrapper, StyledTabCTAWrapper } from &#x27;styles/common&#x27;;
+
+// Utils
+import Icon from &#x27;components/Icon&#x27;;
+import { subscriptionsEvents } from &#x27;utils/analytics/track&#x27;;
+import { trimStringNullSafe } from &#x27;utils/common&#x27;;
+import {
+  UPLOAD_FILE_CHECKLIST,
+  UPLOAD_FILE_SIZE,
+  KNOW_MORE_URLS,
+} from &#x27;utils/constants&#x27;;
+import {
+  formatEndDateRangeFilter,
+  formatStartDateRangeFilter,
+} from &#x27;utils/date&#x27;;
+import { countPages, switchPage } from &#x27;utils/pagination&#x27;;
+import {
+  UploadFileActions,
+  FILE_STATUS,
+  FileSearchParam,
+} from &#x27;../../../@types/batch-file&#x27;;
+import { DateFilterType } from &#x27;../../../@types/types&#x27;;
+import InstructionModal from &#x27;./components/InstructionNoteModal&#x27;;
+import InstructionNotes from &#x27;./components/InstructionNoteModal/InstructionNotes&#x27;;
+
+const BatchPnach = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+
+  const batchPnachActions = wrapBatchPnachActionsWithAuth(
+    dispatch,
+    useBatchPnachSlice().actions,
+    auth,
+  );
+  const batchPnach = useAppSelector(selectBatchPnach);
+  const filterData = useAppSelector(selectBatchPnachFilter);
+  const records = useAppSelector(selectRecordsStatus);
+  const errorLog = useAppSelector(selectErrorLog);
+
+  const checkedBoxesFilterState = filterData.checkedBoxes.reduce(
+    (obj: any, item: any) =&gt; ({ ...obj, [item]: true }),
+    {},
+  );
+
+  const [uploadBatchPnachModal, setUploadBatchPnachModal] = useState(false);
+  const [instructionModal, setInstructionModal] = useState(false);
+
+  const [downloadSamplePopup, toggleDownloadSamplePopup] = useState(false);
+
+  const [successUploadBatchPnachModal, setSuccessUploadBatchPnachModal] =
+    useState(false);
+
+  const [errorUploadBatchPnachModal, setErrorUploadBatchPnachModal] =
+    useState(false);
+
+  const [proceedUploadBatchPnachModal, setProceedUploadBatchPnachModal] =
+    useState(false);
+  const initialFilterState = {
+    ...(filterData.searchText !== &#x27;&#x27;
+      ? { searchText: filterData.searchText }
+      : {}),
+    ...checkedBoxesFilterState,
+  };
+  const [filterState, setFilterState] = useState(initialFilterState);
+
+  const subQueryParams = (index?: number, limit?: number) =&gt; {
+    return {
+      index: index === 0 ? 0 : index || batchPnach.index,
+      limit: limit || batchPnach.limit,
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId
+          ? filterData.searchText
+          : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName
+          ? filterData.searchText
+          : &#x27;&#x27;,
+      fileStatus: filterData.checkedBoxes.filter(
+        (item) =&gt; item.indexOf(&#x27;:&#x27;) === -1,
+      ),
+      startDate: formatStartDateRangeFilter(filterData.dateRange.range[0]),
+      endDate: formatEndDateRangeFilter(filterData.dateRange.range[1]),
+    };
+  };
+
+  useEffect(() =&gt; {
+    batchPnachActions.fetchBatchPnach(subQueryParams());
+  }, []);
+
+  const onTimeRangeSelect = (newDateRangeValue: DateFilterType) =&gt; {
+    batchPnachActions.storeIndex(0);
+    batchPnachActions.storeDateRange({
+      dateRangeValue: newDateRangeValue,
+    });
+    batchPnachActions.fetchBatchPnach({
+      ...subQueryParams(0),
+      startDate: formatStartDateRangeFilter(newDateRangeValue.range[0]),
+      endDate: formatEndDateRangeFilter(newDateRangeValue.range[1]),
+    });
+  };
+
+  const onSearchDropDownChange = (value: string) =&gt; {
+    batchPnachActions.storeSearchParam(value);
+  };
+
+  const onApply = (appliedFilters: any) =&gt; {
+    const selectedCheckbox: string[] = [];
+    const searchText = trimStringNullSafe(appliedFilters.searchText);
+    BATCH_PNACH_FILTER_ACCORDION[0].checkboxes.forEach((checkbox) =&gt; {
+      if (appliedFilters[checkbox.key]) selectedCheckbox.push(checkbox.key);
+    });
+    if (searchText !== &#x27;&#x27;) {
+      selectedCheckbox.push(`${filterData.searchParam}: ${searchText}`);
+    }
+    setFilterState(appliedFilters);
+    batchPnachActions.storeIndex(0);
+    batchPnachActions.storeBatchPnachFilterStates(selectedCheckbox);
+    batchPnachActions.storeSearchText(searchText);
+    batchPnachActions.fetchBatchPnach({
+      ...subQueryParams(0),
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId ? searchText : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName ? searchText : &#x27;&#x27;,
+      fileStatus: selectedCheckbox.filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1),
+    });
+  };
+  const handleChipsRemove = (key: FILE_STATUS) =&gt; {
+    const selectedChips = filterData.checkedBoxes.filter((item: any) =&gt; {
+      if (item === key &amp;&amp; key.indexOf(&#x27;:&#x27;) !== -1) {
+        delete filterState[&#x27;searchText&#x27;];
+        setFilterState(filterState);
+        batchPnachActions.storeSearchText(&#x27;&#x27;);
+        return false;
+      } else if (item === key) {
+        const makeFalse: { key: string; label: string }[] =
+          BATCH_PNACH_FILTER_ACCORDION[0].checkboxes.filter(
+            (item) =&gt; item.key === key,
+          );
+        const checkboxToNegate = makeFalse[0].key;
+        delete filterState[checkboxToNegate];
+        setFilterState(filterState);
+        return false;
+      } else return true;
+    });
+    batchPnachActions.storeIndex(0);
+    batchPnachActions.storeBatchPnachFilterStates(selectedChips);
+    batchPnachActions.fetchBatchPnach({
+      ...subQueryParams(0),
+      fileId:
+        filterData.searchParam === FileSearchParam.FileId
+          ? filterState.searchText
+          : &#x27;&#x27;,
+      fileName:
+        filterData.searchParam === FileSearchParam.FileName
+          ? filterState.searchText
+          : &#x27;&#x27;,
+      fileStatus: selectedChips
+        .filter((item: any) =&gt; item.indexOf(&#x27;:&#x27;) === -1)
+        .map((i: string) =&gt; i.toUpperCase()),
+    });
+  };
+
+  const onPageChange = (type: any) =&gt; {
+    const newPage = switchPage(type, batchPnach.index + 1);
+    batchPnachActions.fetchBatchPnach({
+      ...subQueryParams(newPage - 1),
+    });
+    batchPnachActions.storeIndex(newPage - 1);
+  };
+
+  const onLimitChange = (e: any, data: any) =&gt; {
+    batchPnachActions.fetchBatchPnach(subQueryParams(0, data.value));
+    batchPnachActions.storeLimit(data.value);
+    batchPnachActions.storeIndex(0);
+  };
+
+  const onRowClick = (subReferenceId: number) =&gt; {
+    // Do Nothing
+  };
+
+  const totalPages = countPages(
+    batchPnach.totalBatchPnachCount,
+    batchPnach.limit,
+  );
+
+  const handleUploadBatchPnachCTAClick = () =&gt; {
+    setUploadBatchPnachModal(true);
+  };
+
+  const handleUploadBatchPnachModalCancel = () =&gt; {
+    setUploadBatchPnachModal(false);
+    subscriptionsEvents.batchPnachEvents.cancelBuldUploadModalEvent();
+  };
+
+  const handleUploadBatchPnachModalConfirm = (
+    payload: any,
+    controller: any,
+  ) =&gt; {
+    const fileData = new FormData();
+    fileData.append(&#x27;file&#x27;, payload.file);
+    batchPnachActions.uploadBatchPnach({
+      fileData: fileData,
+      fileType: &#x27;PNACH_MANDATE&#x27;,
+      successCb: () =&gt; {
+        setUploadBatchPnachModal(false);
+        setSuccessUploadBatchPnachModal(true);
+      },
+      errorCb: () =&gt; {
+        setUploadBatchPnachModal(false);
+        setErrorUploadBatchPnachModal(true);
+      },
+    });
+    subscriptionsEvents.batchPnachEvents.bulkFileUploadEvent();
+  };
+  const handleSampleFileDownloadBatchPnach = (option: string, type: string) =&gt; {
+    for (let i = 0; i &lt; DOWNLOAD_SAMPLE_FILE_OPTIONS.length; i++) {
+      if (option === DOWNLOAD_SAMPLE_FILE_OPTIONS[i].value) {
+        batchPnachActions.fetchBatchPnachSampleFile({
+          option: option,
+          type: type,
+          successCb: (link: string) =&gt; {
+            window.open(link, &#x27;Download&#x27;);
+          },
+        });
+      }
+    }
+  };
+
+  const handleResponseUploadBatchPnach = () =&gt; {};
+
+  const handleSuccessUploadBatchPnachModalConfirm = () =&gt; {
+    subscriptionsEvents.batchPnachEvents.proccedClickEvent();
+    batchPnachActions.proceedUploadBatchPnach({
+      body: {
+        action: UploadFileActions.PROCESS,
+        fileId: records.fileId,
+      },
+      successCb: () =&gt; {
+        setSuccessUploadBatchPnachModal(false);
+        setProceedUploadBatchPnachModal(true);
+      },
+      errorCb: () =&gt; {
+        setSuccessUploadBatchPnachModal(false);
+        setProceedUploadBatchPnachModal(true);
+      },
+    });
+  };
+  const handleProceedUploadBatchPnachModalClose = () =&gt; {
+    setProceedUploadBatchPnachModal(false);
+    batchPnachActions.fetchBatchPnach(subQueryParams());
+    subscriptionsEvents.batchPnachEvents.successModalOkButtonClickEvent();
+  };
+  const handleSuccessUploadBatchPnachModalClose = () =&gt; {
+    if (records.fileStatus === FILE_STATUS.ACTION_REQUIRED) {
+      subscriptionsEvents.batchPnachEvents.cancelProceedClickEvent();
+      batchPnachActions.proceedUploadBatchPnach({
+        body: {
+          action: UploadFileActions.CANCEL,
+          fileId: records.fileId,
+        },
+        successCb: () =&gt; {
+          setSuccessUploadBatchPnachModal(false);
+          batchPnachActions.fetchBatchPnach(subQueryParams());
+        },
+        errorCb: () =&gt; {
+          setSuccessUploadBatchPnachModal(false);
+        },
+      });
+    } else {
+      setSuccessUploadBatchPnachModal(false);
+      batchPnachActions.fetchBatchPnach(subQueryParams());
+    }
+  };
+  const handleDownloadErrorLog = () =&gt; {
+    batchPnachActions.downloadErrorLog({
+      fileId: records.fileId,
+      successCb: (link: string) =&gt; {
+        subscriptionsEvents.batchPnachEvents.downloadErrorFileLogEvent();
+        window.open(link, &#x27;Download&#x27;);
+      },
+    });
+  };
+
+  const handleDownloadProcessedFile = (e: SyntheticEvent, row: any) =&gt; {
+    batchPnachActions.downloadResponseFile({ fileId: row.fileId });
+  };
+
+  const toggleInstructionModal = () =&gt; {
+    setInstructionModal(!instructionModal);
+  };
+
+  const FORMATTED_COLUMN_ID = [
+    ...COLUMN_ID,
+    {
+      accessorKey: &#x27;actions&#x27;,
+      header: &#x27;&#x27;,
+      cell: (row: any) =&gt; (
+        &lt;Conditional
+          if={
+            row.fileStatus === FILE_STATUS.CANCELLED ||
+            row.fileStatus === FILE_STATUS.COMPLETED
+          }
+        &gt;
+          &lt;Popup
+            content=&quot;Download&quot;
+            trigger={
+              &lt;span
+                className=&quot;table-cta-item&quot;
+                onClick={(e: SyntheticEvent) =&gt;
+                  handleDownloadProcessedFile(e, row)
+                }
+              &gt;
+                &lt;CoherentIcon name=&quot;download&quot; /&gt;
+              &lt;/span&gt;
+            }
+          /&gt;
+        &lt;/Conditional&gt;
+      ),
+    },
+  ];
+
+  const NO_RECORDS = {
+    text: &#x27;No Files Found&#x27;,
+    description: &#x27; &#x27;,
+    icon: &lt;CoherentIcon name=&quot;noRecordsTableIcon&quot; /&gt;,
+    action: (
+      &lt;Button
+        primary
+        data-event-name=&quot;&quot;
+        onClick={handleUploadBatchPnachCTAClick}
+      &gt;
+        {t(&#x27;btn.uploadFile&#x27;)}
+      &lt;/Button&gt;
+    ),
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Loader active={batchPnach.loading} /&gt;
+      &lt;PageDescription
+        text={t(&#x27;header.batchPnachPage&#x27;)}
+        knowMoreUrl={KNOW_MORE_URLS.batchPnachPage_doc}
+      /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;DashboardFilters
+          filterState={filterState}
+          reduxFilterState={filterData}
+          accordionData={BATCH_PNACH_FILTER_ACCORDION}
+          searchOptions={Object.values(FileSearchParam)}
+          initialDateRangeValue={filterData.dateRange}
+          onTimeRangeSelect={onTimeRangeSelect}
+          onSearchDropDownChange={onSearchDropDownChange}
+          onApply={onApply}
+          handleChipsRemove={handleChipsRemove}
+        /&gt;
+        &lt;StyledTabCTAWrapper className=&quot;tab-cta-wrapper&quot;&gt;
+          &lt;DownloadSamplePopup
+            open={downloadSamplePopup}
+            options={DOWNLOAD_SAMPLE_FILE_OPTIONS}
+            fileTypeOptions={[
+              {},
+              {
+                type: &#x27;ZIP&#x27;,
+                icon: &lt;Icon name=&quot;ZIP_OUTLINED&quot; /&gt;,
+              },
+            ]}
+            onOpen={() =&gt; {
+              toggleDownloadSamplePopup((prev) =&gt; !prev);
+              subscriptionsEvents.batchPnachEvents.sampleFileDownloadEvent();
+            }}
+            onClose={() =&gt; toggleDownloadSamplePopup(false)}
+            onDownloadClick={handleSampleFileDownloadBatchPnach}
+            noteComponent={
+              &lt;DownloadSampleFileNote
+                toggleInstructionModal={toggleInstructionModal}
+              /&gt;
+            }
+          /&gt;
+          &lt;Button
+            primary
+            data-event-name=&quot;&quot;
+            onClick={handleUploadBatchPnachCTAClick}
+          &gt;
+            {t(&#x27;btn.uploadFile&#x27;)}
+          &lt;/Button&gt;
+        &lt;/StyledTabCTAWrapper&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+
+      &lt;PaginatedTable
+        data={batchPnach.pnachFiles}
+        limit={batchPnach.limit}
+        hasPrev={batchPnach.index + 1 !== 1}
+        hasNext={batchPnach.index + 1 !== totalPages}
+        totalCount={batchPnach.totalBatchPnachCount}
+        currentPage={batchPnach.index + 1}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+        tableHeading={FORMATTED_COLUMN_ID}
+        noRecords={NO_RECORDS}
+      /&gt;
+
+      &lt;Conditional if={uploadBatchPnachModal}&gt;
+        &lt;UploadFileModalWrapper className=&quot;upload-wrapper&quot;&gt;
+          &lt;UploadFileModal
+            sizeLimit={UPLOAD_FILE_SIZE}
+            checkList={UPLOAD_FILE_CHECKLIST}
+            options={DOWNLOAD_SAMPLE_FILE_OPTIONS}
+            fileTypeOptions={[
+              {},
+              {
+                type: &#x27;ZIP&#x27;,
+                icon: &lt;Icon name=&quot;ZIP_OUTLINED&quot; /&gt;,
+              },
+            ]}
+            accept=&quot;.zip&quot;
+            modalTitle=&quot;Upload Batch Pnach File&quot;
+            modalBody={&lt;InstructionNotes /&gt;}
+            onResponse={handleResponseUploadBatchPnach}
+            onFileUpload={handleUploadBatchPnachModalConfirm}
+            onClose={handleUploadBatchPnachModalCancel}
+            onSampleFileClick={handleSampleFileDownloadBatchPnach}
+          /&gt;
+        &lt;/UploadFileModalWrapper&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={successUploadBatchPnachModal}&gt;
+        &lt;BulkRecordsFileUploadSuccessModal
+          onConfirm={handleSuccessUploadBatchPnachModalConfirm}
+          onClose={handleSuccessUploadBatchPnachModalClose}
+          onDownloadErrorLog={handleDownloadErrorLog}
+          records={records}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={errorUploadBatchPnachModal}&gt;
+        &lt;AlertModal
+          type=&quot;danger&quot;
+          title=&quot;File Upload Failed&quot;
+          onClose={() =&gt; setErrorUploadBatchPnachModal(false)}
+        &gt;
+          &lt;Text color=&quot;bodyLight&quot;&gt;{records.message}&lt;/Text&gt;
+        &lt;/AlertModal&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={proceedUploadBatchPnachModal}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title=&quot;File Uploaded Successfully&quot;
+          onClose={handleProceedUploadBatchPnachModalClose}
+        &gt;&lt;/AlertModal&gt;
+      &lt;/Conditional&gt;
+      &lt;InstructionModal
+        open={instructionModal}
+        onClose={toggleInstructionModal}
+      /&gt;
+    &lt;/&gt;
+  );
+};
+
+export default BatchPnach;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:9,&quot;character&quot;:2,&quot;text&quot;:&quot;DownloadSamplePopup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:10,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;UploadFileModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:10,&quot;text&quot;:&quot;CoherentIcon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:29,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:8,&quot;text&quot;:&quot;checkedBoxesFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:5,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:15,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:35,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:41,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:100,&quot;character&quot;:8,&quot;text&quot;:&quot;initialFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:7,&quot;text&quot;:&quot;checkedBoxesFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:9,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:49,&quot;text&quot;:&quot;initialFilterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:42,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:57,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:152,&quot;character&quot;:10,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:157,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:171,&quot;character&quot;:58,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:172,&quot;character&quot;:10,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:173,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:177,&quot;character&quot;:17,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:183,&quot;character&quot;:15,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:184,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:192,&quot;character&quot;:6,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:194,&quot;character&quot;:12,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:194,&quot;character&quot;:24,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:6,&quot;text&quot;:&quot;fileName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:198,&quot;character&quot;:12,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:198,&quot;character&quot;:24,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:17,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:31,&quot;text&quot;:&quot;item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:36,&quot;text&quot;:&quot;indexOf&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:206,&quot;character&quot;:24,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:31,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:56,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:61,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:216,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:216,&quot;character&quot;:38,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:239,&quot;character&quot;:4,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:240,&quot;character&quot;:4,&quot;text&quot;:&quot;controller&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:243,&quot;character&quot;:28,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:243,&quot;character&quot;:36,&quot;text&quot;:&quot;file&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:327,&quot;character&quot;:58,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:328,&quot;character&quot;:45,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:328,&quot;character&quot;:53,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:328,&quot;character&quot;:57,&quot;text&quot;:&quot;fileId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:340,&quot;character&quot;:13,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:343,&quot;character&quot;:12,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:343,&quot;character&quot;:16,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:344,&quot;character&quot;:12,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:344,&quot;character&quot;:16,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:360,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:353,&quot;character&quot;:49,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:376,&quot;character&quot;:8,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:389,&quot;character&quot;:10,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:389,&quot;character&quot;:23,&quot;text&quot;:&quot;filterState&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:428,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:467,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:475,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:484,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:483,&quot;character&quot;:10,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:482,&quot;character&quot;:53,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:491,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/index.tsx&quot;,&quot;line&quot;:490,&quot;character&quot;:11,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

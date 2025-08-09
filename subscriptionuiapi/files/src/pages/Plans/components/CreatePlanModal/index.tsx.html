@@ -1,0 +1,463 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Plans/components/CreatePlanModal/index.tsx</td><td class="">66.72%</td><td class="">80%</td><td class="">622</td><td class="">415</td><td class="">207</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useRef, SyntheticEvent, useState } from &#x27;react&#x27;;
+import classNames from &#x27;classnames&#x27;;
+import { MODAL_SIZE_LARGE, CURRENCY } from &#x27;utils/constants&#x27;;
+import { Formik } from &#x27;formik&#x27;;
+import { validationSchema } from &#x27;./validation&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import {
+  INTERVAL_TYPE_OPTIONS as options,
+  SUBSCRIPTION_TYPE_RADIO_DATA as radioData,
+} from &#x27;utils/constants&#x27;;
+// Components
+import {
+  Modal,
+  Button,
+  Popup,
+  InputField,
+  Dropdown,
+  Text,
+  RadioGroup,
+  Conditional,
+  Form,
+  InputWithAction,
+  InputWithCounter,
+  Cross,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import { StyledLabel } from &#x27;styles/common&#x27;;
+import { ModalContentWrapper, ModalWrapper } from &#x27;./styled&#x27;;
+import CharacterLimit from &#x27;components/CharacterLimit&#x27;;
+import { StyledRadioGroup } from &#x27;styles/common&#x27;;
+import { max, min } from &#x27;lodash&#x27;;
+import { selectPlan } from &#x27;pages/Plans/slice/selectors&#x27;;
+import { useAppSelector } from &#x27;hooks/redux&#x27;;
+import FormErrorMessage from &#x27;components/FormErrorMessage&#x27;;
+
+type Props = {
+  closeModal: any;
+  loading: boolean;
+  setFormData: Function;
+  plansActions: any;
+};
+
+const CreatePlanModal = ({
+  closeModal,
+  loading,
+  setFormData,
+  plansActions,
+}: Props) =&gt; {
+  const { t } = useTranslation();
+  const { radioOptions } = radioData;
+
+  const plan = useAppSelector(selectPlan);
+
+  const formRef = useRef&lt;any&gt;();
+
+  const handleSubmit = () =&gt; {
+    if (formRef.current) {
+      formRef.current.handleSubmit();
+    }
+  };
+
+  return (
+    &lt;Modal $maxWidth={MODAL_SIZE_LARGE} open&gt;
+      &lt;ModalWrapper&gt;
+        &lt;div className=&quot;modal-header-wrapper&quot;&gt;
+          &lt;div className=&quot;heading&quot;&gt;{t(&#x27;helper.createPlanBtn&#x27;)}&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;Cross onClick={() =&gt; closeModal(&#x27;icon&#x27;)} /&gt;
+      &lt;/ModalWrapper&gt;
+      &lt;ModalContentWrapper&gt;
+        &lt;Formik
+          initialValues={plan.createPlanModal}
+          validationSchema={validationSchema(t)}
+          onSubmit={() =&gt; setFormData(plan.createPlanModal)}
+          innerRef={formRef}
+        &gt;
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            setFieldValue,
+          }: any) =&gt; {
+            const handlePlanTypeChange = (obj: any) =&gt; ({
+              ...obj,
+              checked: values.type === obj.value,
+              onChange: () =&gt; {
+                setFieldValue(&#x27;type&#x27;, obj.value);
+                plansActions.storeCreatePlanModalField({
+                  field: &#x27;type&#x27;,
+                  value: obj.value,
+                });
+              },
+            });
+            const handlePaymentIntervalChange = (e: any, obj: any) =&gt; {
+              setFieldValue(&#x27;intervalType&#x27;, obj.value);
+              plansActions.storeCreatePlanModalField({
+                field: &#x27;intervalType&#x27;,
+                value: obj.value,
+              });
+            };
+            const handleQuantityCTAClick = (key: any) =&gt; () =&gt; {
+              let x: number | undefined = parseInt(values.intervals, 10);
+              x = key === &#x27;ADD&#x27; ? min([x + 1, 20]) : max([1, x - 1]);
+              setFieldValue(&#x27;intervals&#x27;, x);
+              plansActions.storeCreatePlanModalField({
+                field: &#x27;intervals&#x27;,
+                value: Number(x),
+              });
+            };
+
+            const handleTextChange = (e: any, field: string) =&gt; {
+              handleChange(e);
+              const isNumberType =
+                field === &#x27;amount&#x27; ||
+                field === &#x27;maxAmount&#x27; ||
+                field === &#x27;maxCycles&#x27; ||
+                field === &#x27;intervals&#x27;;
+              const value = isNumberType
+                ? Number(e.target.value)
+                : e.target.value;
+              plansActions.storeCreatePlanModalField({
+                field: field,
+                value: value,
+              });
+            };
+
+            const [maxAmountFocused, setMaxAmountFocused] = useState(false);
+            const [recurrAmountFocused, setRecurrAmountFocused] =
+              useState(false);
+
+            return (
+              &lt;Form onSubmit={handleSubmit} autoComplete=&quot;off&quot;&gt;
+                &lt;div className=&quot;form-input-wrapper&quot;&gt;
+                  &lt;InputField
+                    $maxWidth=&quot;416&quot;
+                    fluid
+                    className=&quot;planId field&quot;
+                    id=&quot;planId&quot;
+                    name=&quot;planId&quot;
+                    label=&quot;Plan ID&quot;
+                    type=&quot;text&quot;
+                    onChange={(e: SyntheticEvent) =&gt;
+                      handleTextChange(e, &#x27;planId&#x27;)
+                    }
+                    onBlur={handleBlur}
+                    value={values.planId}
+                    errors={errors}
+                    touched={touched}
+                    maxLength={40}
+                  /&gt;
+                  &lt;div className=&quot;helper-text&quot;&gt;{t(&#x27;helper.planId&#x27;)}&lt;/div&gt;
+                  &lt;CharacterLimit
+                    className=&quot;remarks&quot;
+                    limit={40}
+                    text={values.planId}
+                  /&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;form-input-wrapper&quot;&gt;
+                  &lt;InputField
+                    type=&quot;name&quot;
+                    id=&quot;planName&quot;
+                    name=&quot;planName&quot;
+                    label=&quot;Plan Name&quot;
+                    onChange={(e: SyntheticEvent) =&gt;
+                      handleTextChange(e, &#x27;planName&#x27;)
+                    }
+                    onBlur={handleBlur}
+                    value={values.planName}
+                    errors={errors}
+                    touched={touched}
+                    maxLength={40}
+                  /&gt;
+                  &lt;div className=&quot;helper-text&quot;&gt;{t(&#x27;helper.planName&#x27;)}&lt;/div&gt;
+                  &lt;CharacterLimit
+                    className=&quot;remarks&quot;
+                    limit={40}
+                    text={values.planName}
+                  /&gt;
+                &lt;/div&gt;
+                &lt;StyledRadioGroup&gt;
+                  &lt;div className=&quot;radio-label&quot;&gt;
+                    &lt;label className=&quot;radio-field-label&quot;&gt;Plan Type&lt;/label&gt;
+                    &lt;Popup
+                      content={
+                        &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                          {t(&#x27;helper.planType.periodic&#x27;)}
+                          &lt;br /&gt;
+                          &lt;br /&gt;
+                          {t(&#x27;helper.planType.onDemand&#x27;)}
+                        &lt;/Text&gt;
+                      }
+                      position=&quot;right center&quot;
+                      trigger={
+                        &lt;span className=&quot;pointer&quot;&gt;
+                          &lt;Icon name=&quot;INFO&quot; /&gt;
+                        &lt;/span&gt;
+                      }
+                    /&gt;
+                  &lt;/div&gt;
+                  &lt;div className=&quot;radio-button&quot;&gt;
+                    &lt;RadioGroup
+                      fieldLabel={&#x27;&#x27;}
+                      radioOptions={radioOptions.map(handlePlanTypeChange)}
+                    &gt;&lt;/RadioGroup&gt;
+                  &lt;/div&gt;
+                &lt;/StyledRadioGroup&gt;
+                &lt;div className=&quot;amount-fields&quot;&gt;
+                  &lt;Form.Field className=&quot;amount-input&quot;&gt;
+                    &lt;label className=&quot;form-input-label&quot;&gt;
+                      {t(&#x27;label.maxAmt&#x27;)}
+                      &lt;Popup
+                        content={
+                          &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                            {t(&#x27;helper.tooltip.maxAmt&#x27;)}
+                          &lt;/Text&gt;
+                        }
+                        trigger={
+                          &lt;span className=&quot;pointer&quot;&gt;
+                            &lt;Icon name=&quot;INFO&quot; /&gt;
+                          &lt;/span&gt;
+                        }
+                      /&gt;
+                    &lt;/label&gt;
+                    &lt;InputWithAction
+                      fluid
+                      label={CURRENCY[&#x27;INR&#x27;].symbol}
+                      name=&quot;maxAmount&quot;
+                      type=&quot;number&quot;
+                      id=&quot;maxAmount&quot;
+                      value={values.maxAmount}
+                      onChange={(e: SyntheticEvent) =&gt;
+                        handleTextChange(e, &#x27;maxAmount&#x27;)
+                      }
+                      labelPosition=&quot;left&quot;
+                      errors={touched?.maxAmount ? errors : {}}
+                      touched={touched}
+                      onBlur={(e: any) =&gt; {
+                        setMaxAmountFocused(false);
+                        handleBlur(e);
+                      }}
+                      onFocus={(e: any) =&gt; setMaxAmountFocused(true)}
+                      maxLength={6}
+                      className={classNames({
+                        error_border: !!errors.maxAmount &amp;&amp; !!touched.maxAmount,
+                        &#x27;focused-label-input&#x27;: maxAmountFocused,
+                      })}
+                    /&gt;
+                  &lt;/Form.Field&gt;
+                  {values.type === &#x27;PERIODIC&#x27; ? (
+                    &lt;Form.Field className=&quot;recurring-amount-input&quot;&gt;
+                      &lt;label className=&quot;form-input-label&quot;&gt;
+                        {t(&#x27;label.recurringAmt&#x27;)}
+                      &lt;/label&gt;
+                      &lt;InputWithAction
+                        fluid
+                        label={CURRENCY[&#x27;INR&#x27;].symbol}
+                        name=&quot;amount&quot;
+                        type=&quot;number&quot;
+                        id=&quot;amount&quot;
+                        value={values.amount}
+                        onChange={(e: SyntheticEvent) =&gt;
+                          handleTextChange(e, &#x27;amount&#x27;)
+                        }
+                        labelPosition=&quot;left&quot;
+                        errors={touched?.amount ? errors : {}}
+                        touched={touched}
+                        onBlur={(e: any) =&gt; {
+                          setRecurrAmountFocused(false);
+                          handleBlur(e);
+                        }}
+                        onFocus={(e: any) =&gt; setRecurrAmountFocused(true)}
+                        maxLength={6}
+                        className={classNames({
+                          error_border: !!errors.amount &amp;&amp; !!touched.amount,
+                          &#x27;focused-label-input&#x27;: recurrAmountFocused,
+                        })}
+                      /&gt;
+                    &lt;/Form.Field&gt;
+                  ) : (
+                    &#x27;&#x27;
+                  )}
+                &lt;/div&gt;
+                &lt;Conditional if={values.type === &#x27;PERIODIC&#x27;}&gt;
+                  &lt;div className=&quot;form-input-wrapper-3&quot;&gt;
+                    &lt;div className=&quot;form-input-label&quot;&gt;
+                      &lt;span&gt;{t(&#x27;label.paymentIntervals&#x27;)}&lt;/span&gt;
+                      &lt;Popup
+                        content={
+                          &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                            {t(&#x27;helper.tooltip.paymentIntervals&#x27;)}
+                          &lt;/Text&gt;
+                        }
+                        trigger={
+                          &lt;span className=&quot;pointer&quot;&gt;
+                            &lt;Icon name=&quot;INFO&quot; /&gt;
+                          &lt;/span&gt;
+                        }
+                      /&gt;
+                    &lt;/div&gt;
+                    &lt;div className=&quot;payment-interval-wrapper&quot;&gt;
+                      &lt;Form.Field&gt;
+                        &lt;InputWithCounter
+                          labelPosition=&quot;left&quot;
+                          name=&quot;intervals&quot;
+                          type=&quot;number&quot;
+                          value={values.intervals}
+                          onChange={(e: SyntheticEvent) =&gt;
+                            handleTextChange(e, &#x27;intervals&#x27;)
+                          }
+                          errors={errors}
+                          touched={touched}
+                          handleAddClick={handleQuantityCTAClick(&#x27;ADD&#x27;)}
+                          handleSubtractClick={handleQuantityCTAClick(
+                            &#x27;SUBTRACT&#x27;,
+                          )}
+                          disableMinus={values.intervals &lt;= 1}
+                          disablePlus={values.intervals &gt;= 20}
+                        /&gt;
+                      &lt;/Form.Field&gt;
+                      &lt;div className=&quot;dropdown-payment-interval&quot;&gt;
+                        &lt;Form.Field&gt;
+                          &lt;Dropdown
+                            className=&quot;ml-1&quot;
+                            options={options}
+                            placeholder={&#x27;Month&#x27;}
+                            selection
+                            icon={&lt;Icon name={&#x27;CHEVRON_DOWN&#x27;} /&gt;}
+                            onChange={handlePaymentIntervalChange}
+                            value={values.intervalType}
+                            errors={errors}
+                            touched={touched}
+                          /&gt;
+                        &lt;/Form.Field&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;FormErrorMessage
+                      errorMessage={touched[&#x27;intervals&#x27;] &amp;&amp; errors[&#x27;intervals&#x27;]}
+                    /&gt;
+                  &lt;/div&gt;
+                &lt;/Conditional&gt;
+                &lt;div className=&quot;max-cycles-wrapper&quot;&gt;
+                  &lt;InputField
+                    fluid
+                    className=&quot;max-cycles-wrapper&quot;
+                    id=&quot;maxCycles&quot;
+                    name=&quot;maxCycles&quot;
+                    label={
+                      &lt;StyledLabel&gt;
+                        &lt;div className=&quot;label&quot;&gt;{t(&#x27;label.maxCycles&#x27;)}&lt;/div&gt;
+                        &lt;div className=&quot;optional&quot;&gt;
+                          &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                            {t(&#x27;text.optional&#x27;)}
+                          &lt;/Text&gt;
+                        &lt;/div&gt;
+                        &lt;Popup
+                          content={
+                            &lt;Text
+                              variant=&quot;b12&quot;
+                              color=&quot;bodyLight&quot;
+                              style={{ whiteSpace: &#x27;pre-line&#x27; }}
+                            &gt;
+                              {t(&#x27;helper.tooltip.maxCycles&#x27;)}
+                            &lt;/Text&gt;
+                          }
+                          trigger={
+                            &lt;span className=&quot;pointer&quot;&gt;
+                              &lt;Icon name=&quot;INFO&quot; /&gt;
+                            &lt;/span&gt;
+                          }
+                        /&gt;
+                      &lt;/StyledLabel&gt;
+                    }
+                    type=&quot;number&quot;
+                    onChange={(e: SyntheticEvent) =&gt;
+                      handleTextChange(e, &#x27;maxCycles&#x27;)
+                    }
+                    onBlur={handleBlur}
+                    value={values.maxCycles}
+                    errors={errors}
+                    touched={touched}
+                    maxLength={40}
+                  /&gt;
+                  &lt;div className=&quot;helper-text&quot;&gt;{t(&#x27;helper.maxCycles&#x27;)}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;form-input-wrapper-2&quot;&gt;
+                  &lt;Form.Field&gt;
+                    &lt;StyledLabel&gt;
+                      &lt;div className=&quot;label&quot;&gt;{t(&#x27;label.description&#x27;)}&lt;/div&gt;
+                      &lt;div className=&quot;optional&quot;&gt;
+                        &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                          {t(&#x27;text.optional&#x27;)}
+                        &lt;/Text&gt;
+                      &lt;/div&gt;
+                    &lt;/StyledLabel&gt;
+                    &lt;Form.TextArea
+                      name=&quot;description&quot;
+                      value={values.description}
+                      maxLength={200}
+                      onChange={(e: SyntheticEvent) =&gt;
+                        handleTextChange(e, &#x27;description&#x27;)
+                      }
+                      errors={errors}
+                      touched={touched}
+                      placeholder=&quot;&quot;
+                    /&gt;
+                  &lt;/Form.Field&gt;
+                  &lt;CharacterLimit
+                    className=&quot;remarks&quot;
+                    limit={200}
+                    text={values.description}
+                  /&gt;
+                &lt;/div&gt;
+              &lt;/Form&gt;
+            );
+          }}
+        &lt;/Formik&gt;
+      &lt;/ModalContentWrapper&gt;
+      &lt;div className=&quot;submit-and-cancel&quot;&gt;
+        &lt;Button
+          type=&quot;button&quot;
+          link
+          className=&quot;link&quot;
+          onClick={() =&gt; closeModal(&#x27;button&#x27;)}
+        &gt;
+          Cancel
+        &lt;/Button&gt;
+        &lt;Button
+          type=&quot;submit&quot;
+          data-event-name=&quot;&quot;
+          primary
+          onClick={handleSubmit}
+          loading={loading}
+          disabled={loading}
+        &gt;
+          Create
+        &lt;/Button&gt;
+      &lt;/div&gt;
+    &lt;/Modal&gt;
+  );
+};
+
+export default CreatePlanModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;InputField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;Dropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;RadioGroup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;InputWithAction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:2,&quot;text&quot;:&quot;InputWithCounter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:2,&quot;text&quot;:&quot;Cross&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:2,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:2,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:2,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:46,&quot;character&quot;:2,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:16,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:14,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:22,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:440,&quot;character&quot;:6,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:30,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:12,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:12,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:12,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:12,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:12,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:12,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:12,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:42,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:17,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:23,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:30,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:39,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:43,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:16,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:38,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:42,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:16,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:29,&quot;text&quot;:&quot;storeCreatePlanModalField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:18,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:25,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:29,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:96,&quot;character&quot;:49,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:96,&quot;character&quot;:57,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:14,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:44,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:48,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:98,&quot;character&quot;:14,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:98,&quot;character&quot;:27,&quot;text&quot;:&quot;storeCreatePlanModalField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:100,&quot;character&quot;:16,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:100,&quot;character&quot;:23,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:100,&quot;character&quot;:27,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:103,&quot;character&quot;:44,&quot;text&quot;:&quot;key&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:51,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:58,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:105,&quot;character&quot;:18,&quot;text&quot;:&quot;key&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:14,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:14,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:107,&quot;character&quot;:27,&quot;text&quot;:&quot;storeCreatePlanModalField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:113,&quot;character&quot;:38,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:14,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:27,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:120,&quot;character&quot;:20,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:27,&quot;text&quot;:&quot;target&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:34,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:18,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:20,&quot;text&quot;:&quot;target&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:27,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:14,&quot;text&quot;:&quot;plansActions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:27,&quot;text&quot;:&quot;storeCreatePlanModalField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:16,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:23,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:20,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:30,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:415,&quot;character&quot;:16,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:20,&quot;text&quot;:&quot;onBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:28,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:20,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:27,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:34,&quot;text&quot;:&quot;planId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:149,&quot;character&quot;:20,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:149,&quot;character&quot;:28,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:20,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:150,&quot;character&quot;:29,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:157,&quot;character&quot;:26,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:157,&quot;character&quot;:33,&quot;text&quot;:&quot;planId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:169,&quot;character&quot;:20,&quot;text&quot;:&quot;onBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:169,&quot;character&quot;:28,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:20,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:27,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:34,&quot;text&quot;:&quot;planName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:171,&quot;character&quot;:20,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:171,&quot;character&quot;:28,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:172,&quot;character&quot;:20,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:172,&quot;character&quot;:29,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:179,&quot;character&quot;:26,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:179,&quot;character&quot;:33,&quot;text&quot;:&quot;planName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:192,&quot;character&quot;:26,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:206,&quot;character&quot;:23,&quot;text&quot;:&quot;RadioGroup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:210,&quot;character&quot;:19,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:210,&quot;character&quot;:24,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:20,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:25,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:217,&quot;character&quot;:28,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:232,&quot;character&quot;:22,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:232,&quot;character&quot;:29,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:232,&quot;character&quot;:36,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:22,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:30,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:39,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:51,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:238,&quot;character&quot;:22,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:238,&quot;character&quot;:31,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:239,&quot;character&quot;:31,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:241,&quot;character&quot;:24,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:241,&quot;character&quot;:35,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:243,&quot;character&quot;:32,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:40,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:47,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:62,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:70,&quot;text&quot;:&quot;maxAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:251,&quot;character&quot;:19,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:251,&quot;character&quot;:26,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:252,&quot;character&quot;:21,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:252,&quot;character&quot;:26,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:280,&quot;character&quot;:22,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:280,&quot;character&quot;:27,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:262,&quot;character&quot;:24,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:262,&quot;character&quot;:31,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:262,&quot;character&quot;:38,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:267,&quot;character&quot;:24,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:267,&quot;character&quot;:32,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:267,&quot;character&quot;:41,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:267,&quot;character&quot;:50,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:24,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:33,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:269,&quot;character&quot;:33,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:26,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:37,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:273,&quot;character&quot;:34,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:42,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:49,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:61,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:69,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:285,&quot;character&quot;:33,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:285,&quot;character&quot;:40,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:342,&quot;character&quot;:18,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:293,&quot;character&quot;:28,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:303,&quot;character&quot;:23,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:303,&quot;character&quot;:28,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:24,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:29,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:308,&quot;character&quot;:26,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:308,&quot;character&quot;:33,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:308,&quot;character&quot;:40,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:312,&quot;character&quot;:26,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:312,&quot;character&quot;:34,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:313,&quot;character&quot;:26,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:313,&quot;character&quot;:35,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:318,&quot;character&quot;:40,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:318,&quot;character&quot;:47,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:319,&quot;character&quot;:39,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:319,&quot;character&quot;:46,&quot;text&quot;:&quot;intervals&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:323,&quot;character&quot;:25,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:323,&quot;character&quot;:30,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:335,&quot;character&quot;:26,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:335,&quot;character&quot;:31,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:331,&quot;character&quot;:28,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:331,&quot;character&quot;:35,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:331,&quot;character&quot;:42,&quot;text&quot;:&quot;intervalType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:332,&quot;character&quot;:28,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:332,&quot;character&quot;:36,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:333,&quot;character&quot;:28,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:333,&quot;character&quot;:37,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:339,&quot;character&quot;:36,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:339,&quot;character&quot;:60,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:355,&quot;character&quot;:28,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:365,&quot;character&quot;:30,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:379,&quot;character&quot;:20,&quot;text&quot;:&quot;onBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:379,&quot;character&quot;:28,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:380,&quot;character&quot;:20,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:380,&quot;character&quot;:27,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:380,&quot;character&quot;:34,&quot;text&quot;:&quot;maxCycles&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:381,&quot;character&quot;:20,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:381,&quot;character&quot;:28,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:382,&quot;character&quot;:20,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:382,&quot;character&quot;:29,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:388,&quot;character&quot;:19,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:388,&quot;character&quot;:24,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:408,&quot;character&quot;:20,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:408,&quot;character&quot;:25,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:394,&quot;character&quot;:26,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:399,&quot;character&quot;:22,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:399,&quot;character&quot;:29,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:399,&quot;character&quot;:36,&quot;text&quot;:&quot;description&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:404,&quot;character&quot;:22,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:404,&quot;character&quot;:30,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:405,&quot;character&quot;:22,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:405,&quot;character&quot;:31,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:397,&quot;character&quot;:21,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:397,&quot;character&quot;:26,&quot;text&quot;:&quot;TextArea&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:412,&quot;character&quot;:26,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:412,&quot;character&quot;:33,&quot;text&quot;:&quot;description&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:425,&quot;character&quot;:25,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:428,&quot;character&quot;:10,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/index.tsx&quot;,&quot;line&quot;:438,&quot;character&quot;:10,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

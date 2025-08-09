@@ -1,0 +1,125 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>reducers.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Plans/slice/reducers.ts</td><td class="">91.30%</td><td class="">80%</td><td class="">184</td><td class="">168</td><td class="">16</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { PayloadAction } from &#x27;@reduxjs/toolkit&#x27;;
+import { PlanSearchParam, PlanState, PlanStates } from &#x27;./types&#x27;;
+import { SubscriptionType } from &#x27;../../../@types/types&#x27;;
+
+// Fetch Vendor Table Data
+const fetchPlan = (state: PlanState, action: PayloadAction&lt;PlanState&gt;) =&gt; {
+  state.loading = true;
+  state.error = false;
+  state.index = action.payload.index;
+  state.limit = action.payload.limit;
+};
+const storePlan = (state: PlanState, action: PayloadAction&lt;any&gt;) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.totalPlanCount = action.payload.data.totalCount;
+  state.plansTableData = action.payload.data.plans;
+};
+const storeLoadingError = (state: PlanState, action: PayloadAction&lt;any&gt;) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+
+const storePlanFilter = (
+  state: PlanState,
+  action: PayloadAction&lt;PlanState&gt;,
+) =&gt; {};
+
+const storeLimit = (state: PlanState, action: PayloadAction&lt;number&gt;) =&gt; {
+  state.limit = action.payload;
+};
+const storeIndex = (state: PlanState, action: PayloadAction&lt;number&gt;) =&gt; {
+  state.index = action.payload;
+};
+
+const storeDateRange = (state: PlanState, action: PayloadAction&lt;any&gt;) =&gt; {
+  state.planFilter.dateRange = action.payload.dateRangeValue;
+};
+
+const storeSearchParam = (
+  state: PlanState,
+  action: PayloadAction&lt;PlanSearchParam&gt;,
+) =&gt; {
+  state.planFilter.searchParam = action.payload;
+};
+
+const createPlan = (state: PlanState, action: PayloadAction&lt;any&gt;) =&gt; {
+  state.loading = true;
+  state.plan = action.payload.payload.plan;
+};
+
+const storeSearchText = (state: PlanState, action: PayloadAction&lt;string&gt;) =&gt; {
+  state.planFilter.searchText = action.payload;
+};
+
+const storePlanStates = (
+  state: PlanState,
+  action: PayloadAction&lt;PlanStates[]&gt;,
+) =&gt; {
+  state.planFilter.checkedBoxes = action.payload;
+};
+
+const storeCreatePlanModalField = (
+  state: PlanState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  const { field, value } = action.payload;
+  state.createPlanModal[field] = value;
+};
+
+const clearCreatePlanModalFields = (
+  state: PlanState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.createPlanModal = {
+    planId: &#x27;&#x27;,
+    planName: &#x27;&#x27;,
+    type: SubscriptionType.PERIODIC,
+    maxAmount: undefined,
+    amount: undefined,
+    intervals: 1,
+    intervalType: &#x27;MONTH&#x27;,
+    description: &#x27;&#x27;,
+  };
+};
+
+const reducers = {
+  // Fetch Plan Table Data
+  fetchPlan,
+  // Store Plan Table Data
+  storePlan,
+  //Create Plan
+  createPlan,
+  // Plan Filters
+  storeLimit,
+  storeLoadingError,
+  storeIndex,
+  storePlanFilter,
+
+  storeDateRange,
+  storeSearchParam,
+  storeSearchText,
+  storePlanStates,
+  storeCreatePlanModalField,
+  clearCreatePlanModalFields,
+};
+
+export default reducers;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:32,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:40,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:45,&quot;text&quot;:&quot;totalCount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:15,&quot;character&quot;:32,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:15,&quot;character&quot;:40,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:15,&quot;character&quot;:45,&quot;text&quot;:&quot;plans&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:19,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:38,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:46,&quot;text&quot;:&quot;dateRangeValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:22,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:30,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:38,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:10,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:17,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/reducers.ts&quot;,&quot;line&quot;:66,&quot;character&quot;:24,&quot;text&quot;:&quot;field&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,174 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>reducers.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts</td><td class="">88.89%</td><td class="">80%</td><td class="">216</td><td class="">192</td><td class="">24</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { PayloadAction } from &#x27;@reduxjs/toolkit&#x27;;
+import { PaymentSearchParam, SubscriptionDetailState } from &#x27;./types&#x27;;
+import { SUBS_STATUS_ELLIPSIS_MENU_MAP } from &#x27;utils/constants&#x27;;
+
+const storeLoadingError = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload.error;
+};
+
+const fetchSubscriptionDetail = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storeSubscriptionDetail = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.customerDetails = action.payload.data.customerDetails;
+  state.subscriptionDetails = action.payload.data.subscriptionDetails;
+  state.authorizationDetails = action.payload.data.authorizationDetails;
+  state.ellipsisMenu =
+    SUBS_STATUS_ELLIPSIS_MENU_MAP[
+      action.payload.data.subscriptionDetails.status
+    ];
+};
+
+const cancelSubscription = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const cancelSubscriptionPayment = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const fetchSubscriptionTransactions = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storeSubscriptionTransactions = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.tableData.transactionsTotalCount = action.payload.data.totalCount;
+  state.tableData.transactions = action.payload.data.transactions;
+};
+
+const storeIndex = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.tableData.index = action.payload;
+};
+
+const storeLimit = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.tableData.limit = action.payload;
+};
+
+const storeSearchParam = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;PaymentSearchParam&gt;,
+) =&gt; {
+  state.filterData.searchParam = action.payload;
+};
+
+const storeCreatedOnDateRange = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.filterData.addedOnDateRange = action.payload.dateRangeValue;
+};
+
+const createRefund = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const raisePayment = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const reactivateSubscription = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const storePaymentStates = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.filterData.checkedBoxes = action.payload;
+};
+
+const pauseSubscription = (
+  state: SubscriptionDetailState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+
+const reducers = {
+  storeLoadingError,
+  fetchSubscriptionDetail,
+  storeSubscriptionDetail,
+  cancelSubscription,
+  cancelSubscriptionPayment,
+  fetchSubscriptionTransactions,
+  storeSubscriptionTransactions,
+  storeIndex,
+  storeLimit,
+  storeSearchParam,
+  storeCreatedOnDateRange,
+  createRefund,
+  raisePayment,
+  reactivateSubscription,
+  storePaymentStates,
+  pauseSubscription,
+};
+
+export default reducers;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:31,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:33,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:41,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:46,&quot;text&quot;:&quot;customerDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:37,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:45,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:50,&quot;text&quot;:&quot;subscriptionDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:38,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:46,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:51,&quot;text&quot;:&quot;authorizationDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:26,&quot;text&quot;:&quot;subscriptionDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:46,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:50,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:58,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:65,&quot;character&quot;:63,&quot;text&quot;:&quot;totalCount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:66,&quot;character&quot;:40,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:66,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:66,&quot;character&quot;:53,&quot;text&quot;:&quot;transactions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:45,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:53,&quot;text&quot;:&quot;dateRangeValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/reducers.ts&quot;,&quot;line&quot;:125,&quot;character&quot;:41,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

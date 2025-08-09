@@ -1,0 +1,115 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Plans/constants.ts</td><td class="">72.56%</td><td class="">80%</td><td class="">164</td><td class="">119</td><td class="">45</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">// Utils, Types &amp; Constants
+import {
+  convertToCamelCase,
+  roundOffNumber,
+  showPlaceHolderIfEmpty,
+  showCurrencyText,
+} from &#x27;utils/common&#x27;;
+import { CURRENCY } from &#x27;utils/constants&#x27;;
+import { formatDateTimeToDate } from &#x27;utils/date&#x27;;
+import { formatPaymentInterval, renderWithCopyToClipboard } from &#x27;utils/table&#x27;;
+import { PlanItem } from &#x27;./slice/types&#x27;;
+
+export const COLUMN_ID = [
+  {
+    accessorKey: &#x27;createdDate&#x27;,
+    header: &#x27;Created On&#x27;,
+    cell: (row: PlanItem) =&gt; formatDateTimeToDate(row.createdDate),
+  },
+  {
+    accessorKey: &#x27;planId&#x27;,
+    header: &#x27;Plan ID&#x27;,
+    cell: (row: PlanItem) =&gt; renderWithCopyToClipboard(row.planId),
+  },
+  {
+    accessorKey: &#x27;planName&#x27;,
+    header: &#x27;Plan Name&#x27;,
+    cell: (row: PlanItem) =&gt; row.planName,
+  },
+  {
+    accessorKey: &#x27;type&#x27;,
+    header: &#x27;Plan Type&#x27;,
+    cell: (row: PlanItem) =&gt; convertToCamelCase(row.type),
+  },
+  {
+    accessorKey: &#x27;amount&#x27;,
+    header: &#x27;Recurring Amt.&#x27;,
+    textAlign: &#x27;right&#x27;,
+    cell: (row: PlanItem) =&gt;
+      showCurrencyText(roundOffNumber(row.amount), row.currency),
+  },
+  {
+    accessorKey: &#x27;maxAmount&#x27;,
+    header: &#x27;Maximum Amt.&#x27;,
+    textAlign: &#x27;right&#x27;,
+    cell: (row: PlanItem) =&gt;
+      showCurrencyText(roundOffNumber(row.maxAmount), row.currency),
+  },
+  {
+    accessorKey: &#x27;intervals&#x27;,
+    header: &#x27;Charge Customer Once Every&#x27;,
+    tooltip: true,
+    cell: (row: PlanItem) =&gt; formatPaymentInterval(row),
+  },
+  {
+    accessorKey: &#x27;maxCycles&#x27;,
+    header: &#x27;Max. No. Of Debits&#x27;,
+    cell: (row: PlanItem) =&gt; showPlaceHolderIfEmpty(row.maxCycles),
+  },
+  {
+    accessorKey: &#x27;description&#x27;,
+    header: &#x27;Description&#x27;,
+    cell: (row: PlanItem) =&gt; showPlaceHolderIfEmpty(row.description),
+  },
+];
+
+export const PLAN_FILTER_ACCORDION = [
+  {
+    index: 1,
+    type: &#x27;checkboxes&#x27;,
+    title: &#x27;Plan Type&#x27;,
+    checkboxes: [
+      { key: &#x27;PERIODIC&#x27;, label: &#x27;Periodic&#x27; },
+      { key: &#x27;ON_DEMAND&#x27;, label: &#x27;On Demand&#x27; },
+    ],
+  },
+];
+
+export const wrapPlansActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchPlan: (data: any) =&gt;
+    dispatch(actions.fetchPlan({ payload: data, auth })),
+  storeLimit: (data: number) =&gt; dispatch(actions.storeLimit(data)),
+  storeIndex: (data: number) =&gt; dispatch(actions.storeIndex(data)),
+  storeSearchParam: (data: string) =&gt; dispatch(actions.storeSearchParam(data)),
+  storeSearchText: (data: string) =&gt; dispatch(actions.storeSearchText(data)),
+  storePlanStates: (data: string[]) =&gt; dispatch(actions.storePlanStates(data)),
+  storeDateRange: (data: any) =&gt; dispatch(actions.storeDateRange(data)),
+  createPlan: (data: any) =&gt;
+    dispatch(actions.createPlan({ payload: data, auth })),
+  storeCreatePlanModalField: (data: any) =&gt;
+    dispatch(actions.storeCreatePlanModalField(data)),
+  clearCreatePlanModalFields: () =&gt;
+    dispatch(actions.clearCreatePlanModalFields()),
+});
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:78,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:79,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:80,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:14,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchPlan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:33,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:48,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:49,&quot;text&quot;:&quot;storeLimit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:49,&quot;text&quot;:&quot;storeIndex&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:38,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:47,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:55,&quot;text&quot;:&quot;storeSearchParam&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:37,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:46,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:54,&quot;text&quot;:&quot;storeSearchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:39,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:48,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:88,&quot;character&quot;:56,&quot;text&quot;:&quot;storePlanStates&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:19,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:33,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:42,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:50,&quot;text&quot;:&quot;storeDateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:65,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:90,&quot;character&quot;:15,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:21,&quot;text&quot;:&quot;createPlan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:34,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:43,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:92,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:21,&quot;text&quot;:&quot;storeCreatePlanModalField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:47,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:95,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:95,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/constants.ts&quot;,&quot;line&quot;:95,&quot;character&quot;:21,&quot;text&quot;:&quot;clearCreatePlanModalFields&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,197 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx</td><td class="">84.65%</td><td class="">80%</td><td class="">202</td><td class="">171</td><td class="">31</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">/**
+ *
+ * PhoneNumberInput
+ *
+ */
+
+import React, { useEffect, useMemo } from &#x27;react&#x27;;
+import { InputWithAction } from &#x27;@cashfree-intl/coherent&#x27;;
+import CustomIcons from &#x27;components/Icon&#x27;;
+import { blockInvalidNumberKeys } from &#x27;utils/numberInputUtils&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+
+import { getCountryCodeOptions, getPhoneNumberDetails } from &#x27;./helpers&#x27;;
+import { INDIAN_COUNTRY_CODE, NUMBER_REGEX_PATTERN } from &#x27;./constants&#x27;;
+
+interface PhoneNumberInputProps {
+  phoneNumber: string;
+  countryCode: string;
+  disableField?: boolean;
+  isEditMode?: boolean;
+  touched?: Record&lt;string, boolean&gt;;
+  errors?: Record&lt;string, string&gt;;
+  handleFieldBlur: (e: any, data: any) =&gt; void;
+  onChange: (e: any, data: any) =&gt; void;
+  onCountryCodeChange: (val: string) =&gt; void;
+  setFieldError: (field: string, message: string) =&gt; void;
+  className?: string;
+}
+
+function PhoneNumberInput({
+  phoneNumber,
+  countryCode,
+  disableField,
+  isEditMode,
+  touched,
+  errors,
+  handleFieldBlur,
+  onChange,
+  onCountryCodeChange,
+  setFieldError,
+  className,
+}: PhoneNumberInputProps) {
+  const { t } = useTranslation();
+
+  const COUNTRY_CODE_OPTIONS = useMemo(getCountryCodeOptions, []);
+
+  const validatePhoneNumber = (phoneValue: string | any[]) =&gt; {
+    if (!phoneValue) {
+      setFieldError?.(&#x27;phoneNo&#x27;, `${t(&#x27;validation.phoneNo&#x27;)}`);
+    } else if (
+      countryCode === INDIAN_COUNTRY_CODE &amp;&amp;
+      phoneValue.length !== 10
+    ) {
+      setFieldError?.(&#x27;phoneNo&#x27;, `${t(&#x27;validation.phoneNo&#x27;)}`);
+    } else if (
+      countryCode !== INDIAN_COUNTRY_CODE &amp;&amp;
+      (phoneValue.length &lt; 7 || phoneValue.length &gt; 15)
+    ) {
+      setFieldError?.(&#x27;phoneNo&#x27;, `${t(&#x27;validation.phoneNo&#x27;)}`);
+    } else {
+      setFieldError?.(&#x27;phoneNo&#x27;, &#x27;&#x27;);
+    }
+  };
+
+  const handlePhoneNumber = (
+    e: { target: any },
+    data: { name: string; value: string },
+  ) =&gt; {
+    const {
+      target: { name, value },
+    } = e;
+    if (name === &#x27;phoneNumber&#x27; &amp;&amp; value &amp;&amp; !NUMBER_REGEX_PATTERN.test(value)) {
+      return;
+    }
+    if (name === &#x27;phoneNumber&#x27;) {
+      validatePhoneNumber(value);
+    }
+    onChange(e, data);
+  };
+
+  const handleChange = (e: { target: { name: any } }, data: any) =&gt; {
+    const {
+      target: { name },
+    } = e;
+    if (name === &#x27;phoneNumber&#x27;) {
+      handlePhoneNumber(e, data);
+    } else {
+      onChange(e, data);
+    }
+  };
+
+  const handleBlur = (e: any, data: any) =&gt; {
+    handleFieldBlur?.(e, data);
+  };
+
+  const handleCopyableText = (text: string) =&gt; {
+    const { countryValue, phoneValue } = getPhoneNumberDetails(text);
+
+    if (countryValue) {
+      onCountryCodeChange?.(countryValue);
+    }
+    if (phoneValue) {
+      const data = {
+        name: &#x27;phoneNumber&#x27;,
+        value: phoneValue,
+      };
+      handlePhoneNumber(
+        {
+          target: data,
+        },
+        data,
+      );
+    }
+  };
+
+  const handlePasteEventHandler = (e: any) =&gt; {
+    e.preventDefault();
+    const paste = e.clipboardData?.getData(&#x27;text&#x27;);
+    if (paste) {
+      handleCopyableText(paste);
+    }
+  };
+
+  useEffect(() =&gt; {
+    const phoneNumberInput = document
+      .getElementsByTagName(&#x27;input&#x27;)
+      .namedItem(&#x27;phoneNumber&#x27;);
+    if (phoneNumberInput) {
+      phoneNumberInput.addEventListener(&#x27;paste&#x27;, handlePasteEventHandler);
+    }
+
+    return () =&gt; {
+      if (phoneNumberInput) {
+        phoneNumberInput.removeEventListener(&#x27;paste&#x27;, handlePasteEventHandler);
+      }
+    };
+  }, []);
+
+  return (
+    &lt;&gt;
+      &lt;InputWithAction
+        label=&quot;Mobile Number&quot;
+        name=&quot;phoneNo&quot;
+        dropdownFieldName=&quot;country_code&quot;
+        dropdownClassName=&quot;country_code&quot;
+        options={COUNTRY_CODE_OPTIONS}
+        dropDownValue={countryCode}
+        onDropdownChange={(e: any, data: { value: any }) =&gt;
+          onCountryCodeChange?.(data.value)
+        }
+        className={className}
+        enableDropDownSearch
+        errors={errors ? errors : {}}
+        touched={touched}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        dropDownPosition=&quot;left&quot;
+        placeholder=&quot;Enter Mobile Number&quot;
+        maxLength={10}
+        dropdownIcon={
+          &lt;CustomIcons
+            name=&quot;CHEVRON_DOWN&quot;
+            // fill={isEditMode ? &#x27;#434343&#x27; : &#x27;var(--PRIMARY)&#x27;}
+          /&gt;
+        }
+        inputFieldValue={phoneNumber}
+        value={phoneNumber}
+        disabled={disableField}
+        isLabelDropdown
+        defaultLabelValue={countryCode}
+        searchLabelDropdown
+        type=&quot;number&quot;
+        onKeyDown={blockInvalidNumberKeys}
+      /&gt;
+    &lt;/&gt;
+  );
+}
+
+export default PhoneNumberInput;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:9,&quot;text&quot;:&quot;InputWithAction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:20,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:28,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:13,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:65,&quot;character&quot;:9,&quot;text&quot;:&quot;target&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:16,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:22,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:8,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:34,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:74,&quot;character&quot;:8,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:39,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:54,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:16,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:84,&quot;character&quot;:8,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:18,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:22,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:22,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:115,&quot;character&quot;:35,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:116,&quot;character&quot;:4,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:116,&quot;character&quot;:6,&quot;text&quot;:&quot;preventDefault&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:10,&quot;text&quot;:&quot;paste&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:18,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:20,&quot;text&quot;:&quot;clipboardData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:35,&quot;text&quot;:&quot;getData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:118,&quot;character&quot;:8,&quot;text&quot;:&quot;paste&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:27,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:43,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/PhoneNumberInput/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:37,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

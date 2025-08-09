@@ -1,0 +1,156 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/layouts/BaseLayout/index.tsx</td><td class="">55.68%</td><td class="">80%</td><td class="">176</td><td class="">98</td><td class="">78</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useContext } from &#x27;react&#x27;;
+import { useSearchParams } from &#x27;react-router-dom&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+
+// Contexts
+import { AuthContext } from &#x27;MerchantModule/authContext&#x27;;
+import { MerchantDetailsContext } from &#x27;MerchantModule/merchantDetailsContext&#x27;;
+import { MerchantContext } from &#x27;MerchantModule/merchantContext&#x27;;
+
+import GlobalStyle from &#x27;../../global-styles&#x27;;
+import {
+  GlobalStyle as CashFreeGlobalStyle,
+  Button,
+  ShellV2,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import { MerchantGlobalStyle } from &#x27;MerchantGlobalStyle&#x27;;
+import { Theme } from &#x27;@cashfree-intl/coherent&#x27;;
+
+import {
+  DASHBOARD_ENVS,
+  COMMON_DASHBOARD_BASE_PATH,
+  COMMON_DASHBOARD_BASE_URL,
+  MERCHANT_DASHBOARD_BASE_PATH,
+  MERCHANT_DASHBOARD_BASE_URL,
+  CURRENT_APP_ENV,
+} from &#x27;Env&#x27;;
+
+import { MENU_ITEMS } from &#x27;./constants&#x27;;
+
+const BaseLayout = ({ children }: any) =&gt; {
+  const { env, userObj } = useContext(AuthContext) as any;
+  const { productStatus: merchantProductStatus } = useContext(
+    MerchantContext,
+  ) as any;
+  const { merchantDetails } = useContext(MerchantDetailsContext) as any;
+  const { t } = useTranslation();
+
+  const { switchEnv } = userObj;
+
+  const [searchParams] = useSearchParams();
+
+  const accountDetails = {
+    accountName: merchantDetails.merchantName,
+    accountEmailId: merchantDetails.merchantEmail,
+  };
+
+  const selectedProduct = {
+    key: &#x27;subscriptions&#x27;,
+    value: &#x27;Subscriptions&#x27;,
+    hasMultipleAccounts: false,
+  };
+
+  const onLogoClick = () =&gt; {
+    window.location.href = `${MERCHANT_DASHBOARD_BASE_URL}/${MERCHANT_DASHBOARD_BASE_PATH}/landing${
+      searchParams.get(&#x27;env&#x27;) ? `?env=${searchParams.get(&#x27;env&#x27;)}` : &#x27;&#x27;
+    }`;
+  };
+
+  return (
+    &lt;Theme&gt;
+      &lt;CashFreeGlobalStyle /&gt;
+      &lt;GlobalStyle /&gt;
+      &lt;MerchantGlobalStyle /&gt;
+
+      &lt;ShellV2&gt;
+        &lt;ShellV2.GlobalHeader&gt;
+          &lt;ShellV2.GlobalHeader.LeftContainer&gt;
+            &lt;ShellV2.GlobalHeader.LeftContainer.Logo
+              iconName=&quot;cf-compact&quot;
+              handleLogoClick={onLogoClick}
+            /&gt;
+            &lt;ShellV2.GlobalHeader.LeftContainer.ProductDropdown
+              isTest={env === &#x27;test&#x27;}
+              activationDetails={merchantProductStatus}
+              handleProductNameClick={() =&gt; {}}
+              appEnv={CURRENT_APP_ENV}
+              selected={selectedProduct}
+            /&gt;
+          &lt;/ShellV2.GlobalHeader.LeftContainer&gt;
+          &lt;ShellV2.GlobalHeader.RightContainer&gt;
+            &lt;ShellV2.GlobalHeader.RightContainer.Buttons&gt;
+              &lt;&gt;
+                &lt;Button
+                  secondary
+                  size=&quot;small&quot;
+                  className=&quot;btn-text fill-btn&quot;
+                  onClick={() =&gt; {
+                    window.location.href = `${COMMON_DASHBOARD_BASE_URL}/${COMMON_DASHBOARD_BASE_PATH}/developers${
+                      searchParams.get(&#x27;env&#x27;)
+                        ? `?env=${searchParams.get(&#x27;env&#x27;)}`
+                        : &#x27;&#x27;
+                    }`;
+                  }}
+                &gt;
+                  Developers
+                &lt;/Button&gt;
+
+                &lt;Button
+                  secondary
+                  size=&quot;small&quot;
+                  className=&quot;btn-text fill-btn&quot;
+                  onClick={switchEnv}
+                &gt;
+                  Switch to {env === DASHBOARD_ENVS.TEST ? &#x27;Prod&#x27; : &#x27;Test&#x27;}
+                &lt;/Button&gt;
+              &lt;/&gt;
+            &lt;/ShellV2.GlobalHeader.RightContainer.Buttons&gt;
+
+            &lt;ShellV2.GlobalHeader.RightContainer.Settings
+              handleSettingsClick={() =&gt; {
+                window.location.href = `${COMMON_DASHBOARD_BASE_URL}/${COMMON_DASHBOARD_BASE_PATH}/settings`;
+              }}
+            /&gt;
+
+            &lt;ShellV2.GlobalHeader.RightContainer.Profile
+              hideOldNavigationSwitch
+              profileMenuOptions={MENU_ITEMS(userObj)}
+              merchantAccountDetails={
+                accountDetails.accountEmailId
+                  ? accountDetails
+                  : { accountName: &#x27;&#x27;, accountEmailId: &#x27;&#x27; }
+              }
+              handleManageAccountClick={() =&gt; {
+                window.location.href = `${COMMON_DASHBOARD_BASE_URL}/${COMMON_DASHBOARD_BASE_PATH}/profile/my-information`;
+              }}
+            /&gt;
+          &lt;/ShellV2.GlobalHeader.RightContainer&gt;
+          {env === DASHBOARD_ENVS.TEST &amp;&amp; (
+            &lt;ShellV2.GlobalHeader.Banner.TextBanner bannerText=&quot;Test Environment&quot; /&gt;
+          )}
+        &lt;/ShellV2.GlobalHeader&gt;
+        {children}
+      &lt;/ShellV2&gt;
+    &lt;/Theme&gt;
+  );
+};
+
+export default BaseLayout;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:9,&quot;text&quot;:&quot;AuthContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:9,&quot;text&quot;:&quot;MerchantDetailsContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:9,&quot;text&quot;:&quot;MerchantContext&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:17,&quot;text&quot;:&quot;CashFreeGlobalStyle&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;GlobalStyle&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:9,&quot;text&quot;:&quot;Theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:29,&quot;character&quot;:22,&quot;text&quot;:&quot;children&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:10,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:15,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:31,&quot;character&quot;:25,&quot;text&quot;:&quot;merchantProductStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:10,&quot;text&quot;:&quot;merchantDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:10,&quot;text&quot;:&quot;switchEnv&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:4,&quot;text&quot;:&quot;accountName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:17,&quot;text&quot;:&quot;merchantDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:42,&quot;character&quot;:33,&quot;text&quot;:&quot;merchantName&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:4,&quot;text&quot;:&quot;accountEmailId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:20,&quot;text&quot;:&quot;merchantDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:36,&quot;text&quot;:&quot;merchantEmail&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:6,&quot;text&quot;:&quot;Theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:8,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:65,&quot;character&quot;:9,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:65,&quot;character&quot;:17,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:10,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:18,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:11,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:19,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:32,&quot;text&quot;:&quot;LeftContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:12,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:20,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:33,&quot;text&quot;:&quot;LeftContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:34,&quot;text&quot;:&quot;LeftContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:48,&quot;text&quot;:&quot;Logo&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:22,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:14,&quot;text&quot;:&quot;activationDetails&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:33,&quot;text&quot;:&quot;merchantProductStatus&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:34,&quot;text&quot;:&quot;LeftContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:48,&quot;text&quot;:&quot;ProductDropdown&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:11,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:19,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:32,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:12,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:20,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:33,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:34,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:49,&quot;text&quot;:&quot;Buttons&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:14,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:22,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:35,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:50,&quot;text&quot;:&quot;Buttons&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:18,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:101,&quot;character&quot;:18,&quot;text&quot;:&quot;onClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:101,&quot;character&quot;:27,&quot;text&quot;:&quot;switchEnv&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:18,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:103,&quot;character&quot;:29,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:34,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:49,&quot;text&quot;:&quot;Settings&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:116,&quot;character&quot;:45,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:118,&quot;character&quot;:31,&quot;text&quot;:&quot;accountEmailId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:34,&quot;text&quot;:&quot;RightContainer&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:49,&quot;text&quot;:&quot;Profile&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:11,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:13,&quot;text&quot;:&quot;ShellV2&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:21,&quot;text&quot;:&quot;GlobalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:34,&quot;text&quot;:&quot;Banner&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:41,&quot;text&quot;:&quot;TextBanner&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/layouts/BaseLayout/index.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:9,&quot;text&quot;:&quot;children&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

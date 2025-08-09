@@ -1,0 +1,190 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>reducers.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/BatchAmount/slice/reducers.ts</td><td class="">91.70%</td><td class="">80%</td><td class="">229</td><td class="">210</td><td class="">19</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { PayloadAction } from &#x27;@reduxjs/toolkit&#x27;;
+import { FetchFilesResponse } from &#x27;../../../../@types/batch-file&#x27;;
+import { BatchAmountsState } from &#x27;./types&#x27;;
+
+const storeLoadingError = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+
+// Fetch Table Data
+const fetchBatchAmounts = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+// Store Table Data
+const storeBatchAmounts = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;FetchFilesResponse&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.totalBatchAmountCount = action.payload.data.totalCount;
+  if (action.payload.data.bulkFiles !== undefined) {
+    state.updateAmountFiles = action.payload.data.bulkFiles;
+  } else {
+    state.updateAmountFiles = action.payload.data.updateAmountFiles;
+  }
+};
+// Error Table Data
+const errorBatchAmounts = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+};
+
+// Change table row start index
+const storeIndex = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.index = action.payload;
+};
+const storeSearchText = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchAmountsFilter.searchText = action.payload;
+};
+
+// Change table row count
+const storeLimit = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;number&gt;,
+) =&gt; {
+  state.limit = action.payload;
+};
+
+const storeDateRange = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchAmountsFilter.dateRange = action.payload.dateRangeValue;
+};
+
+const storeSearchParam = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchAmountsFilter.searchParam = action.payload;
+};
+
+const storeBatchAmountsFilterStates = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.batchAmountsFilter.checkedBoxes = action.payload;
+};
+
+const uploadBatchAmounts = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = true;
+  state.error = false;
+};
+const storeUploadBatchAmountsResponse = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.recordsStatus = {
+    ...action.payload.data,
+    message: action.payload.message,
+  };
+};
+const errorUploadBatchAmountsResponse = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = action.payload;
+  state.recordsStatus = {
+    ...action.payload.data,
+    message: action.payload.message,
+  };
+};
+
+const downloadErrorLog = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const proceedUploadBatchAmounts = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const storeProceedUploadBatchAmountsResponse = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {
+  state.loading = false;
+  state.error = false;
+  state.recordsStatus.fileStatus = action.payload.data.fileStatus;
+};
+
+const downloadResponseFile = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const fetchBatchAmountSampleFile = (
+  state: BatchAmountsState,
+  action: PayloadAction&lt;any&gt;,
+) =&gt; {};
+
+const reducers = {
+  storeLoadingError,
+  fetchBatchAmounts,
+  storeBatchAmounts,
+  errorBatchAmounts,
+  storeIndex,
+  storeSearchText,
+  storeLimit,
+  storeDateRange,
+  storeSearchParam,
+  storeBatchAmountsFilterStates,
+  fetchBatchAmountSampleFile,
+
+  // Upload File
+  uploadBatchAmounts,
+  storeUploadBatchAmountsResponse,
+  errorUploadBatchAmountsResponse,
+  proceedUploadBatchAmounts,
+  storeProceedUploadBatchAmountsResponse,
+
+  // Download Error Log
+  downloadErrorLog,
+  // Download Response File
+  downloadResponseFile,
+};
+
+export default reducers;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:54,&quot;character&quot;:47,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:69,&quot;character&quot;:46,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:69,&quot;character&quot;:54,&quot;text&quot;:&quot;dateRangeValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:76,&quot;character&quot;:48,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:100,&quot;character&quot;:14,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:100,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:20,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:28,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:109,&quot;character&quot;:23,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:14,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:112,&quot;character&quot;:20,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:112,&quot;character&quot;:28,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:42,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:50,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/slice/reducers.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:55,&quot;text&quot;:&quot;fileStatus&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

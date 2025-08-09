@@ -1,0 +1,95 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>table.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/utils/table.tsx</td><td class="">57.94%</td><td class="">80%</td><td class="">107</td><td class="">62</td><td class="">45</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">// Components
+import {
+  Conditional,
+  TableCell,
+  TableRow,
+  Text,
+  toast,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+
+// Utils, Types &amp; Constants
+import { PlanItem } from &#x27;pages/Plans/slice/types&#x27;;
+import { convertToCamelCase } from &#x27;./common&#x27;;
+import { PLACEHOLDER_TEXT } from &#x27;./constants&#x27;;
+
+export const formatPaymentInterval = (row: PlanItem) =&gt; {
+  if (row.type === &#x27;ON_DEMAND&#x27;) return &#x27;Ad-Hoc&#x27;;
+  else {
+    return `${row.intervals ?? &#x27;&#x27;} ${
+      convertToCamelCase(row.intervalType) ?? &#x27;&#x27;
+    }(s)`;
+  }
+};
+
+export const renderTable = (
+  TABLE_HEADING: any[],
+  rowData: any,
+  ROW_KEY_CELL_MAP: any,
+  ROW_DATA: any,
+) =&gt; {
+  return rowData.map((row: any) =&gt; {
+    return (
+      &lt;TableRow
+        key={row[ROW_DATA.rowKey]}
+        onClick={() =&gt; ROW_DATA.onClick(row[ROW_DATA.rowKey])}
+      &gt;
+        {TABLE_HEADING.map((heading: any) =&gt; {
+          const cellData = ROW_KEY_CELL_MAP[heading.key];
+          return (
+            &lt;TableCell style={cellData.style}&gt;
+              {cellData.content ? cellData.content(row) : row[heading.key]}
+            &lt;/TableCell&gt;
+          );
+        })}
+      &lt;/TableRow&gt;
+    );
+  });
+};
+
+const copyToClipboard = (value: string) =&gt; (e: any) =&gt; {
+  if (navigator &amp;&amp; navigator.clipboard) {
+    navigator.clipboard.writeText(value);
+  }
+
+  toast.success(&#x27;Copied to Clipboard&#x27;);
+
+  if (e) e.stopPropagation();
+};
+
+export const renderWithCopyToClipboard = (
+  value: string | undefined,
+  variant?: string,
+) =&gt; {
+  value = value || PLACEHOLDER_TEXT;
+  return (
+    &lt;div className=&quot;copy-to-clipboard-wrapper&quot;&gt;
+      &lt;span className=&quot;text&quot;&gt;
+        {variant ? &lt;Text variant={variant}&gt;{value}&lt;/Text&gt; : value}
+      &lt;/span&gt;
+      &lt;Conditional if={value &amp;&amp; value !== PLACEHOLDER_TEXT}&gt;
+        &lt;span className=&quot;copy-to-clipboard&quot; onClick={copyToClipboard(value)}&gt;
+          &lt;Icon name=&quot;COPY_TO_CLIPBOARD&quot; /&gt;
+        &lt;/span&gt;
+      &lt;/Conditional&gt;
+    &lt;/div&gt;
+  );
+};
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:2,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:2,&quot;text&quot;:&quot;TableCell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:4,&quot;character&quot;:2,&quot;text&quot;:&quot;TableRow&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:26,&quot;character&quot;:2,&quot;text&quot;:&quot;rowData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:2,&quot;text&quot;:&quot;ROW_KEY_CELL_MAP&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:28,&quot;character&quot;:2,&quot;text&quot;:&quot;ROW_DATA&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:9,&quot;text&quot;:&quot;rowData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:17,&quot;text&quot;:&quot;map&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:30,&quot;character&quot;:22,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:13,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:17,&quot;text&quot;:&quot;ROW_DATA&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:33,&quot;character&quot;:26,&quot;text&quot;:&quot;rowKey&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:23,&quot;text&quot;:&quot;ROW_DATA&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:32,&quot;text&quot;:&quot;onClick&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:40,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:44,&quot;text&quot;:&quot;ROW_DATA&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:34,&quot;character&quot;:53,&quot;text&quot;:&quot;rowKey&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:44,&quot;character&quot;:8,&quot;text&quot;:&quot;TableRow&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:28,&quot;text&quot;:&quot;heading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:16,&quot;text&quot;:&quot;cellData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:27,&quot;text&quot;:&quot;ROW_KEY_CELL_MAP&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:44,&quot;text&quot;:&quot;heading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:52,&quot;text&quot;:&quot;key&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:23,&quot;text&quot;:&quot;style&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:30,&quot;text&quot;:&quot;cellData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:39,&quot;text&quot;:&quot;style&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:14,&quot;text&quot;:&quot;TableCell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:15,&quot;text&quot;:&quot;cellData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:24,&quot;text&quot;:&quot;content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:34,&quot;text&quot;:&quot;cellData&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:43,&quot;text&quot;:&quot;content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:51,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:58,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:62,&quot;text&quot;:&quot;heading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:70,&quot;text&quot;:&quot;key&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:49,&quot;character&quot;:44,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:54,&quot;character&quot;:2,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:54,&quot;character&quot;:8,&quot;text&quot;:&quot;success&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:6,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:9,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:11,&quot;text&quot;:&quot;stopPropagation&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:52,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/table.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

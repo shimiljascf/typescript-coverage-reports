@@ -1,0 +1,273 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>saga.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts</td><td class="">83.24%</td><td class="">80%</td><td class="">352</td><td class="">293</td><td class="">59</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { LOCATION_CHANGE } from &#x27;redux-first-history&#x27;;
+import {
+  all,
+  call,
+  cancel,
+  put,
+  spawn,
+  take,
+  takeLatest,
+} from &#x27;redux-saga/effects&#x27;;
+
+import { subscriptionDetailActions as actions } from &#x27;.&#x27;;
+
+// Utils, Constants and types
+import request from &#x27;utils/api&#x27;;
+import { ErrorResponse } from &#x27;../../../../@types/types&#x27;;
+import {
+  ACTIVATE_SUBSCRIPTION_URL,
+  CANCEL_CHARGE_URL,
+  CANCEL_SUBSCRIPTION_URL,
+  CREATE_REFUND_URL,
+  FETCH_SUBSCRIPTION_DETAILS_URL,
+  FETCH_TRANSACTIONS_URL,
+  PAUSE_SUBSCRIPTIONS_URL,
+  RAISE_PAYMENT_URL,
+} from &#x27;./endpoints&#x27;;
+import {
+  ActivateSubscriptionResponse,
+  FetchSubscriptionDetailResponse,
+  FetchSubscriptionTransactionsResponse,
+  RaisePaymentResponse,
+} from &#x27;./types&#x27;;
+
+export function* fetchSubscriptionDetail({
+  payload: { subReferenceId, auth, onError },
+}: any) {
+  try {
+    let { url, method } = FETCH_SUBSCRIPTION_DETAILS_URL;
+    url = url.replace(&#x27;{subReferenceId}&#x27;, subReferenceId);
+    const response: FetchSubscriptionDetailResponse | ErrorResponse =
+      yield call(request, url, method, {}, null, { auth });
+
+    yield put(actions.storeSubscriptionDetail(response));
+  } catch (err) {
+    onError(err);
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* fetchSubscriptionDetailSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchSubscriptionDetail.type,
+    fetchSubscriptionDetail,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* cancelSubscription({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = CANCEL_SUBSCRIPTION_URL;
+    const { subReferenceId, onSuccess } = payload;
+    url = url.replace(&#x27;{subReferenceId}&#x27;, subReferenceId);
+    yield call(request, url, method, {}, null, { auth });
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess();
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* cancelSubscriptionSaga(): any {
+  const watcher = yield takeLatest(
+    actions.cancelSubscription.type,
+    cancelSubscription,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* cancelSubscriptionPayment({
+  payload: { payload, auth },
+}: any) {
+  try {
+    let { url, method } = CANCEL_CHARGE_URL;
+    const { subReferenceId, paymentId, onSuccess } = payload;
+    url = url
+      .replace(&#x27;{subReferenceId}&#x27;, subReferenceId)
+      .replace(&#x27;{paymentId}&#x27;, paymentId);
+    yield call(request, url, method, {}, null, { auth });
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess();
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* cancelSubscriptionPaymentSaga(): any {
+  const watcher = yield takeLatest(
+    actions.cancelSubscriptionPayment.type,
+    cancelSubscriptionPayment,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* fetchSubscriptionTransactions({
+  payload: { payload, auth },
+}: any) {
+  try {
+    let { url, method } = FETCH_TRANSACTIONS_URL;
+
+    const response: FetchSubscriptionTransactionsResponse | ErrorResponse =
+      yield call(request, url, method, payload, null, { auth });
+
+    yield put(actions.storeSubscriptionTransactions(response));
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* fetchSubscriptionTransactionsSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchSubscriptionTransactions.type,
+    fetchSubscriptionTransactions,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* createRefund({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = CREATE_REFUND_URL;
+    const { refund, onSuccess } = payload;
+    yield call(request, url, method, {}, refund, { auth });
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess();
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* createRefundSaga(): any {
+  const watcher = yield takeLatest(actions.createRefund.type, createRefund);
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* raisePayment({ payload: { payload, auth } }: any) {
+  const { data, onSuccess, errorCb } = payload;
+  try {
+    let { url, method } = RAISE_PAYMENT_URL;
+    const response: RaisePaymentResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      {},
+      data,
+      { auth },
+    );
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess(response);
+  } catch (err) {
+    errorCb(err);
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* raisePaymentSaga(): any {
+  const watcher = yield takeLatest(actions.raisePayment.type, raisePayment);
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* reactivateSubscription({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = ACTIVATE_SUBSCRIPTION_URL;
+    const { data, onSuccess } = payload;
+    const response: ActivateSubscriptionResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      {},
+      data,
+      { auth },
+    );
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess(response);
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* reactivateSubscriptionSaga(): Generator&lt;any, any, any&gt; {
+  const watcher = yield takeLatest(
+    actions.reactivateSubscription.type,
+    reactivateSubscription,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* pauseSubscription({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = PAUSE_SUBSCRIPTIONS_URL;
+    const { subscriptionId, onSuccess } = payload;
+    url = url.replace(&#x27;{subscriptionId}&#x27;, subscriptionId);
+    yield call(request, url, method, {}, null, { auth });
+
+    yield put(actions.storeLoadingError(false));
+    onSuccess();
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* pauseSubscriptionSaga(): any {
+  const watcher = yield takeLatest(
+    actions.pauseSubscription.type,
+    pauseSubscription,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* subscriptionDetailSaga() {
+  const sagas = [
+    fetchSubscriptionDetailSaga,
+    cancelSubscriptionSaga,
+    fetchSubscriptionTransactionsSaga,
+    cancelSubscriptionPaymentSaga,
+    createRefundSaga,
+    raisePaymentSaga,
+    reactivateSubscriptionSaga,
+    pauseSubscriptionSaga,
+  ];
+  yield all(
+    sagas.map((saga) =&gt;
+      // eslint-disable-next-line func-names
+      spawn(function* () {
+        while (true) {
+          try {
+            yield call(saga);
+            break;
+          } catch (e) {}
+        }
+      }),
+    ),
+  );
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:13,&quot;text&quot;:&quot;subReferenceId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:29,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:35,&quot;text&quot;:&quot;onError&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:40,&quot;character&quot;:51,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:44,&quot;character&quot;:4,&quot;text&quot;:&quot;onError&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:50,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:58,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:58,&quot;character&quot;:58,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:12,&quot;text&quot;:&quot;subReferenceId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:28,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:66,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:22,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:12,&quot;text&quot;:&quot;subReferenceId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:28,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:86,&quot;character&quot;:39,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:90,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:100,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:109,&quot;character&quot;:13,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:109,&quot;character&quot;:22,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:39,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:124,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:43,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:52,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:135,&quot;character&quot;:12,&quot;text&quot;:&quot;refund&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:135,&quot;character&quot;:20,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:41,&quot;text&quot;:&quot;refund&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:136,&quot;character&quot;:51,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:139,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:146,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:151,&quot;character&quot;:43,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:151,&quot;character&quot;:52,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:10,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:16,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:152,&quot;character&quot;:27,&quot;text&quot;:&quot;errorCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:160,&quot;character&quot;:6,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:161,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:165,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:167,&quot;character&quot;:4,&quot;text&quot;:&quot;errorCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:173,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:53,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:178,&quot;character&quot;:62,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:181,&quot;character&quot;:12,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:181,&quot;character&quot;:18,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:187,&quot;character&quot;:6,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:188,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:192,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:199,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:207,&quot;character&quot;:48,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:207,&quot;character&quot;:57,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:210,&quot;character&quot;:12,&quot;text&quot;:&quot;subscriptionId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:210,&quot;character&quot;:28,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:212,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:215,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/slice/saga.ts&quot;,&quot;line&quot;:222,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

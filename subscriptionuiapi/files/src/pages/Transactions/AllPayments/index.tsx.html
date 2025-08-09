@@ -1,0 +1,418 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Transactions/AllPayments/index.tsx</td><td class="">92.00%</td><td class="">80%</td><td class="">600</td><td class="">552</td><td class="">48</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { SyntheticEvent, useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { useNavigate } from &#x27;react-router-dom&#x27;;
+
+import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { useTransactionSlice } from &#x27;./slice&#x27;;
+import { selectTransaction, selectTransactionFilter } from &#x27;./slice/selectors&#x27;;
+
+// Components
+import {
+  Shell,
+  Button,
+  toast,
+  Conditional,
+  Icon as CoherentIcon,
+  Popup,
+  ConfirmModal,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import { StyledDashBoardWrapper } from &#x27;styles/common&#x27;;
+import PaginatedTable from &#x27;components/PaginatedTable&#x27;;
+import DashboardFilters from &#x27;components/DashboardFilters&#x27;;
+import EmptyTable from &#x27;components/EmptyTable&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import {
+  COLUMN_ID,
+  PAYMENT_MODES_REFUNDS_MAPPING,
+  TXN_ROW_DATA,
+  downloadCsv,
+  wrapTransactionActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import { DateFilterType, ErrorResponse } from &#x27;../../../@types/types&#x27;;
+
+// Constants, Types &amp; Utils
+import PageDescription from &#x27;components/PageDescription&#x27;;
+import {
+  PaymentItem,
+  PaymentSearchParam,
+  PaymentStates,
+} from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import { TXN_FILTER_ACCORDION } from &#x27;pages/Subscriptions/SubscriptionDetails/constants&#x27;;
+import {
+  formatEndDateRangeFilter,
+  formatStartDateRangeFilter,
+} from &#x27;utils/date&#x27;;
+import { countPages, switchPage } from &#x27;utils/pagination&#x27;;
+import { trimStringNullSafe } from &#x27;utils/common&#x27;;
+import { BounceMemoStatus, FetchBounceMemoResponse } from &#x27;./slice/types&#x27;;
+import { KNOW_MORE_URLS } from &#x27;utils/constants&#x27;;
+
+const Transactions = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { actions } = useTransactionSlice();
+  const dispatch = useAppDispatch();
+  const transaction = useAppSelector(selectTransaction);
+  const filterData = useAppSelector(selectTransactionFilter);
+
+  const transactionActions = wrapTransactionActionsWithAuth(
+    dispatch,
+    actions,
+    auth,
+  );
+
+  const checkedBoxesFilterState = filterData.checkedBoxes
+    .filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1)
+    .reduce((obj, item) =&gt; ({ ...obj, [item]: true }), {});
+  const initialFilterState = {
+    ...(filterData.searchText !== &#x27;&#x27;
+      ? {
+          searchText: filterData.searchText,
+        }
+      : {}),
+    ...Object.fromEntries(
+      Object.entries(checkedBoxesFilterState).filter(
+        ([key]) =&gt; key.indexOf(&#x27;:&#x27;) === -1,
+      ),
+    ),
+  };
+  const [filterState, setFilterState] = useState(initialFilterState);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [rowDetails, setRowDetails] = useState({});
+
+  const txnSearchQueryParams = (
+    searchParam: PaymentSearchParam,
+    searchText?: string,
+  ) =&gt; {
+    return {
+      paymentId:
+        searchParam === PaymentSearchParam.PaymentId ? searchText : undefined,
+      cfTxnId:
+        searchParam === PaymentSearchParam.CFTxnId ? searchText : undefined,
+      subReferenceId:
+        searchParam === PaymentSearchParam.SubReferenceId
+          ? searchText
+          : undefined,
+    };
+  };
+
+  const txnQueryParams = (index?: number, limit?: number) =&gt; {
+    return {
+      index: index === 0 ? 0 : index || transaction.index,
+      limit: !!limit ? limit : transaction.limit,
+      startDate: formatStartDateRangeFilter(
+        filterData.addedOnDateRange.range[0],
+      ),
+      endDate: formatEndDateRangeFilter(filterData.addedOnDateRange.range[1]),
+      status: filterData.checkedBoxes.filter(
+        (item) =&gt; item.indexOf(&#x27;:&#x27;) === -1,
+      ),
+      ...txnSearchQueryParams(filterData.searchParam, filterData.searchText),
+    };
+  };
+
+  useEffect(() =&gt; {
+    transactionActions.fetchTransactions(txnQueryParams());
+  }, []);
+
+  const onTimeRangeSelect = (newDateRangeValue: DateFilterType) =&gt; {
+    transactionActions.fetchTransactions({
+      ...txnQueryParams(0),
+      startDate: formatStartDateRangeFilter(newDateRangeValue.range[0]),
+      endDate: formatEndDateRangeFilter(newDateRangeValue.range[1]),
+    });
+
+    transactionActions.storeIndex(0);
+    transactionActions.storeCreatedOnDateRange(newDateRangeValue);
+  };
+
+  const onSearchDropDownChange = (value: PaymentSearchParam) =&gt; {
+    if (filterState.searchText) {
+      delete filterState[&#x27;searchText&#x27;];
+      setFilterState(filterState);
+    }
+    transactionActions.storeSearchText(&#x27;&#x27;);
+    transactionActions.storeSearchParam(value);
+  };
+
+  const onApply = (appliedFilters: any) =&gt; {
+    const selectedCheckbox: string[] = [];
+    TXN_FILTER_ACCORDION[0].checkboxes?.forEach((checkbox) =&gt; {
+      if (appliedFilters[checkbox.key]) selectedCheckbox.push(checkbox.key);
+    });
+    const searchText = trimStringNullSafe(appliedFilters.searchText);
+    if (isNaN(Number(searchText))) {
+      toast.error(`${t(&#x27;text.notAValid&#x27;)} ${filterData.searchParam}`);
+      return;
+    }
+
+    if (searchText !== &#x27;&#x27;) {
+      selectedCheckbox.push(`${filterData.searchParam}: ${searchText}`);
+    }
+    setFilterState(appliedFilters);
+    transactionActions.fetchTransactions({
+      ...txnQueryParams(0),
+      status: selectedCheckbox.filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1),
+      ...txnSearchQueryParams(filterData.searchParam, searchText),
+    });
+    transactionActions.storeIndex(0);
+    transactionActions.storeSearchText(searchText);
+    transactionActions.storePaymentStates(selectedCheckbox);
+  };
+
+  const handleChipsRemove = (key: PaymentStates) =&gt; {
+    const selectedChips = filterData.checkedBoxes.filter((item) =&gt; {
+      if (item === key &amp;&amp; key.indexOf(&#x27;:&#x27;) !== -1) {
+        delete filterState[&#x27;searchText&#x27;];
+        setFilterState(filterState);
+        transactionActions.storeSearchText(&#x27;&#x27;);
+        return false;
+      } else if (item === key) {
+        const makeFalse: { key: string; label: string }[] =
+          TXN_FILTER_ACCORDION[0].checkboxes.filter((item) =&gt; item.key === key);
+        const checkboxToNegate = makeFalse[0].key;
+        delete filterState[checkboxToNegate];
+        setFilterState(filterState);
+        return false;
+      } else return true;
+    });
+    transactionActions.fetchTransactions({
+      ...txnQueryParams(0),
+      ...txnSearchQueryParams(filterData.searchParam, filterState.searchText),
+      status: selectedChips
+        .filter((item) =&gt; item.indexOf(&#x27;:&#x27;) === -1)
+        .map((i) =&gt; i.toUpperCase()),
+    });
+
+    transactionActions.storeIndex(0);
+    transactionActions.storePaymentStates(selectedChips);
+  };
+
+  const exportTransactions = () =&gt; {
+    transactionActions.fetchExportTransactions({
+      queryParams: {
+        ...txnQueryParams(0, 100),
+      },
+      onSuccess: (response: any) =&gt; {
+        downloadCsv(response.data.transactions);
+      },
+    });
+  };
+
+  const totalPages = countPages(transaction.totalCount, transaction.limit);
+
+  const onPageChange = (type: string) =&gt; {
+    const newPage = switchPage(type, transaction.index + 1);
+    transactionActions.fetchTransactions({
+      ...txnQueryParams(newPage - 1),
+    });
+    transactionActions.storeIndex(newPage - 1);
+  };
+
+  const onLimitChange = (e: any, data: any) =&gt; {
+    const limit = data.value;
+    transactionActions.fetchTransactions({
+      ...txnQueryParams(0, limit),
+    });
+    transactionActions.storeIndex(0);
+    transactionActions.storeLimit(limit);
+  };
+
+  const downloadBounceMemo = (
+    payment: PaymentItem,
+    disableLoading: boolean,
+  ) =&gt; {
+    transactionActions.fetchBounceMemo({
+      paymentId: payment.paymentId,
+      disableLoading: disableLoading,
+      onSuccess: (response: FetchBounceMemoResponse | ErrorResponse) =&gt; {
+        if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.GENERATED
+        ) {
+          const link = document.createElement(&#x27;a&#x27;);
+          link.href = response.data.link;
+          link.target = &#x27;_blank&#x27;;
+          link.click();
+        } else if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.INITIALIZED &amp;&amp;
+          !disableLoading
+        ) {
+          setTimeout(() =&gt; {
+            downloadBounceMemo(payment, true);
+          }, 5000);
+        } else if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.INITIALIZED &amp;&amp;
+          disableLoading
+        ) {
+          toast.error(
+            &#x27;Error in generating transaction return summary, please try again later.&#x27;,
+          );
+        }
+      },
+    });
+  };
+
+  const onRowClick = (paymentId: number) =&gt; {
+    navigate(`${paymentId}/details?env=${auth.env}`);
+  };
+
+  const InitiateRefundsClick = (e: SyntheticEvent, row: any) =&gt; {
+    e.stopPropagation();
+    setIsModalOpen(true);
+    setRowDetails({
+      paymentId: row.paymentId,
+      refundAmount: row.amount,
+      refundNote: &#x27;&#x27;,
+      requestedSpeed: PAYMENT_MODES_REFUNDS_MAPPING[row.paymentMode],
+    });
+  };
+
+  const FORMATTED_COLUMN_ID = [
+    ...COLUMN_ID,
+    {
+      accessorKey: &#x27;actions&#x27;,
+      header: &#x27;&#x27;,
+      cell: (row: PaymentItem) =&gt; (
+        &lt;&gt;
+          &lt;Conditional
+            if={transaction.showBounceMemoUI &amp;&amp; row.bounceMemoAvailable}
+          &gt;
+            &lt;Popup
+              content=&quot;Download transaction return summary&quot;
+              trigger={
+                &lt;span
+                  className=&quot;table-cta-item&quot;
+                  onClick={(e: SyntheticEvent) =&gt; {
+                    downloadBounceMemo(row, false);
+                    e.stopPropagation();
+                  }}
+                &gt;
+                  &lt;CoherentIcon name=&quot;download&quot; /&gt;
+                &lt;/span&gt;
+              }
+            /&gt;
+          &lt;/Conditional&gt;
+          &lt;Conditional
+            if={
+              row.status === &#x27;SUCCESS&#x27; &amp;&amp;
+              row.refundAmountType !== undefined &amp;&amp;
+              row.refundAmountType !== &#x27;FULL_REFUND&#x27; &amp;&amp;
+              row.amount &gt; 0
+            }
+          &gt;
+            &lt;Popup
+              content=&quot;Initiate Refund&quot;
+              trigger={
+                &lt;span
+                  className=&quot;table-cta-item&quot;
+                  onClick={(e: SyntheticEvent) =&gt; InitiateRefundsClick(e, row)}
+                &gt;
+                  &lt;Icon name=&quot;REFUND&quot; /&gt;
+                &lt;/span&gt;
+              }
+            /&gt;
+          &lt;/Conditional&gt;
+        &lt;/&gt;
+      ),
+    },
+  ];
+
+  const NO_RECORDS = {
+    text: &#x27;No Transactions Found&#x27;,
+    description: &#x27; &#x27;,
+    icon: &lt;CoherentIcon name=&quot;noRecordsTableIcon&quot; /&gt;,
+    action: (
+      &lt;Button primary data-event-name=&quot;&quot; onClick={() =&gt; exportTransactions()}&gt;
+        {t(&#x27;btn.export&#x27;)}
+      &lt;/Button&gt;
+    ),
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Loader active={transaction.loading} /&gt;
+      &lt;PageDescription
+        text={t(&#x27;header.transactionsPage&#x27;)}
+        knowMoreUrl={KNOW_MORE_URLS.transactionsPage_doc}
+      /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;DashboardFilters
+          filterState={filterState}
+          reduxFilterState={filterData}
+          accordionData={TXN_FILTER_ACCORDION}
+          searchOptions={Object.values(PaymentSearchParam)}
+          initialDateRangeValue={filterData.addedOnDateRange}
+          onTimeRangeSelect={onTimeRangeSelect}
+          onSearchDropDownChange={onSearchDropDownChange}
+          onApply={onApply}
+          handleChipsRemove={handleChipsRemove}
+        /&gt;
+        &lt;div className=&quot;tab-cta-wrapper&quot;&gt;
+          &lt;Button
+            primary
+            data-event-name=&quot;&quot;
+            onClick={() =&gt; exportTransactions()}
+          &gt;
+            {t(&#x27;btn.export&#x27;)}
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+      &lt;PaginatedTable
+        data={transaction.transactions}
+        limit={transaction.limit}
+        hasPrev={transaction.index + 1 !== 1}
+        hasNext={transaction.index + 1 !== totalPages}
+        totalCount={transaction.totalCount}
+        currentPage={transaction.index + 1}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+        tableHeading={FORMATTED_COLUMN_ID}
+        onRowClick={(data: any) =&gt; {
+          onRowClick(data.paymentId);
+        }}
+        noRecords={NO_RECORDS}
+      /&gt;
+      &lt;Conditional if={isModalOpen}&gt;
+        &lt;ConfirmModal
+          title=&quot;Initiate Refund&quot;
+          confirmText=&quot;Initiate Refund&quot;
+          onClose={() =&gt; setIsModalOpen(false)}
+          onConfirm={() =&gt;
+            transactionActions.sendRefundCreation(rowDetails, () =&gt; {
+              transactionActions.fetchTransactions(txnQueryParams());
+              setIsModalOpen(false);
+            })
+          }
+        &gt;
+          Are you sure you want to initiate this refund?
+        &lt;/ConfirmModal&gt;
+      &lt;/Conditional&gt;
+    &lt;/&gt;
+  );
+};
+
+export default Transactions;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:10,&quot;character&quot;:2,&quot;text&quot;:&quot;Shell&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:10,&quot;text&quot;:&quot;CoherentIcon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:50,&quot;character&quot;:31,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:51,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:140,&quot;character&quot;:19,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:143,&quot;character&quot;:10,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:145,&quot;character&quot;:42,&quot;text&quot;:&quot;appliedFilters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:145,&quot;character&quot;:57,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:6,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:12,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:198,&quot;character&quot;:18,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:20,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:29,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:34,&quot;text&quot;:&quot;transactions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:25,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:33,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:10,&quot;text&quot;:&quot;limit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:18,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:23,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:252,&quot;character&quot;:10,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:252,&quot;character&quot;:16,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:261,&quot;character&quot;:41,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:261,&quot;character&quot;:46,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:264,&quot;character&quot;:51,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:6,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:17,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:21,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:269,&quot;character&quot;:6,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:269,&quot;character&quot;:20,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:269,&quot;character&quot;:24,&quot;text&quot;:&quot;amount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:52,&quot;text&quot;:&quot;row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:56,&quot;text&quot;:&quot;paymentMode&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:299,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:319,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:332,&quot;character&quot;:8,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:362,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:375,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:376,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:376,&quot;character&quot;:26,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:394,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/index.tsx&quot;,&quot;line&quot;:393,&quot;character&quot;:10,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

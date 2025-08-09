@@ -1,0 +1,366 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx</td><td class="">79.13%</td><td class="">80%</td><td class="">436</td><td class="">345</td><td class="">91</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useState, forwardRef, useRef } from &#x27;react&#x27;;
+
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { Formik } from &#x27;formik&#x27;;
+import { format } from &#x27;date-fns&#x27;;
+import classNames from &#x27;classnames&#x27;;
+
+// Components
+import {
+  StyledModalContentWrapper,
+  StyledModalWrapper,
+} from &#x27;pages/Subscriptions/AllSubscriptions/components/CreateSubscriptionModal/styled&#x27;;
+import {
+  Modal,
+  Button,
+  Conditional,
+  RadioGroup,
+  Popup,
+  Text,
+  DateSelect,
+  Form,
+  Ref,
+  Divider,
+  Row,
+  Column,
+  Grid,
+  InputField,
+  Cross,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import BackButton from &#x27;components/BackButton&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import { validationSchema } from &#x27;./constant&#x27;;
+
+import { CURRENCY, PLACEHOLDER_TEXT } from &#x27;utils/constants&#x27;;
+import { selectSubscriptionDetail } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/selectors&#x27;;
+import { useAppSelector } from &#x27;hooks/redux&#x27;;
+import { ReactivateModalWrapper } from &#x27;./styled&#x27;;
+import { subscriptionsEvents } from &#x27;utils/analytics/track&#x27;;
+import { roundOffNumber, showPlaceHolderIfEmpty } from &#x27;utils/common&#x27;;
+import { SubscriptionType } from &#x27;../../../../../@types/types&#x27;;
+import { StyledLabel } from &#x27;styles/common&#x27;;
+import { PaymentItem } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import {
+  formatDateTimeToDateTime,
+  format_ddMMMyyyy,
+  format_yyyymmdd,
+} from &#x27;utils/date&#x27;;
+import FormErrorMessage from &#x27;components/FormErrorMessage&#x27;;
+
+const ReactivateModal = ({
+  show,
+  loading,
+  closeModal,
+  failedPayment,
+  reactivateSubscription,
+}: Props) =&gt; {
+  const formRef = useRef&lt;any&gt;();
+  const subscriptionDetail = useAppSelector(selectSubscriptionDetail);
+
+  const { t } = useTranslation();
+  const [step, setStep] = useState(1);
+
+  const handleStepChange = (type: string) =&gt; {
+    if (type === &#x27;next&#x27;) {
+      setStep(step + 1);
+    } else {
+      setStep(step - 1);
+    }
+  };
+
+  const handleSubmit = () =&gt; {
+    if (formRef.current) {
+      formRef.current.handleSubmit();
+    }
+  };
+
+  const closeReactivateModal = (closeType = &#x27;button&#x27;) =&gt; {
+    closeType === &#x27;button&#x27;
+      ? subscriptionsEvents.reactivateEvents.closeByButtonClickEvent(step)
+      : subscriptionsEvents.reactivateEvents.closeByIconClickEvent(step);
+    closeModal();
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Modal $maxWidth=&quot;480&quot; open={show}&gt;
+        &lt;StyledModalWrapper&gt;
+          &lt;div className=&quot;modal-header-wrapper&quot;&gt;
+            &lt;div className=&quot;heading&quot;&gt;Reactivate Subscription&lt;/div&gt;
+            &lt;span&gt;Step {step}/2&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;Cross onClick={() =&gt; closeReactivateModal(&#x27;icon&#x27;)} /&gt;
+        &lt;/StyledModalWrapper&gt;
+        &lt;ReactivateModalWrapper&gt;
+          &lt;StyledModalContentWrapper&gt;
+            &lt;Conditional if={step === 1}&gt;
+              &lt;div className=&quot;details-wrapper&quot;&gt;
+                &lt;div className=&quot;subs-details&quot;&gt;
+                  &lt;label className=&quot;heading-label&quot;&gt;
+                    {t(&#x27;label.subscriptionId&#x27;)} -{&#x27; &#x27;}
+                    &lt;b&gt;
+                      {subscriptionDetail.subscriptionDetails.subscriptionId}
+                    &lt;/b&gt;
+                  &lt;/label&gt;
+                  &lt;Grid columns={3}&gt;
+                    &lt;Row className=&quot;pb-0&quot;&gt;
+                      &lt;Column&gt;{t(&#x27;label.retryAttemptsLeft&#x27;)}&lt;/Column&gt;
+                      &lt;Column className=&quot;value&quot;&gt;
+                        {showPlaceHolderIfEmpty(failedPayment?.retryAttempts)}
+                      &lt;/Column&gt;
+                    &lt;/Row&gt;
+                  &lt;/Grid&gt;
+                &lt;/div&gt;
+                &lt;Divider /&gt;
+                &lt;div className=&quot;transaction-details&quot;&gt;
+                  &lt;label className=&quot;heading-label&quot;&gt;
+                    {t(&#x27;label.detailsOfLastFailedTxn&#x27;)}
+                  &lt;/label&gt;
+                  &lt;Grid columns={2}&gt;
+                    &lt;Row className=&quot;pb-0&quot;&gt;
+                      &lt;Column&gt;CF Txn. ID&lt;/Column&gt;
+                      &lt;Column className=&quot;value&quot;&gt;
+                        {showPlaceHolderIfEmpty(failedPayment?.transactionId)}
+                      &lt;/Column&gt;
+                    &lt;/Row&gt;
+                    &lt;Row className=&quot;pb-0&quot;&gt;
+                      &lt;Column&gt;{t(&#x27;label.recurringAmt&#x27;)}&lt;/Column&gt;
+                      &lt;Column className=&quot;value&quot;&gt;
+                        {showPlaceHolderIfEmpty(
+                          roundOffNumber(failedPayment?.amount),
+                          CURRENCY[&#x27;INR&#x27;].symbol,
+                        )}
+                      &lt;/Column&gt;
+                    &lt;/Row&gt;
+                    &lt;Row className=&quot;pb-0&quot;&gt;
+                      &lt;Column&gt;{t(&#x27;label.txnFailedAt&#x27;)}&lt;/Column&gt;
+                      &lt;Column className=&quot;value&quot;&gt;
+                        {formatDateTimeToDateTime(failedPayment?.updatedOn)}
+                      &lt;/Column&gt;
+                    &lt;/Row&gt;
+                    &lt;Row className=&quot;pb-0&quot;&gt;
+                      &lt;Column&gt;{t(&#x27;label.failureReason&#x27;)}&lt;/Column&gt;
+                      &lt;Column className=&quot;value&quot;&gt;
+                        {showPlaceHolderIfEmpty(failedPayment?.failureReason)}
+                      &lt;/Column&gt;
+                    &lt;/Row&gt;
+                  &lt;/Grid&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/Conditional&gt;
+            &lt;Conditional if={step === 2}&gt;
+              &lt;Formik
+                initialValues={subscriptionDetail.reactivateModal}
+                validationSchema={validationSchema(
+                  t,
+                  subscriptionDetail.subscriptionDetails.type,
+                )}
+                onSubmit={(values: any) =&gt; {
+                  reactivateSubscription({
+                    subReferenceId:
+                      subscriptionDetail.subscriptionDetails.subReferenceId,
+                    nextScheduledOn:
+                      values.nextPaymentOn !== &#x27;&#x27;
+                        ? format_yyyymmdd(new Date(values.nextPaymentOn))
+                        : null,
+                  });
+                }}
+                innerRef={formRef}
+              &gt;
+                {({
+                  values,
+                  handleSubmit,
+                  setFieldValue,
+                  touched,
+                  errors,
+                }: any) =&gt; {
+                  return (
+                    &lt;Form onSubmit={handleSubmit} autoComplete=&quot;off&quot;&gt;
+                      &lt;BackButton onClick={() =&gt; handleStepChange(&#x27;prev&#x27;)} /&gt;
+                      &lt;div className=&quot;retry-wrapper&quot;&gt;
+                        &lt;div className=&quot;subs-details&quot;&gt;
+                          &lt;label className=&quot;heading-label&quot;&gt;
+                            {t(&#x27;label.subscriptionId&#x27;)} :{&#x27; &#x27;}
+                            &lt;b&gt;
+                              {
+                                subscriptionDetail.subscriptionDetails
+                                  .subscriptionId
+                              }
+                            &lt;/b&gt;
+                          &lt;/label&gt;
+                          &lt;Grid columns={2}&gt;
+                            &lt;Row className=&quot;pb-0&quot;&gt;
+                              &lt;Column&gt;{t(&#x27;label.maxAmt&#x27;)}&lt;/Column&gt;
+                              &lt;Column&gt;
+                                {`${CURRENCY[&#x27;INR&#x27;].symbol} ${roundOffNumber(
+                                  subscriptionDetail.subscriptionDetails
+                                    .maxAmount,
+                                )}`}
+                              &lt;/Column&gt;
+                            &lt;/Row&gt;
+                            &lt;Conditional
+                              if={
+                                subscriptionDetail.subscriptionDetails.type ===
+                                SubscriptionType.PERIODIC
+                              }
+                            &gt;
+                              &lt;Row className=&quot;pb-0&quot;&gt;
+                                &lt;Column&gt;{t(&#x27;label.recurringAmt&#x27;)}&lt;/Column&gt;
+                                &lt;Column&gt;
+                                  {`${CURRENCY[&#x27;INR&#x27;].symbol} ${roundOffNumber(
+                                    subscriptionDetail.subscriptionDetails
+                                      .recurringAmount,
+                                  )}`}
+                                &lt;/Column&gt;
+                              &lt;/Row&gt;
+                            &lt;/Conditional&gt;
+                          &lt;/Grid&gt;
+                        &lt;/div&gt;
+                        &lt;Divider /&gt;
+                        &lt;div className=&quot;reactivate-wrapper&quot;&gt;
+                          &lt;div className=&quot;wo-retry-heading&quot;&gt;
+                            &lt;label className=&quot;heading-label&quot;&gt;
+                              {t(&#x27;label.reactivateWithoutRetry&#x27;)}
+                            &lt;/label&gt;
+                            &lt;Popup
+                              content={
+                                &lt;Text variant=&quot;b12&quot; color=&quot;bodyLight&quot;&gt;
+                                  {t(&#x27;helper.reactivateWithoutRetry&#x27;)}
+                                &lt;/Text&gt;
+                              }
+                              trigger={
+                                &lt;span className=&quot;pointer&quot;&gt;
+                                  &lt;Icon name=&quot;INFO&quot; /&gt;
+                                &lt;/span&gt;
+                              }
+                            /&gt;
+                          &lt;/div&gt;
+                          &lt;div&gt;
+                            &lt;DateSelect
+                              min={new Date()}
+                              trigger={forwardRef((props, ref) =&gt; (
+                                &lt;Ref innerRef={ref}&gt;
+                                  &lt;Form.Field
+                                    id=&quot;nextPaymentOn&quot;
+                                    fluid
+                                    className={classNames(&#x27;date-select-field&#x27;, {
+                                      error_border:
+                                        touched[&#x27;nextPaymentOn&#x27;] &amp;&amp;
+                                        errors[&#x27;nextPaymentOn&#x27;],
+                                    })}
+                                    control={InputField}
+                                    label={
+                                      &lt;StyledLabel&gt;
+                                        &lt;div className=&quot;label&quot;&gt;
+                                          {t(&#x27;label.nextPaymentOn&#x27;)}
+                                        &lt;/div&gt;
+                                      &lt;/StyledLabel&gt;
+                                    }
+                                    type=&quot;text&quot;
+                                    placeholder=&quot;Select&quot;
+                                    icon={&lt;Icon name=&quot;DATE&quot; /&gt;}
+                                    value={
+                                      values.nextPaymentOn
+                                        ? format_ddMMMyyyy(values.nextPaymentOn)
+                                        : &#x27;&#x27;
+                                    }
+                                    {...props}
+                                  /&gt;
+                                &lt;/Ref&gt;
+                              ))}
+                              value={
+                                values.nextPaymentOn
+                                  ? values.nextPaymentOn
+                                  : null
+                              }
+                              onSelect={(date: any) =&gt; {
+                                setFieldValue(&#x27;nextPaymentOn&#x27;, date);
+                              }}
+                            /&gt;
+                            &lt;FormErrorMessage
+                              errorMessage={
+                                touched[&#x27;nextPaymentOn&#x27;] &amp;&amp;
+                                errors[&#x27;nextPaymentOn&#x27;]
+                              }
+                            /&gt;
+                          &lt;/div&gt;
+                        &lt;/div&gt;
+                      &lt;/div&gt;
+                    &lt;/Form&gt;
+                  );
+                }}
+              &lt;/Formik&gt;
+            &lt;/Conditional&gt;
+          &lt;/StyledModalContentWrapper&gt;
+        &lt;/ReactivateModalWrapper&gt;
+        &lt;Conditional if={step === 1}&gt;
+          &lt;div className=&quot;submit-and-cancel&quot;&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              link
+              onClick={() =&gt; closeReactivateModal(&#x27;button&#x27;)}
+            &gt;
+              {t(&#x27;btn.cancel&#x27;)}
+            &lt;/Button&gt;
+            &lt;Button
+              primary
+              data-event-name=&quot;&quot;
+              onClick={() =&gt; handleStepChange(&#x27;next&#x27;)}
+            &gt;
+              {t(&#x27;btn.ctnToReactivate&#x27;)}
+            &lt;/Button&gt;
+          &lt;/div&gt;
+        &lt;/Conditional&gt;
+        &lt;Conditional if={step === 2}&gt;
+          &lt;div className=&quot;submit-and-cancel&quot;&gt;
+            &lt;Button
+              type=&quot;button&quot;
+              link
+              onClick={() =&gt; closeReactivateModal(&#x27;button&#x27;)}
+            &gt;
+              {t(&#x27;btn.cancel&#x27;)}
+            &lt;/Button&gt;
+            &lt;Button
+              type={&#x27;submit&#x27;}
+              loading={loading}
+              disabled={loading}
+              primary
+              data-event-name=&quot;&quot;
+              onClick={handleSubmit}
+            &gt;
+              {t(&#x27;btn.reactivate&#x27;)}
+            &lt;/Button&gt;
+          &lt;/div&gt;
+        &lt;/Conditional&gt;
+      &lt;/Modal&gt;
+    &lt;/&gt;
+  );
+};
+
+type Props = {
+  show: boolean;
+  loading: boolean;
+  closeModal: any;
+  failedPayment?: PaymentItem;
+  reactivateSubscription: Function;
+};
+
+export default ReactivateModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;RadioGroup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;DateSelect&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;Ref&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:2,&quot;text&quot;:&quot;Divider&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:23,&quot;character&quot;:2,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:24,&quot;character&quot;:2,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:25,&quot;character&quot;:2,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:26,&quot;character&quot;:2,&quot;text&quot;:&quot;InputField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:27,&quot;character&quot;:2,&quot;text&quot;:&quot;Cross&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:52,&quot;character&quot;:2,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:16,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:14,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:22,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:4,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:334,&quot;character&quot;:8,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:149,&quot;character&quot;:14,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:111,&quot;character&quot;:20,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:110,&quot;character&quot;:22,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:62,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:109,&quot;character&quot;:24,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:146,&quot;character&quot;:20,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:22,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:120,&quot;character&quot;:42,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:24,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:22,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:57,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:24,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:139,&quot;character&quot;:22,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:56,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:138,&quot;character&quot;:24,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:145,&quot;character&quot;:22,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:141,&quot;character&quot;:58,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:144,&quot;character&quot;:24,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:292,&quot;character&quot;:14,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:157,&quot;character&quot;:27,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:162,&quot;character&quot;:22,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:162,&quot;character&quot;:29,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:163,&quot;character&quot;:51,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:163,&quot;character&quot;:58,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:18,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:171,&quot;character&quot;:18,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:172,&quot;character&quot;:18,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:173,&quot;character&quot;:18,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:18,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:177,&quot;character&quot;:26,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:177,&quot;character&quot;:36,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:288,&quot;character&quot;:22,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:216,&quot;character&quot;:28,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:30,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:192,&quot;character&quot;:59,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:198,&quot;character&quot;:32,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:215,&quot;character&quot;:30,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:214,&quot;character&quot;:32,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:67,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:213,&quot;character&quot;:34,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:228,&quot;character&quot;:34,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:34,&quot;text&quot;:&quot;Ref&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:246,&quot;character&quot;:38,&quot;text&quot;:&quot;error_border&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:247,&quot;character&quot;:40,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:248,&quot;character&quot;:40,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:36,&quot;text&quot;:&quot;control&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:250,&quot;character&quot;:45,&quot;text&quot;:&quot;InputField&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:262,&quot;character&quot;:38,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:262,&quot;character&quot;:45,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:263,&quot;character&quot;:59,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:263,&quot;character&quot;:66,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:242,&quot;character&quot;:35,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:242,&quot;character&quot;:40,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:270,&quot;character&quot;:30,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:32,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:271,&quot;character&quot;:39,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:272,&quot;character&quot;:36,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:272,&quot;character&quot;:43,&quot;text&quot;:&quot;nextPaymentOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:275,&quot;character&quot;:41,&quot;text&quot;:&quot;date&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:32,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:276,&quot;character&quot;:63,&quot;text&quot;:&quot;date&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:281,&quot;character&quot;:32,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:282,&quot;character&quot;:32,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:312,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:303,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:310,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:333,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:321,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:331,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/ReactivateModal/index.tsx&quot;,&quot;line&quot;:342,&quot;character&quot;:2,&quot;text&quot;:&quot;closeModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

@@ -1,0 +1,189 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>saga.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/TransactionDetails/slice/saga.ts</td><td class="">85.29%</td><td class="">80%</td><td class="">204</td><td class="">174</td><td class="">30</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { LOCATION_CHANGE } from &#x27;redux-first-history&#x27;;
+import {
+  all,
+  call,
+  cancel,
+  put,
+  spawn,
+  take,
+  takeLatest,
+} from &#x27;redux-saga/effects&#x27;;
+
+import { transactionDetailActions as actions } from &#x27;.&#x27;;
+
+// Utils, Types &amp; Constants
+import { CANCEL_CHARGE_URL } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/endpoints&#x27;;
+import request from &#x27;utils/api&#x27;;
+import { ErrorResponse } from &#x27;../../../@types/types&#x27;;
+import {
+  FETCH_TRANSACTION_DETAIL_URL,
+  POST_REFUND_DETAILS_URL,
+} from &#x27;./endpoints&#x27;;
+import { FetchTransactionDetailResponse } from &#x27;./types&#x27;;
+import { DOWNLOAD_BOUNCE_MEMO_URL } from &#x27;pages/Transactions/AllPayments/slice/endpoints&#x27;;
+import {
+  BounceMemoStatus,
+  FetchBounceMemoResponse,
+  PostRefundRequestResponse,
+} from &#x27;pages/Transactions/AllPayments/slice/types&#x27;;
+
+export function* fetchTransactionDetail({
+  payload: { paymentId, auth, onError },
+}: any): any {
+  try {
+    let { url, method } = FETCH_TRANSACTION_DETAIL_URL;
+    url = url.replace(&#x27;{paymentId}&#x27;, paymentId);
+
+    const response: FetchTransactionDetailResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      {},
+      null,
+      { auth },
+    );
+
+    yield put(actions.storeTransactionDetail(response));
+  } catch (err) {
+    onError(err);
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* fetchTransactionDetailSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchTransactionDetail.type,
+    fetchTransactionDetail,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* cancelPayment({ payload: { payload, auth } }: any) {
+  try {
+    let { url, method } = CANCEL_CHARGE_URL;
+    const { subReferenceId, paymentId, onSuccess } = payload;
+    url = url
+      .replace(&#x27;{subReferenceId}&#x27;, subReferenceId)
+      .replace(&#x27;{paymentId}&#x27;, paymentId);
+    yield call(request, url, method, {}, null, { auth });
+    yield put(actions.storeLoadingError(false));
+    onSuccess();
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* cancelPaymentSaga(): any {
+  const watcher = yield takeLatest(actions.cancelPayment.type, cancelPayment);
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* fetchBounceMemo({ payload: { payload, auth } }: any) {
+  try {
+    const { paymentId, disableLoading, onSuccess } = payload;
+    let { url, method } = DOWNLOAD_BOUNCE_MEMO_URL;
+    url = url.replace(&#x27;{paymentId}&#x27;, paymentId);
+
+    const response: FetchBounceMemoResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      {},
+      null,
+      { auth },
+    );
+
+    if (
+      disableLoading ||
+      (&#x27;data&#x27; in response &amp;&amp;
+        response.data.status === BounceMemoStatus.GENERATED)
+    ) {
+      yield put(actions.storeLoadingError(false));
+    }
+    onSuccess(response);
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* fetchBounceMemoSaga(): any {
+  const watcher = yield takeLatest(
+    actions.fetchBounceMemo.type,
+    fetchBounceMemo,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* createRefunds({ payload: { payload, auth, successCb } }: any) {
+  try {
+    let { url, method } = POST_REFUND_DETAILS_URL;
+
+    const response: PostRefundRequestResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      {},
+      payload,
+      { auth },
+    );
+    if (response.status === 200) {
+      successCb();
+    }
+  } catch (err) {
+    console.log(err);
+
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* createRefundsSaga(): any {
+  const watcher = yield takeLatest(
+    actions.sendRefundCreation.type,
+    createRefunds,
+  );
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* transactionDetailSaga() {
+  const sagas = [
+    fetchTransactionDetailSaga,
+    cancelPaymentSaga,
+    fetchBounceMemoSaga,
+    createRefundsSaga,
+  ];
+  yield all(
+    sagas.map((saga) =&gt;
+      // eslint-disable-next-line func-names
+      spawn(function* () {
+        while (true) {
+          try {
+            yield call(saga);
+            break;
+          } catch (e) {}
+        }
+      }),
+    ),
+  );
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:30,&quot;character&quot;:13,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:30,&quot;character&quot;:24,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:30,&quot;character&quot;:30,&quot;text&quot;:&quot;onError&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:42,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:47,&quot;character&quot;:4,&quot;text&quot;:&quot;onError&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:53,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:44,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:61,&quot;character&quot;:53,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:64,&quot;character&quot;:12,&quot;text&quot;:&quot;subReferenceId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:64,&quot;character&quot;:28,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:64,&quot;character&quot;:39,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:68,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:70,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:77,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:46,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:82,&quot;character&quot;:55,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:12,&quot;text&quot;:&quot;paymentId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:23,&quot;text&quot;:&quot;disableLoading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:39,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:94,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:98,&quot;character&quot;:6,&quot;text&quot;:&quot;disableLoading&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:104,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:44,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:53,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:59,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:128,&quot;character&quot;:6,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:129,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:132,&quot;character&quot;:6,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/slice/saga.ts&quot;,&quot;line&quot;:142,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

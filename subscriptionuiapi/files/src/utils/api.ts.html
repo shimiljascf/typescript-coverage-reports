@@ -1,0 +1,148 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>api.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/utils/api.ts</td><td class="">56.97%</td><td class="">80%</td><td class="">165</td><td class="">94</td><td class="">71</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { TEST_API_BASE_URL, API_BASE_URL } from &#x27;Env&#x27;;
+import { toast } from &#x27;@cashfree-intl/coherent&#x27;;
+import ApiError from &#x27;./ApiError&#x27;;
+import { setupAPIErrors } from &#x27;./common&#x27;;
+
+const checkStatus = async (response: any, userObj: any) =&gt; {
+  let res;
+  try {
+    res = await response.json();
+  } catch (error) {
+    toast.error(&#x27;Something went wrong with response&#x27;);
+    throw new ApiError(400, &#x27;Something went wrong with response&#x27;);
+  }
+
+  const isError = response.status !== 200;
+
+  if (isError) {
+    if (res.reason === &#x27;Jwt Token Expired&#x27;) {
+      userObj.logout();
+    } else {
+      const message =
+        res.message || res.reason || &#x27;Something went wrong with request&#x27;;
+      toast.error(message);
+      throw new ApiError(400, message);
+    }
+  } else {
+    return res;
+  }
+};
+
+const serialize = &lt;T&gt;(obj: T) =&gt; {
+  let str = [];
+
+  for (const key in obj) {
+    const value: any = obj[key];
+    if (value !== undefined &amp;&amp; value.length !== 0)
+      str.push(encodeURIComponent(key) + &#x27;=&#x27; + encodeURIComponent(value));
+  }
+
+  return str.join(&#x27;&amp;&#x27;);
+};
+
+/*
++-----------+----------------+--------------+
+| subs-env  | cfTokenObj.env | subs-baseUrl |
++-----------+----------------+--------------+
+| dev       | test           | LocalhostUrl |
+| dev       | prod           | LocalhostUrl |
+| beta      | test           | BetaUrl      |
+| beta      | prod           | BetaUrl      |
+| gamma     | test           | GammaUrl     |
+| gamma     | prod           | GammaUrl     |
+| prod_test | test           | GammaUrl     |
+| prod_test | prod           | ProdTestUrl  |
+| prod      | test           | GammaUrl     |
+| prod      | prod           | ProdUrl      |
++-----------+----------------+--------------+
+*/
+const getBaseUrlFromEnv = (env: string) =&gt; {
+  if (env === &#x27;test&#x27;) {
+    return TEST_API_BASE_URL;
+  } else {
+    return API_BASE_URL;
+  }
+};
+
+export const replacePathParams = (
+  path: string,
+  params: {
+    replace: string | RegExp;
+    replaceWith: (substring: string, ...args: any[]) =&gt; string;
+  }[],
+) =&gt; {
+  params.forEach((param) =&gt; {
+    const { replace, replaceWith } = param;
+    path = path.replace(replace, replaceWith);
+  });
+  return path;
+};
+
+export default async function request(
+  url: string,
+  method: string,
+  queryParams: any = {},
+  data: any = {},
+  options: any = {},
+) {
+  const { env, userObj } = options.auth;
+  let headers = new Headers({
+    Authorization: `Bearer ${userObj.cfToken[env].token || &#x27;&#x27;}`,
+  });
+  if (options.isFormRequest) {
+    headers.append(&#x27;Content-Type&#x27;, &#x27;application/x-www-form-urlencoded&#x27;);
+  } else if (options.fileUpload) {
+    // Do nothing
+  } else {
+    headers.append(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;);
+  }
+
+  url = getBaseUrlFromEnv(env) + url;
+  if (Object.keys(queryParams).length !== 0)
+    url += &#x27;?&#x27; + serialize(queryParams);
+
+  let requestObj: any = {
+    method: method,
+    cache: &#x27;no-cache&#x27;,
+    headers,
+  };
+
+  if (method !== &#x27;GET&#x27;) {
+    if (options.filters) {
+      requestObj[&#x27;body&#x27;] = JSON.stringify(data.filters);
+    } else if (options.fileUpload) {
+      requestObj.body = data; // Check this change
+    } else {
+      requestObj[&#x27;body&#x27;] = JSON.stringify(data);
+    }
+  }
+
+  const response = await fetch(url, requestObj)
+    .then((response) =&gt; checkStatus(response, userObj))
+    .catch((err) =&gt; {
+      if (err.name !== &#x27;ApiError&#x27;) {
+        toast.error(err.message);
+      }
+      setupAPIErrors(url, err.message);
+      throw new ApiError(500, err.message);
+    });
+  return response;
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:27,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:42,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:6,&quot;character&quot;:6,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:8,&quot;character&quot;:4,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:8,&quot;character&quot;:16,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:8,&quot;character&quot;:25,&quot;text&quot;:&quot;json&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:10,&quot;character&quot;:4,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:10,&quot;character&quot;:10,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:18,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:27,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:17,&quot;character&quot;:8,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:17,&quot;character&quot;:12,&quot;text&quot;:&quot;reason&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:18,&quot;character&quot;:6,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:18,&quot;character&quot;:14,&quot;text&quot;:&quot;logout&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:20,&quot;character&quot;:12,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:21,&quot;character&quot;:8,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:21,&quot;character&quot;:12,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:21,&quot;character&quot;:23,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:21,&quot;character&quot;:27,&quot;text&quot;:&quot;reason&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:22,&quot;character&quot;:6,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:22,&quot;character&quot;:12,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:22,&quot;character&quot;:18,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:11,&quot;text&quot;:&quot;res&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:10,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:8,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:31,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:37,&quot;text&quot;:&quot;length&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:83,&quot;character&quot;:2,&quot;text&quot;:&quot;queryParams&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:84,&quot;character&quot;:2,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:85,&quot;character&quot;:2,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:10,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:15,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:27,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:87,&quot;character&quot;:35,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:29,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:37,&quot;text&quot;:&quot;cfToken&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:45,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:89,&quot;character&quot;:50,&quot;text&quot;:&quot;token&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:6,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:91,&quot;character&quot;:14,&quot;text&quot;:&quot;isFormRequest&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:13,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:93,&quot;character&quot;:21,&quot;text&quot;:&quot;fileUpload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:101,&quot;character&quot;:27,&quot;text&quot;:&quot;queryParams&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:103,&quot;character&quot;:6,&quot;text&quot;:&quot;requestObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:110,&quot;character&quot;:8,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:110,&quot;character&quot;:16,&quot;text&quot;:&quot;filters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:6,&quot;text&quot;:&quot;requestObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:111,&quot;character&quot;:47,&quot;text&quot;:&quot;filters&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:112,&quot;character&quot;:15,&quot;text&quot;:&quot;options&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:112,&quot;character&quot;:23,&quot;text&quot;:&quot;fileUpload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:6,&quot;text&quot;:&quot;requestObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:17,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:113,&quot;character&quot;:24,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:6,&quot;text&quot;:&quot;requestObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:115,&quot;character&quot;:42,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:119,&quot;character&quot;:8,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:120,&quot;character&quot;:46,&quot;text&quot;:&quot;userObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:121,&quot;character&quot;:12,&quot;text&quot;:&quot;err&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:122,&quot;character&quot;:10,&quot;text&quot;:&quot;err&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:122,&quot;character&quot;:14,&quot;text&quot;:&quot;name&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:123,&quot;character&quot;:8,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:123,&quot;character&quot;:14,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:123,&quot;character&quot;:20,&quot;text&quot;:&quot;err&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:123,&quot;character&quot;:24,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:125,&quot;character&quot;:26,&quot;text&quot;:&quot;err&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:125,&quot;character&quot;:30,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:126,&quot;character&quot;:30,&quot;text&quot;:&quot;err&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:126,&quot;character&quot;:34,&quot;text&quot;:&quot;message&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/utils/api.ts&quot;,&quot;line&quot;:128,&quot;character&quot;:9,&quot;text&quot;:&quot;response&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

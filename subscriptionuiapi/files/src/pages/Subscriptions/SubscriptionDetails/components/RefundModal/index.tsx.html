@@ -1,0 +1,183 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx</td><td class="">71.50%</td><td class="">80%</td><td class="">200</td><td class="">143</td><td class="">57</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useRef, useState } from &#x27;react&#x27;;
+import classNames from &#x27;classnames&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import {
+  Modal,
+  ModalHeader,
+  ModalContent,
+  Cross,
+  Conditional,
+  Form,
+  Divider,
+  Button,
+  InputWithAction,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import { INITIAL_VALUES, validationSchema } from &#x27;./constants&#x27;;
+import { RefundModalWrapper } from &#x27;./styled&#x27;;
+import { Formik } from &#x27;formik&#x27;;
+import { CURRENCY } from &#x27;utils/constants&#x27;;
+import { StyledLabel } from &#x27;styles/common&#x27;;
+import { PaymentItem } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import FormErrorMessage from &#x27;components/FormErrorMessage&#x27;;
+type Props = {
+  payment?: PaymentItem;
+  loading: boolean;
+  showModal: boolean;
+  onClose: Function;
+  refundPayment: Function;
+};
+
+const RefundModal = ({
+  payment,
+  loading,
+  showModal,
+  onClose,
+  refundPayment,
+}: Props) =&gt; {
+  const { t } = useTranslation();
+
+  const formRef = useRef&lt;any&gt;();
+  const handleSubmit = () =&gt; {
+    if (formRef.current) {
+      formRef.current.handleSubmit();
+    }
+  };
+
+  // const [disabled, setDisabled] = useState(true);
+
+  return (
+    &lt;Modal open={showModal} animation $maxWidth={480}&gt;
+      &lt;ModalHeader&gt;
+        Initiate Refund &lt;Cross onClick={onClose} /&gt;
+      &lt;/ModalHeader&gt;
+      &lt;ModalContent&gt;
+        &lt;RefundModalWrapper&gt;
+          &lt;Formik
+            initialValues={INITIAL_VALUES(payment?.amount || undefined)}
+            validationSchema={validationSchema(t, payment?.amount || 0)}
+            onSubmit={(values) =&gt; refundPayment(values)}
+            innerRef={formRef}
+          &gt;
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleBlur,
+              handleSubmit,
+            }: any) =&gt; {
+              const [amountFocused, setAmountFocused] = useState(false);
+              // setDisabled(!!errors.refundAmount);
+              return (
+                &lt;Form onSubmit={handleSubmit} className=&quot;form&quot;&gt;
+                  &lt;div className=&quot;max-refund-amt&quot;&gt;
+                    &lt;span&gt;{t(&#x27;label.maxRefundAllowed&#x27;)} &lt;/span&gt;
+                    &lt;span className=&quot;amt&quot;&gt;{`${CURRENCY[&#x27;INR&#x27;].symbol} ${
+                      payment!.amount
+                    }`}&lt;/span&gt;
+                  &lt;/div&gt;
+                  &lt;Form.Field className=&quot;amount-input&quot;&gt;
+                    &lt;label className=&quot;form-input-label&quot;&gt;
+                      {t(&#x27;label.refundAmt&#x27;)}
+                    &lt;/label&gt;
+                    &lt;InputWithAction
+                      fluid
+                      label={CURRENCY[&#x27;INR&#x27;].symbol}
+                      id=&quot;refundAmount&quot;
+                      name=&quot;refundAmount&quot;
+                      value={payment?.amount}
+                      type=&quot;number&quot;
+                      labelPosition=&quot;left&quot;
+                      errors={touched?.refundAmount ? errors : {}}
+                      touched={touched}
+                      onBlur={(e: any) =&gt; {
+                        setAmountFocused(false);
+                        handleBlur(e);
+                      }}
+                      onFocus={(e: any) =&gt; setAmountFocused(true)}
+                      onChange={handleChange}
+                      maxLength={6}
+                      // className={classNames({
+                      //   error_border:
+                      //     !!errors.refundAmount &amp;&amp; !!touched.refundAmount,
+                      //   &#x27;focused-label-input&#x27;: amountFocused,
+                      // })}
+                      disabled={true}
+                    /&gt;
+                    {/* &lt;FormErrorMessage
+                      errorMessage={
+                        touched[&#x27;refundAmount&#x27;] &amp;&amp; errors[&#x27;refundAmount&#x27;]
+                      }
+                    /&gt;
+                    &lt;Conditional
+                      if={
+                        values.refundAmount &lt; payment!.amount &amp;&amp;
+                        values.refundAmount &gt; 0
+                      }
+                    &gt;
+                      &lt;Text variant=&quot;b12&quot; color=&quot;success&quot; strong&gt;
+                        {t(&#x27;helper.partialRefund&#x27;)}
+                      &lt;/Text&gt;
+                    &lt;/Conditional&gt; */}
+                  &lt;/Form.Field&gt;
+                  &lt;Form.Field&gt;
+                    &lt;StyledLabel&gt;
+                      &lt;div className=&quot;label&quot;&gt;{t(&#x27;label.addNote&#x27;)}&lt;/div&gt;
+                    &lt;/StyledLabel&gt;
+                    &lt;Form.TextArea
+                      id=&quot;refundNote&quot;
+                      name=&quot;refundNote&quot;
+                      value={values.refundNote}
+                      maxLength={200}
+                      onChange={handleChange}
+                      errors={errors}
+                      touched={touched}
+                      placeholder=&quot;&quot;
+                    /&gt;
+                  &lt;/Form.Field&gt;
+                &lt;/Form&gt;
+              );
+            }}
+          &lt;/Formik&gt;
+          &lt;Divider /&gt;
+          &lt;div className=&quot;refund-helper&quot;&gt;{t(&#x27;helper.refund&#x27;)}&lt;/div&gt;
+        &lt;/RefundModalWrapper&gt;
+      &lt;/ModalContent&gt;
+      &lt;div className=&quot;submit-and-cancel&quot;&gt;
+        &lt;Button type=&quot;button&quot; link className=&quot;link&quot; onClick={onClose}&gt;
+          {t(&#x27;btn.cancel&#x27;)}
+        &lt;/Button&gt;
+        &lt;Button
+          type=&quot;submit&quot;
+          primary
+          data-event-name=&quot;&quot;
+          onClick={handleSubmit}
+          loading={loading}
+          disabled={loading}
+        &gt;
+          {t(&#x27;btn.ok&#x27;)}
+        &lt;/Button&gt;
+      &lt;/div&gt;
+    &lt;/Modal&gt;
+  );
+};
+
+export default RefundModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:4,&quot;character&quot;:2,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:2,&quot;text&quot;:&quot;ModalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;ModalContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:2,&quot;text&quot;:&quot;Cross&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:9,&quot;character&quot;:2,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:10,&quot;character&quot;:2,&quot;text&quot;:&quot;Divider&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;InputWithAction&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:16,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:14,&quot;text&quot;:&quot;current&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:22,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:160,&quot;character&quot;:6,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:51,&quot;character&quot;:8,&quot;text&quot;:&quot;ModalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:144,&quot;character&quot;:8,&quot;text&quot;:&quot;ModalContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:61,&quot;character&quot;:14,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:62,&quot;character&quot;:14,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:14,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:64,&quot;character&quot;:14,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:65,&quot;character&quot;:14,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:66,&quot;character&quot;:14,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:22,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:32,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:137,&quot;character&quot;:18,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:19,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:24,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:20,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:121,&quot;character&quot;:25,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:22,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:30,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:39,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:90,&quot;character&quot;:54,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:22,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:31,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:31,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:24,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:35,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:96,&quot;character&quot;:32,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:22,&quot;text&quot;:&quot;onChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:32,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:19,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:24,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:20,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:25,&quot;text&quot;:&quot;Field&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:22,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:29,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:36,&quot;text&quot;:&quot;refundNote&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:22,&quot;text&quot;:&quot;onChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:32,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:22,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:30,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:22,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:31,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:21,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:26,&quot;text&quot;:&quot;TextArea&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:148,&quot;character&quot;:10,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/components/RefundModal/index.tsx&quot;,&quot;line&quot;:158,&quot;character&quot;:10,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

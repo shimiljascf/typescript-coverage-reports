@@ -1,0 +1,472 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/SubscriptionDetails/constants.tsx</td><td class="">86.09%</td><td class="">80%</td><td class="">532</td><td class="">458</td><td class="">74</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import {
+  camelCaseToReadable,
+  convertToCamelCase,
+  roundOffNumber,
+  showPlaceHolderIfEmpty,
+  showCurrencyText,
+} from &#x27;utils/common&#x27;;
+import {
+  CURRENCY,
+  PAYMENT_STATUS_COLOR_MAP,
+  SUBSCRIPTION_STATUS_COLOR_MAP,
+} from &#x27;utils/constants&#x27;;
+import {
+  formatDateTimeToDate,
+  formatDateTimeToDateTime,
+  formatDateToDate,
+} from &#x27;utils/date&#x27;;
+
+import { Conditional, Popup } from &#x27;@cashfree-intl/coherent&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import { SyntheticEvent } from &#x27;react&#x27;;
+import {
+  PaymentItem,
+  PaymentStates,
+  SubscriptionDetailState,
+} from &#x27;./slice/types&#x27;;
+import { SubscriptionType } from &#x27;../../../@types/types&#x27;;
+import StatusChip from &#x27;components/StatusChip&#x27;;
+import { filterPaymentTypeFields } from &#x27;./components/PaymentModeModal/constant&#x27;;
+import { StyledStatusComponent } from &#x27;./styled&#x27;;
+
+export const COLUMN_ID = [
+  {
+    accessorKey: &#x27;addedOn&#x27;,
+    header: &#x27;Created On&#x27;,
+    cell: (row: PaymentItem) =&gt; formatDateTimeToDate(row.addedOn),
+  },
+  {
+    accessorKey: &#x27;paymentId&#x27;,
+    header: &#x27;Payment ID&#x27;,
+    cell: (row: PaymentItem) =&gt; row.paymentId,
+  },
+  {
+    accessorKey: &#x27;scheduledOn&#x27;,
+    header: &#x27;Scheduled On&#x27;,
+    cell: (row: PaymentItem) =&gt; formatDateToDate(row.scheduledOn),
+  },
+  {
+    accessorKey: &#x27;amount&#x27;,
+    header: &#x27;Amount&#x27;,
+    textAlign: &#x27;right&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      showCurrencyText(roundOffNumber(row.amount), row.currency),
+  },
+  {
+    accessorKey: &#x27;updatedOn&#x27;,
+    header: &#x27;Transacted At&#x27;,
+    cell: (row: PaymentItem) =&gt; {
+      const transactedAt =
+        row.status === PaymentStates.SUCCESS ? row.updatedOn : undefined;
+      return formatDateTimeToDate(transactedAt);
+    },
+  },
+  {
+    accessorKey: &#x27;transactionId&#x27;,
+    header: &#x27;CF Txn. ID&#x27;,
+    cell: (row: PaymentItem) =&gt; showPlaceHolderIfEmpty(row.transactionId),
+  },
+  {
+    accessorKey: &#x27;cycle&#x27;,
+    header: &#x27;Cycle No.&#x27;,
+  },
+  {
+    accessorKey: &#x27;failureReason&#x27;,
+    header: &#x27;Failure Reason&#x27;,
+    cell: (row: PaymentItem) =&gt; showPlaceHolderIfEmpty(row.failureReason),
+  },
+  {
+    accessorKey: &#x27;status&#x27;,
+    header: &#x27;Status&#x27;,
+    cell: (row: PaymentItem) =&gt; {
+      const { text, textColor } = PAYMENT_STATUS_COLOR_MAP[row.status];
+      return &lt;span style={{ color: textColor }}&gt;{text}&lt;/span&gt;;
+    },
+  },
+];
+
+export const TXN_FILTER_ACCORDION = [
+  {
+    index: 1,
+    type: &#x27;checkboxes&#x27;,
+    title: &#x27;Status&#x27;,
+    checkboxes: [
+      { key: &#x27;INITIALIZED&#x27;, label: &#x27;Initialized&#x27; },
+      { key: &#x27;PENDING&#x27;, label: &#x27;Pending&#x27; },
+      { key: &#x27;SUCCESS&#x27;, label: &#x27;Success&#x27; },
+      { key: &#x27;FAILED&#x27;, label: &#x27;Failed&#x27; },
+      { key: &#x27;CANCELLED&#x27;, label: &#x27;Cancelled&#x27; },
+      { key: &#x27;INCOMPLETE&#x27;, label: &#x27;Incomplete&#x27; },
+    ],
+  },
+  // {
+  //   index: 2,
+  //   type: &#x27;dateRange&#x27;,
+  //   title: &#x27;Scheduled On&#x27;,
+  // },
+];
+
+export const customerDetailsGridData = (
+  subscriptionDetail: SubscriptionDetailState,
+  setShowPaymentModeModal: Function,
+) =&gt; [
+  {
+    key: &#x27;Customer Name&#x27;,
+    value: showPlaceHolderIfEmpty(subscriptionDetail.customerDetails.name),
+  },
+  {
+    key: &#x27;Mobile No.&#x27;,
+    value: showPlaceHolderIfEmpty(
+      subscriptionDetail.customerDetails.phoneNumber,
+    ),
+  },
+  {
+    key: &#x27;Email&#x27;,
+    value: showPlaceHolderIfEmpty(subscriptionDetail.customerDetails.emailId),
+  },
+  {
+    key: &#x27;Payment Mode&#x27;,
+    value:
+      subscriptionDetail.customerDetails.paymentInfo != null ? (
+        &lt;&gt;
+          {convertToCamelCase(
+            subscriptionDetail.customerDetails.paymentInfo.paymentType,
+          )}
+          &lt;Conditional
+            if={
+              subscriptionDetail.customerDetails.paymentInfo.paymentType !== &#x27;&#x27;
+            }
+          &gt;
+            &lt;div
+              className=&quot;show-details&quot;
+              onClick={() =&gt; setShowPaymentModeModal()}
+            &gt;
+              Show Details
+            &lt;/div&gt;
+          &lt;/Conditional&gt;
+        &lt;/&gt;
+      ) : (
+        &lt;&gt;--&lt;/&gt;
+      ),
+  },
+];
+
+export const authorizationDetailsGridData = (
+  subscriptionDetail: SubscriptionDetailState,
+  setShowFailureReasonModal: (show: boolean) =&gt; void,
+  setFailureReasonText: (text: string) =&gt; void,
+) =&gt; {
+  const authFields = [
+    {
+      key: &#x27;Auth Reference ID&#x27;,
+      value: showPlaceHolderIfEmpty(
+        subscriptionDetail.authorizationDetails?.authId,
+      ),
+    },
+    {
+      key: &#x27;Created On&#x27;,
+      value: formatDateTimeToDate(
+        (subscriptionDetail.authorizationDetails?.createdOn || &#x27;&#x27;).replace(
+          &#x27;T&#x27;,
+          &#x27; &#x27;,
+        ),
+      ),
+    },
+    {
+      key: &#x27;Auth Status&#x27;,
+      value: (
+        &lt;StyledStatusComponent&gt;
+          &lt;StatusChip
+            status={subscriptionDetail.authorizationDetails?.authStatus}
+            statusColorMap={SUBSCRIPTION_STATUS_COLOR_MAP}
+          /&gt;
+        &lt;/StyledStatusComponent&gt;
+      ),
+    },
+    {
+      key: &#x27;Updated On&#x27;,
+      value: formatDateTimeToDate(
+        (subscriptionDetail.authorizationDetails?.updatedOn || &#x27;&#x27;).replace(
+          &#x27;T&#x27;,
+          &#x27; &#x27;,
+        ),
+      ),
+    },
+    ...(subscriptionDetail.authorizationDetails?.revokeMandateFailureReason
+      ? [
+          {
+            key: &#x27;Failure Reason&#x27;,
+            value: (
+              &lt;&gt;
+                &lt;div
+                  className=&quot;show-details&quot;
+                  style={{
+                    cursor: &#x27;pointer&#x27;,
+                    color: &#x27;#007bff&#x27;,
+                    marginTop: &#x27;4px&#x27;,
+                  }}
+                  onClick={() =&gt; {
+                    setFailureReasonText(
+                      subscriptionDetail.authorizationDetails
+                        ?.revokeMandateFailureReason || &#x27;&#x27;,
+                    );
+                    setShowFailureReasonModal(true);
+                  }}
+                &gt;
+                  Show Details
+                &lt;/div&gt;
+              &lt;/&gt;
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const paymentFields: Array&lt;{ key: string; value: any }&gt; = [];
+  if (subscriptionDetail.customerDetails.paymentInfo) {
+    const filteredFields = filterPaymentTypeFields(
+      subscriptionDetail.customerDetails.paymentInfo,
+    );
+
+    Object.entries(filteredFields).forEach(([key, value]) =&gt; {
+      paymentFields.push({
+        key: camelCaseToReadable(key),
+        value: showPlaceHolderIfEmpty(value),
+      });
+    });
+  }
+
+  return [...authFields, ...paymentFields];
+};
+
+const onDemandDetailsFilterOutKeys = [
+  &#x27;Recurring Amount&#x27;,
+  &#x27;First Charge Date&#x27;,
+  &#x27;Charge Customer Once Every&#x27;,
+  &#x27;Scheduled On&#x27;,
+];
+
+// Dirty hack as until cancelled option is not saved in backend
+// it is saved as one of these 2 dates.
+const UNTIL_CANCELLED_DATES = [&#x27;2099-12-31 00:00:00&#x27;, &#x27;2050-12-31 00:00:00&#x27;];
+
+const showExpiryDate = (expiresOn: string | undefined): string | undefined =&gt; {
+  if (UNTIL_CANCELLED_DATES.includes(expiresOn || &#x27;&#x27;)) {
+    return &#x27;Until Cancelled&#x27;;
+  }
+
+  return formatDateTimeToDate(expiresOn);
+};
+
+export const subscriptionDetailsGridData = (
+  subscriptionDetail: SubscriptionDetailState,
+) =&gt;
+  [
+    {
+      key: &#x27;Reference ID&#x27;,
+      value: showPlaceHolderIfEmpty(
+        subscriptionDetail.subscriptionDetails.subReferenceId,
+      ),
+    },
+    {
+      key: &#x27;Created On&#x27;,
+      value: formatDateTimeToDate(
+        subscriptionDetail.subscriptionDetails.createdOn,
+      ),
+    },
+    {
+      key: &#x27;Plan Name&#x27;,
+      value: showPlaceHolderIfEmpty(
+        subscriptionDetail.subscriptionDetails.planName,
+      ),
+    },
+    {
+      key: &#x27;Activated On&#x27;,
+      value: formatDateTimeToDate(
+        subscriptionDetail.subscriptionDetails.activatedOn,
+      ),
+    },
+    {
+      key: &#x27;Subscription Type&#x27;,
+      value: convertToCamelCase(subscriptionDetail.subscriptionDetails.type),
+    },
+    {
+      key: &#x27;Authorized At&#x27;,
+      value: formatDateTimeToDateTime(
+        subscriptionDetail.subscriptionDetails.authorizedOn,
+      ),
+    },
+    {
+      key: &#x27;Authorization Link&#x27;,
+      value: (
+        &lt;a
+          href={subscriptionDetail.subscriptionDetails.authLink}
+          target=&quot;_blank&quot;
+          rel=&quot;noopener noreferrer&quot;
+        &gt;
+          {showPlaceHolderIfEmpty(
+            subscriptionDetail.subscriptionDetails.authLink,
+          )}
+        &lt;/a&gt;
+      ),
+    },
+    {
+      key: &#x27;Recurring Amount&#x27;,
+      value: `${
+        subscriptionDetail.subscriptionDetails.currency
+      } ${showPlaceHolderIfEmpty(
+        roundOffNumber(subscriptionDetail.subscriptionDetails.recurringAmount),
+      )}`,
+    },
+    {
+      key: &#x27;First Charge Date&#x27;,
+      value: formatDateToDate(
+        subscriptionDetail.subscriptionDetails.firstChargeDate,
+      ),
+    },
+    {
+      key: &#x27;Scheduled On&#x27;,
+      value: formatDateTimeToDate(
+        subscriptionDetail.subscriptionDetails.scheduledOn,
+      ),
+    },
+    {
+      key: &#x27;Charge Customer Once Every&#x27;,
+      value: showPlaceHolderIfEmpty(
+        subscriptionDetail.subscriptionDetails.type == &#x27;ON_DEMAND&#x27;
+          ? &#x27;As and when presented&#x27;
+          : `${
+              subscriptionDetail.subscriptionDetails.intervals
+            } ${convertToCamelCase(
+              subscriptionDetail.subscriptionDetails.intervalType,
+            )}(s)`,
+      ),
+    },
+    {
+      key: &#x27;Expiry Date&#x27;,
+      value: showExpiryDate(subscriptionDetail.subscriptionDetails.expiresOn),
+    },
+    {
+      key: &#x27;Max No. of Debits&#x27;,
+      value: showPlaceHolderIfEmpty(
+        subscriptionDetail.subscriptionDetails.maxCycles,
+      ),
+    },
+    {
+      key: &#x27;Last Updated On&#x27;,
+      value: formatDateTimeToDate(
+        subscriptionDetail.subscriptionDetails.updatedOn,
+      ),
+    },
+    {
+      key: &#x27;Maximum Amount&#x27;,
+      value: `${
+        subscriptionDetail.subscriptionDetails.currency
+      } ${showPlaceHolderIfEmpty(
+        roundOffNumber(subscriptionDetail.subscriptionDetails.maxAmount),
+      )}`,
+    },
+  ].filter((item) =&gt; {
+    if (
+      subscriptionDetail.subscriptionDetails.type === SubscriptionType.ON_DEMAND
+    ) {
+      return !onDemandDetailsFilterOutKeys.includes(item.key);
+    } else {
+      return true;
+    }
+  });
+
+export const tpvDetailsGridData = (
+  subscriptionDetail: SubscriptionDetailState,
+) =&gt; [
+  {
+    key: &#x27;Bank Account Number&#x27;,
+    value: showPlaceHolderIfEmpty(
+      subscriptionDetail.subscriptionDetails.payerAccountDetails?.accountNumber,
+    ),
+  },
+  {
+    key: &#x27;Account Type&#x27;,
+    value: showPlaceHolderIfEmpty(
+      subscriptionDetail.subscriptionDetails.payerAccountDetails?.accountType,
+    ),
+  },
+  {
+    key: &#x27;Account Holder Name&#x27;,
+    value: showPlaceHolderIfEmpty(
+      subscriptionDetail.subscriptionDetails.payerAccountDetails
+        ?.accountHolderName,
+    ),
+  },
+  {
+    key: &#x27;IFSC&#x27;,
+    value: showPlaceHolderIfEmpty(
+      subscriptionDetail.subscriptionDetails.payerAccountDetails?.ifsc,
+    ),
+  },
+];
+
+export const SUB_TXN_ROW_DATA = (onTransactionClick: Function) =&gt; {
+  return {
+    rowKey: &#x27;paymentId&#x27;,
+    onClick: (paymentId: number) =&gt; {
+      onTransactionClick(paymentId);
+    },
+  };
+};
+
+export const wrapSubscriptionDetailActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchSubscriptionDetail: (subReferenceId: string, onError: Function) =&gt;
+    dispatch(
+      actions.fetchSubscriptionDetail({ subReferenceId, auth, onError }),
+    ),
+  cancelSubscription: (subReferenceId: string, onSuccess: Function) =&gt;
+    dispatch(
+      actions.cancelSubscription({
+        payload: { subReferenceId, onSuccess },
+        auth,
+      }),
+    ),
+  fetchSubscriptionTransactions: (data: any) =&gt;
+    dispatch(actions.fetchSubscriptionTransactions({ payload: data, auth })),
+  storeIndex: (data: number) =&gt; dispatch(actions.storeIndex(data)),
+  storeLimit: (data: number) =&gt; dispatch(actions.storeLimit(data)),
+  storeSearchParam: (data: string) =&gt; dispatch(actions.storeSearchParam(data)),
+  storeCreatedOnDateRange: (data: any) =&gt;
+    dispatch(actions.storeCreatedOnDateRange(data)),
+  storePaymentStates: (data: string[]) =&gt;
+    dispatch(actions.storePaymentStates(data)),
+  cancelSubscriptionPayment: (data: any) =&gt;
+    dispatch(actions.cancelSubscriptionPayment({ payload: data, auth })),
+  createRefund: (data: any) =&gt;
+    dispatch(actions.createRefund({ payload: data, auth })),
+  raisePayment: (data: any) =&gt;
+    dispatch(actions.raisePayment({ payload: data, auth })),
+  reactivateSubscription: (data: any) =&gt; {
+    dispatch(actions.reactivateSubscription({ payload: data, auth }));
+  },
+  pauseSubscription: (data: any) =&gt;
+    dispatch(actions.pauseSubscription({ payload: data, auth })),
+});
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:9,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:22,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:145,&quot;character&quot;:12,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:224,&quot;character&quot;:44,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:418,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:419,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:420,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:423,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:424,&quot;character&quot;:6,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:424,&quot;character&quot;:14,&quot;text&quot;:&quot;fetchSubscriptionDetail&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:424,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:427,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:428,&quot;character&quot;:6,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:428,&quot;character&quot;:14,&quot;text&quot;:&quot;cancelSubscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:430,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:433,&quot;character&quot;:34,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchSubscriptionTransactions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:53,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:62,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:434,&quot;character&quot;:68,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:435,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:435,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:435,&quot;character&quot;:49,&quot;text&quot;:&quot;storeIndex&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:436,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:436,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:436,&quot;character&quot;:49,&quot;text&quot;:&quot;storeLimit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:437,&quot;character&quot;:38,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:437,&quot;character&quot;:47,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:437,&quot;character&quot;:55,&quot;text&quot;:&quot;storeSearchParam&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:438,&quot;character&quot;:28,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:21,&quot;text&quot;:&quot;storeCreatedOnDateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:45,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:441,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:441,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:441,&quot;character&quot;:21,&quot;text&quot;:&quot;storePaymentStates&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:442,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:21,&quot;text&quot;:&quot;cancelSubscriptionPayment&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:58,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:443,&quot;character&quot;:64,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:444,&quot;character&quot;:17,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:21,&quot;text&quot;:&quot;createRefund&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:36,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:45,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:445,&quot;character&quot;:51,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:446,&quot;character&quot;:17,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:21,&quot;text&quot;:&quot;raisePayment&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:36,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:45,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:447,&quot;character&quot;:51,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:448,&quot;character&quot;:27,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:21,&quot;text&quot;:&quot;reactivateSubscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:46,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:55,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:449,&quot;character&quot;:61,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:451,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:21,&quot;text&quot;:&quot;pauseSubscription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:41,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:50,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/constants.tsx&quot;,&quot;line&quot;:452,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

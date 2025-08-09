@@ -1,0 +1,102 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>styled.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/SubscriptionDetails/styled.ts</td><td class="">31.25%</td><td class="">80%</td><td class="">32</td><td class="">10</td><td class="">22</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import styled from &#x27;styled-components&#x27;;
+import { Space } from &#x27;@cashfree-intl/coherent&#x27;;
+
+export const StyledHeader = styled.div`
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 1.5rem;
+
+  span {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 20px;
+    color: ${(props) =&gt; props.theme.COLORS.body};
+  }
+`;
+
+export const StyledContent = styled.div`
+  padding: 0rem 1.5rem 1.5rem 1.5rem;
+
+  .four.column.row {
+    padding: 0.5rem 0rem;
+  }
+
+  .filter-popup,
+  .date-filter &gt; div {
+    box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+  }
+`;
+
+export const StyledSubIdWrapper = styled.div`
+  width: 75%;
+`;
+
+export const StyledStatusComponent = styled(Space)`
+  width: 30%;
+`;
+
+export const DetailsWrapper = styled.div`
+  width: 100%;
+  background-color: ${(props) =&gt; props.theme.COLORS.white};
+  border-radius: 0.5rem;
+  margin-top: 1.5rem;
+
+  label {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18px;
+    color: #6b6c7b;
+  }
+
+  div.subid {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 20px;
+    color: ${(props: any) =&gt; props.theme.COLORS.body};
+  }
+
+  div.value {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 18px;
+    color: ${(props: any) =&gt; props.theme.COLORS.body};
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    .show-details {
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 16px;
+      color: ${(props: any) =&gt; props.theme.COLORS.primary};
+      cursor: pointer;
+    }
+  }
+
+  div.ui.four.column {
+    div.column {
+      padding-top: 0rem !important;
+    }
+  }
+`;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:9,&quot;text&quot;:&quot;Space&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:13,&quot;character&quot;:30,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:13,&quot;character&quot;:36,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:13,&quot;character&quot;:43,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:41,&quot;character&quot;:39,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:41,&quot;character&quot;:45,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:41,&quot;character&quot;:52,&quot;text&quot;:&quot;white&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:29,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:56,&quot;character&quot;:48,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:14,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:29,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:35,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:41,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:63,&quot;character&quot;:48,&quot;text&quot;:&quot;body&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:16,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:31,&quot;text&quot;:&quot;props&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:37,&quot;text&quot;:&quot;theme&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:43,&quot;text&quot;:&quot;COLORS&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/SubscriptionDetails/styled.ts&quot;,&quot;line&quot;:73,&quot;character&quot;:50,&quot;text&quot;:&quot;primary&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

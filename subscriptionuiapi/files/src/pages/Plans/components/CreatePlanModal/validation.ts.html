@@ -1,0 +1,58 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>validation.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Plans/components/CreatePlanModal/validation.ts</td><td class="">82.11%</td><td class="">80%</td><td class="">95</td><td class="">78</td><td class="">17</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import * as Yup from &#x27;yup&#x27;;
+export const validationSchema = (t: any) =&gt;
+  Yup.object({
+    planId: Yup.string()
+      .matches(/^[A-Za-z0-9 _.-]*$/, t(&#x27;validation.regex.planID&#x27;))
+      .max(40, t(&#x27;validation.planID&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    planName: Yup.string()
+      .matches(/^[A-Za-z0-9 _.:#&amp;,-]*$/, t(&#x27;validation.regex.planName&#x27;))
+      .max(40, t(&#x27;validation.planName&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    description: Yup.string().max(200, t(&#x27;validation.200&#x27;)),
+    type: Yup.string(),
+    maxAmount: Yup.number()
+      .positive(t(&#x27;validation.positiveNumber&#x27;))
+      .max(10000000, t(&#x27;validation.maxAmount&#x27;))
+      .required(t(&#x27;validation.required&#x27;)),
+    amount: Yup.number().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.number()
+        .positive(t(&#x27;validation.positiveNumber&#x27;))
+        .max(Yup.ref(&#x27;maxAmount&#x27;), t(&#x27;validation.amount&#x27;))
+        .required(t(&#x27;validation.required&#x27;))
+        .typeError(&#x27;Enter a valid amount&#x27;),
+      otherwise: Yup.number().notRequired(),
+    }),
+    intervals: Yup.number().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.number()
+        .max(20, t(&#x27;validation.intervals&#x27;))
+        .required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.number().notRequired(),
+    }),
+    intervalType: Yup.string().when(&#x27;type&#x27;, {
+      is: &#x27;PERIODIC&#x27;,
+      then: Yup.string().required(t(&#x27;validation.required&#x27;)),
+      otherwise: Yup.string().notRequired(),
+    }),
+    maxCycles: Yup.number().notRequired(),
+  });
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:1,&quot;character&quot;:33,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:4,&quot;character&quot;:37,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:5,&quot;character&quot;:15,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:6,&quot;character&quot;:16,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:8,&quot;character&quot;:41,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:9,&quot;character&quot;:15,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:10,&quot;character&quot;:16,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:11,&quot;character&quot;:39,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:14,&quot;character&quot;:16,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:15,&quot;character&quot;:21,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:16,&quot;character&quot;:16,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:20,&quot;character&quot;:18,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:21,&quot;character&quot;:35,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:22,&quot;character&quot;:18,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:17,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:30,&quot;character&quot;:18,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/components/CreatePlanModal/validation.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:34,&quot;text&quot;:&quot;t&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

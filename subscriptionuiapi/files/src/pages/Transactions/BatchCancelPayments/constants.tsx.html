@@ -1,0 +1,119 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Transactions/BatchCancelPayments/constants.tsx</td><td class="">55.56%</td><td class="">80%</td><td class="">153</td><td class="">85</td><td class="">68</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { formatDateTimeToDateTime } from &#x27;utils/date&#x27;;
+import {
+  FILE_STATUS_COLOR_MAP,
+  SUBSCRIPTION_STATUS_COLOR_MAP,
+} from &#x27;utils/constants&#x27;;
+import { SyntheticEvent } from &#x27;react&#x27;;
+import { Conditional, Popup } from &#x27;@cashfree-intl/coherent&#x27;;
+import { Icon } from &#x27;@cashfree-intl/coherent&#x27;;
+import { FILE_STATUS, FileItem } from &#x27;../../../@types/batch-file&#x27;;
+
+export const BATCH_CANCEL_PAYMENTS_FILTER_ACCORDION = [
+  {
+    index: 1,
+    type: &#x27;checkboxes&#x27;,
+    title: &#x27;Status&#x27;,
+    checkboxes: [
+      { key: &#x27;COMPLETED&#x27;, label: &#x27;Completed&#x27; },
+      { key: &#x27;PROCESSING&#x27;, label: &#x27;Processing&#x27; },
+      { key: &#x27;FAILED&#x27;, label: &#x27;Failed&#x27; },
+    ],
+  },
+];
+
+export const COLUMN_ID = [
+  {
+    accessorKey: &#x27;uploadedAt&#x27;,
+    header: &#x27;Uploaded At&#x27;,
+    cell: (row: FileItem) =&gt; formatDateTimeToDateTime(row.uploadedAt),
+  },
+  {
+    accessorKey: &#x27;uploadedBy&#x27;,
+    header: &#x27;Uploaded By&#x27;,
+  },
+  {
+    accessorKey: &#x27;fileName&#x27;,
+    header: &#x27;File Name&#x27;,
+  },
+  {
+    accessorKey: &#x27;fileId&#x27;,
+    header: &#x27;File ID&#x27;,
+  },
+  {
+    accessorKey: &#x27;totalRecords&#x27;,
+    header: &#x27;Total Records&#x27;,
+  },
+  {
+    accessorKey: &#x27;invalidRecords&#x27;,
+    header: &#x27;Invalid Records&#x27;,
+  },
+  {
+    accessorKey: &#x27;failureReason&#x27;,
+    header: &#x27;Failure Reason&#x27;,
+  },
+  {
+    accessorKey: &#x27;fileStatus&#x27;,
+    header: &#x27;File Status&#x27;,
+    cell: (row: FileItem) =&gt; {
+      const { text, textColor } = FILE_STATUS_COLOR_MAP[row.fileStatus];
+      return &lt;span style={{ color: textColor }}&gt;{text}&lt;/span&gt;;
+    },
+  },
+];
+
+export const BATCH_CANCEL_PAYMENTS_ROW_DATA = (
+  onClickBatchCancelPayments: Function,
+) =&gt; {
+  return {
+    rowKey: &#x27;&#x27;,
+    onClick: (subReferenceId: number) =&gt; {
+      onClickBatchCancelPayments(subReferenceId);
+    },
+  };
+};
+
+export const wrapBatchCancelPaymentsActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchBatchCancelPayments: (data: any) =&gt;
+    dispatch(actions.fetchBatchCancelPayments({ payload: data, auth })),
+  fetchBatchCancelPaymentSampleFile: (data: any) =&gt;
+    dispatch(
+      actions.fetchBatchCancelPaymentSampleFile({ payload: data, auth }),
+    ),
+  storeIndex: (data: number) =&gt; dispatch(actions.storeIndex(data)),
+  storeLimit: (data: number) =&gt; dispatch(actions.storeLimit(data)),
+  storeSearchParam: (data: string) =&gt; dispatch(actions.storeSearchParam(data)),
+  storeSearchText: (data: string) =&gt; dispatch(actions.storeSearchText(data)),
+  storeDateRange: (data: any) =&gt; dispatch(actions.storeDateRange(data)),
+  storeBatchCancelPaymentsFilterStates: (data: string[]) =&gt;
+    dispatch(actions.storeBatchCancelPaymentsFilterStates(data)),
+  uploadBatchCancelPayments: (data: any) =&gt;
+    dispatch(actions.uploadBatchCancelPayments({ payload: data, auth })),
+  proceedUploadBatchCancelPayments: (data: any) =&gt;
+    dispatch(actions.proceedUploadBatchCancelPayments({ payload: data, auth })),
+  downloadErrorLog: (data: any) =&gt;
+    dispatch(actions.downloadErrorLog({ payload: data, auth })),
+  downloadResponseFile: (data: any) =&gt;
+    dispatch(actions.downloadResponseFile({ payload: data, auth })),
+});
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:9,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:22,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:9,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:76,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:29,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchBatchCancelPayments&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:48,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:57,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:63,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:38,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:6,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:14,&quot;text&quot;:&quot;fetchBatchCancelPaymentSampleFile&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:50,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:59,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:65,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:49,&quot;text&quot;:&quot;storeIndex&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:86,&quot;character&quot;:49,&quot;text&quot;:&quot;storeLimit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:38,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:47,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:87,&quot;character&quot;:55,&quot;text&quot;:&quot;storeSearchParam&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:37,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:46,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:88,&quot;character&quot;:54,&quot;text&quot;:&quot;storeSearchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:19,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:33,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:42,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:50,&quot;text&quot;:&quot;storeDateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:65,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:91,&quot;character&quot;:21,&quot;text&quot;:&quot;storeBatchCancelPaymentsFilterStates&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:92,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:21,&quot;text&quot;:&quot;uploadBatchCancelPayments&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:58,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:64,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:37,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:21,&quot;text&quot;:&quot;proceedUploadBatchCancelPayments&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:56,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:65,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:71,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:96,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:21,&quot;text&quot;:&quot;downloadErrorLog&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:40,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:49,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:55,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:98,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:21,&quot;text&quot;:&quot;downloadResponseFile&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:44,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:53,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/BatchCancelPayments/constants.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:59,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

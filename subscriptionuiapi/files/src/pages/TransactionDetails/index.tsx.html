@@ -1,0 +1,500 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/TransactionDetails/index.tsx</td><td class="">86.04%</td><td class="">80%</td><td class="">659</td><td class="">567</td><td class="">92</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+import { useEffect, useState } from &#x27;react&#x27;;
+import { useTranslation } from &#x27;react-i18next&#x27;;
+import { useNavigate, useParams } from &#x27;react-router-dom&#x27;;
+
+import { useSubscriptionDetailSlice } from &#x27;pages/Subscriptions/SubscriptionDetails/slice&#x27;;
+import { useTransactionDetailSlice } from &#x27;./slice&#x27;;
+import { selectTransactionDetail } from &#x27;./slice/selectors&#x27;;
+
+// Components &amp; Styles
+import {
+  AlertModal,
+  Button,
+  Column,
+  Conditional,
+  Grid,
+  Row,
+  Text,
+  Timeline,
+  Divider,
+  Icon as CoherentIcon,
+  toast,
+  ConfirmModal,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import BackButton from &#x27;components/BackButton&#x27;;
+import CancelModal from &#x27;components/CancelModal&#x27;;
+import Icon from &#x27;components/Icon&#x27;;
+import Loader from &#x27;components/Loader&#x27;;
+import StatusChip from &#x27;components/StatusChip&#x27;;
+import RefundModal from &#x27;pages/Subscriptions/SubscriptionDetails/components/RefundModal&#x27;;
+import { StyledDashBoardWrapper } from &#x27;styles/common&#x27;;
+import { TxnDetailsWrapper } from &#x27;./styled&#x27;;
+
+// Utils, Types &amp; Constants
+import { wrapSubscriptionDetailActionsWithAuth } from &#x27;pages/Subscriptions/SubscriptionDetails/constants&#x27;;
+import {
+  PaymentItem,
+  PaymentStates,
+} from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import ApiError from &#x27;utils/ApiError&#x27;;
+import {
+  convertToCamelCase,
+  renderGridRow,
+  roundOffNumber,
+  showPlaceHolderIfEmpty,
+  trimStringNullSafe,
+  showCurrencyText,
+} from &#x27;utils/common&#x27;;
+import {
+  CURRENCY,
+  DOES_NOT_EXIST_REGEX,
+  PAYMENT_STATUS_COLOR_MAP,
+  PLACEHOLDER_TEXT,
+  REFUND_STATUS_COLOR_MAP,
+} from &#x27;utils/constants&#x27;;
+import { renderWithCopyToClipboard } from &#x27;utils/table&#x27;;
+import { ErrorResponse, SubscriptionType } from &#x27;../../@types/types&#x27;;
+import {
+  customerDetailsGridData,
+  getTimelinePanels,
+  wrapTransactionDetailActionsWithAuth,
+} from &#x27;./constants&#x27;;
+import {
+  BounceMemoStatus,
+  FetchBounceMemoResponse,
+} from &#x27;pages/Transactions/AllPayments/slice/types&#x27;;
+import { format, parse } from &#x27;date-fns&#x27;;
+import { PAYMENT_MODES_REFUNDS_MAPPING } from &#x27;pages/Transactions/AllPayments/constants&#x27;;
+
+const TransactionDetails = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+  const [rowDetails, setRowDetails] = useState({});
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { actions } = useTransactionDetailSlice();
+  const subDetailActions = useSubscriptionDetailSlice().actions;
+  const dispatch = useAppDispatch();
+  const transactionDetail = useAppSelector(selectTransactionDetail);
+
+  const transactionDetailActions = wrapTransactionDetailActionsWithAuth(
+    dispatch,
+    actions,
+    auth,
+  );
+  const subscriptionDetailActions = wrapSubscriptionDetailActionsWithAuth(
+    dispatch,
+    subDetailActions,
+    auth,
+  );
+
+  const { paymentId } = useParams();
+  const [cancelPaymentModal, setCancelPaymentModal] = useState&lt;boolean&gt;(false);
+  const [showRefundModal, setShowRefundModal] = useState&lt;boolean&gt;(false);
+  const [refundConfirmModalData, setRefundConfirmModalData] = useState&lt;{
+    show: boolean;
+    refundAmount: number;
+  }&gt;({ show: false, refundAmount: 0 });
+
+  const fetchDetailsOnError = (err: ApiError) =&gt; {
+    if (DOES_NOT_EXIST_REGEX.test(err.message)) {
+      navigate(`../../transactions?env=${auth.env}`, { replace: true });
+    }
+  };
+
+  useEffect(() =&gt; {
+    transactionDetailActions.fetchTransactionDetail(
+      paymentId?.toString(),
+      fetchDetailsOnError,
+    );
+  }, []);
+
+  const panels = getTimelinePanels(transactionDetail.data.chargeDetails!);
+
+  const cancelPayment = () =&gt; {
+    transactionDetailActions.cancelPayment({
+      subReferenceId:
+        transactionDetail.data.subscriptionDetails?.subReferenceId.toString(),
+      paymentId: transactionDetail.data.chargeDetails?.paymentId,
+      onSuccess: () =&gt; {
+        transactionDetailActions.fetchTransactionDetail(
+          paymentId?.toString(),
+          fetchDetailsOnError,
+        );
+      },
+    });
+    setCancelPaymentModal(false);
+  };
+
+  const createRefund = (values: any) =&gt; {
+    subscriptionDetailActions.createRefund({
+      refund: {
+        paymentId: transactionDetail.data.chargeDetails?.paymentId,
+        cfTxnId: transactionDetail.data.chargeDetails?.transactionId,
+        refundAmount: values.refundAmount,
+        refundNote: trimStringNullSafe(values.refundNote),
+      },
+      onSuccess: () =&gt; {
+        setShowRefundModal(false);
+        setRefundConfirmModalData({
+          show: true,
+          refundAmount: values.refundAmount,
+        });
+      },
+    });
+  };
+
+  const downloadBounceMemo = (disableLoading: boolean) =&gt; {
+    transactionDetailActions.fetchBounceMemo({
+      paymentId: transactionDetail.data.chargeDetails?.paymentId,
+      disableLoading: disableLoading,
+      onSuccess: (response: FetchBounceMemoResponse | ErrorResponse) =&gt; {
+        if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.GENERATED
+        ) {
+          const link = document.createElement(&#x27;a&#x27;);
+          link.href = response.data.link;
+          link.target = &#x27;_blank&#x27;;
+          link.click();
+        } else if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.INITIALIZED &amp;&amp;
+          !disableLoading
+        ) {
+          setTimeout(() =&gt; {
+            downloadBounceMemo(true);
+          }, 5000);
+        } else if (
+          &#x27;data&#x27; in response &amp;&amp;
+          response.data.status === BounceMemoStatus.INITIALIZED &amp;&amp;
+          disableLoading
+        ) {
+          toast.error(
+            &#x27;Error in generating transaction return summary, please try again later.&#x27;,
+          );
+        }
+      },
+    });
+  };
+  const refundResponseData = transactionDetail.data.refundResponse ?? [];
+  const refundObj = refundResponseData[0] ?? {};
+
+  const formatDateTimeToDateTime = (date: string) =&gt; {
+    try {
+      return format(
+        parse(date, &#x27;yyyy-MM-dd HH:mm:ss&#x27;, new Date()),
+        &#x27;d LLL yyyy, hh:mm aa&#x27;,
+      );
+    } catch (err) {
+      return date;
+    }
+  };
+
+  const getRefundDetails = (refundObj: any) =&gt; {
+    const { status, addedOn, processedOn } = refundObj;
+    return (
+      &lt;&gt;
+        &lt;Conditional if={status === &#x27;SUCCESS&#x27;}&gt;
+          &lt;Timeline.Item
+            type={status}
+            key={2}
+            addedOn={
+              formatDateTimeToDateTime(processedOn) ??
+              formatDateTimeToDateTime(addedOn)
+            }
+          &gt;
+            &lt;Timeline.Title
+              label={
+                &lt;div className=&quot;timeline-label&quot;&gt;
+                  {`Refund ${convertToCamelCase(status)}`}
+                  &lt;StatusChip
+                    status={status}
+                    statusColorMap={PAYMENT_STATUS_COLOR_MAP}
+                  /&gt;
+                &lt;/div&gt;
+              }
+            &gt;&lt;/Timeline.Title&gt;
+          &lt;/Timeline.Item&gt;
+        &lt;/Conditional&gt;
+        &lt;Conditional if={status !== &#x27;SUCCESS&#x27; &amp;&amp; status !== undefined}&gt;
+          &lt;Timeline.Item
+            type={status}
+            key={2}
+            addedOn={formatDateTimeToDateTime(addedOn)}
+          &gt;
+            &lt;Timeline.Title
+              label={
+                &lt;div className=&quot;timeline-label&quot;&gt;
+                  {`Refund ${convertToCamelCase(status)}`}
+                  &lt;StatusChip
+                    status={status}
+                    statusColorMap={PAYMENT_STATUS_COLOR_MAP}
+                  /&gt;
+                &lt;/div&gt;
+              }
+            &gt;&lt;/Timeline.Title&gt;
+          &lt;/Timeline.Item&gt;
+        &lt;/Conditional&gt;
+      &lt;/&gt;
+    );
+  };
+
+  const InitiateButtonClick = () =&gt; {
+    setIsModalOpen(true);
+    setRowDetails({
+      paymentId: transactionDetail?.data?.chargeDetails?.paymentId,
+      refundAmount: transactionDetail?.data?.chargeDetails?.amount,
+      refundNote: &#x27;&#x27;,
+      requestedSpeed:
+        PAYMENT_MODES_REFUNDS_MAPPING[
+          transactionDetail?.data?.subscriptionDetails?.paymentMode ??
+            &#x27;NPCI_SBC&#x27;
+        ],
+    });
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Loader active={transactionDetail.loading} /&gt;
+      &lt;StyledDashBoardWrapper&gt;
+        &lt;BackButton onClick={() =&gt; navigate(-1)} /&gt;
+        &lt;Conditional
+          if={
+            transactionDetail.data.chargeDetails?.status ===
+              PaymentStates.SUCCESS &amp;&amp;
+            transactionDetail.data.chargeDetails?.amount &gt; 0 &amp;&amp;
+            (refundResponseData[0]?.status === &#x27;&#x27; ||
+              refundResponseData[0]?.status === undefined)
+          }
+        &gt;
+          &lt;Button primary onClick={() =&gt; InitiateButtonClick()}&gt;
+            Initiate Refund
+          &lt;/Button&gt;
+        &lt;/Conditional&gt;
+      &lt;/StyledDashBoardWrapper&gt;
+      &lt;TxnDetailsWrapper&gt;
+        &lt;div className=&quot;charge-subs-details&quot;&gt;
+          &lt;div className=&quot;charge&quot;&gt;
+            &lt;div className=&quot;id-container&quot;&gt;
+              &lt;span&gt;{t(&#x27;label.paymentId&#x27;)}&lt;/span&gt;
+              {renderWithCopyToClipboard(
+                transactionDetail.data.chargeDetails?.paymentId.toString(),
+                &#x27;h16&#x27;,
+              )}
+            &lt;/div&gt;
+            &lt;div className=&quot;chip-actions-container&quot;&gt;
+              &lt;Conditional
+                if={transactionDetail.data.chargeDetails?.txRefund === &#x27;&#x27;}
+              &gt;
+                &lt;StatusChip
+                  status={
+                    transactionDetail.data.chargeDetails?.status ||
+                    PaymentStates.INITIALIZED
+                  }
+                  statusColorMap={PAYMENT_STATUS_COLOR_MAP}
+                /&gt;
+              &lt;/Conditional&gt;
+              &lt;Conditional
+                if={transactionDetail.data.chargeDetails?.txRefund !== &#x27;&#x27;}
+              &gt;
+                &lt;StatusChip
+                  status={transactionDetail.data.chargeDetails?.txRefund!}
+                  statusColorMap={REFUND_STATUS_COLOR_MAP}
+                /&gt;
+              &lt;/Conditional&gt;
+              &lt;div className=&quot;actions-container&quot;&gt;
+                &lt;Conditional
+                  if={
+                    transactionDetail.data.subscriptionDetails?.type ===
+                      SubscriptionType.ON_DEMAND &amp;&amp;
+                    transactionDetail.data.chargeDetails?.status ===
+                      PaymentStates.INITIALIZED &amp;&amp;
+                    transactionDetail.data.chargeDetails?.cycle &gt; 0
+                  }
+                &gt;
+                  &lt;Button
+                    secondary
+                    className=&quot;cancel-btn&quot;
+                    icon={&lt;Icon name=&quot;CROSS&quot; /&gt;}
+                    onClick={() =&gt; setCancelPaymentModal(true)}
+                  &gt;
+                    {t(&#x27;btn.cancel&#x27;)}
+                  &lt;/Button&gt;
+                &lt;/Conditional&gt;
+                {/* &lt;Conditional
+                  if={
+                    transactionDetail.data.transactionDetails?.txRefund ===
+                      &#x27;&#x27; &amp;&amp;
+                    transactionDetail.data.chargeDetails?.status ===
+                      PaymentStates.SUCCESS &amp;&amp;
+                    transactionDetail.data.chargeDetails?.amount &gt; 0
+                  }
+                &gt;
+                  &lt;Button
+                    primary
+                    icon={&lt;Icon name=&quot;REFUND&quot; fill={COLORS.white} /&gt;}
+                    onClick={() =&gt; setShowRefundModal(true)}
+                  &gt;
+                    {t(&#x27;btn.refund&#x27;)}
+                  &lt;/Button&gt;
+                &lt;/Conditional&gt; */}
+                &lt;Text variant=&quot;h16&quot;&gt;
+                  {showCurrencyText(
+                    roundOffNumber(
+                      transactionDetail.data.chargeDetails?.amount,
+                    ),
+                    transactionDetail.data.chargeDetails?.currency,
+                  )}
+                &lt;/Text&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div className=&quot;subs&quot;&gt;
+            &lt;Grid columns={2}&gt;
+              &lt;Row&gt;
+                &lt;Column className=&quot;label&quot;&gt;{t(&#x27;label.subscriptionId&#x27;)}&lt;/Column&gt;
+                &lt;Column className=&quot;label&quot;&gt;
+                  {t(&#x27;label.subReferenceIdFull&#x27;)}
+                &lt;/Column&gt;
+              &lt;/Row&gt;
+              &lt;Row&gt;
+                &lt;Column className=&quot;value&quot;&gt;
+                  {transactionDetail.data.subscriptionDetails?.subscriptionId}
+                &lt;/Column&gt;
+                &lt;Column className=&quot;value&quot;&gt;
+                  {transactionDetail.data.subscriptionDetails?.subReferenceId}
+                &lt;/Column&gt;
+              &lt;/Row&gt;
+            &lt;/Grid&gt;
+            &lt;span
+              onClick={() =&gt;
+                navigate(
+                  `../../subscriptions/all-subscriptions/${transactionDetail.data.subscriptionDetails?.subReferenceId}/details?env=${auth.env}`,
+                )
+              }
+            &gt;
+              {t(&#x27;helper.viewSubDetails&#x27;)}
+            &lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;Divider fitted /&gt;
+        &lt;div className=&quot;customer-details&quot;&gt;
+          &lt;span className=&quot;section-title&quot;&gt;{t(&#x27;title.customerDetails&#x27;)}&lt;/span&gt;
+          &lt;Grid columns={4}&gt;
+            {renderGridRow(
+              customerDetailsGridData(transactionDetail.data.customerDetails!),
+            )}
+          &lt;/Grid&gt;
+        &lt;/div&gt;
+        &lt;Divider fitted /&gt;
+        &lt;div className=&quot;timeline-section&quot;&gt;
+          &lt;span className=&quot;section-title&quot;&gt;{t(&#x27;title.timeline&#x27;)}&lt;/span&gt;
+          &lt;div className=&quot;timeline&quot;&gt;
+            &lt;Timeline openItems={[&#x27;0&#x27;, &#x27;1&#x27;]}&gt;
+              {Object.keys(panels).map((panelId) =&gt; {
+                const { type, label, addedOn, fields } = panels[panelId];
+                return (
+                  &lt;Timeline.Item type={type} key={panelId} addedOn={addedOn}&gt;
+                    &lt;Timeline.Title
+                      index={panelId}
+                      label={label}
+                      fields={fields}
+                    &gt;
+                      &lt;Conditional
+                        if={
+                          transactionDetail.data.chargeDetails
+                            ?.bounceMemoAvailable &amp;&amp; panelId === &#x27;0&#x27;
+                        }
+                      &gt;
+                        {/* &lt;Button primary icon={&lt;CoherentIcon name=&#x27;download&#x27;/&gt; onClick={() =&gt; downloadBounceMemo()}&gt;Download Transaction Return Summary&lt;/Button&gt; */}
+                        &lt;Button
+                          primary
+                          data-event-name=&quot;&quot;
+                          onClick={() =&gt; downloadBounceMemo(false)}
+                        &gt;
+                          Download Transaction Return Summary
+                        &lt;/Button&gt;
+                      &lt;/Conditional&gt;
+                    &lt;/Timeline.Title&gt;
+                    &lt;Timeline.Content panelId={panelId} fields={fields} /&gt;
+                  &lt;/Timeline.Item&gt;
+                );
+              })}
+              {getRefundDetails(refundObj)}
+            &lt;/Timeline&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/TxnDetailsWrapper&gt;
+      &lt;Conditional if={cancelPaymentModal}&gt;
+        &lt;CancelModal
+          title={t(&#x27;helper.cancelPaymentTitle&#x27;)}
+          description={t(&#x27;helper.cancelPaymentDescription&#x27;)}
+          confirmText={t(&#x27;helper.cancelPaymentConfirm&#x27;)}
+          cancelText={t(&#x27;helper.no&#x27;)}
+          onClose={() =&gt; setCancelPaymentModal(false)}
+          onConfirm={cancelPayment}
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;RefundModal
+        payment={transactionDetail.data.chargeDetails}
+        loading={transactionDetail.loading}
+        showModal={showRefundModal}
+        onClose={() =&gt; setShowRefundModal(false)}
+        refundPayment={createRefund}
+      /&gt;
+      &lt;Conditional if={refundConfirmModalData.show}&gt;
+        &lt;AlertModal
+          type=&quot;success&quot;
+          title={t(&#x27;helper.refundSuccessTitle&#x27;)}
+          children={
+            &lt;p&gt;{`Refund of ${CURRENCY[&#x27;INR&#x27;].symbol}${refundConfirmModalData.refundAmount} is initiated.`}&lt;/p&gt;
+          }
+          onClose={() =&gt;
+            setRefundConfirmModalData({ show: false, refundAmount: 0 })
+          }
+        /&gt;
+      &lt;/Conditional&gt;
+      &lt;Conditional if={isModalOpen}&gt;
+        &lt;ConfirmModal
+          title=&quot;Initiate Refund&quot;
+          confirmText=&quot;Initiate Refund&quot;
+          onClose={() =&gt; setIsModalOpen(false)}
+          onConfirm={() =&gt;
+            transactionDetailActions.sendRefundCreation(rowDetails, () =&gt; {
+              transactionDetailActions.fetchTransactionDetail(
+                paymentId?.toString(),
+                fetchDetailsOnError,
+              );
+              setIsModalOpen(false);
+            })
+          }
+        &gt;
+          Are you sure you want to initiate this refund?
+        &lt;/ConfirmModal&gt;
+      &lt;/Conditional&gt;
+    &lt;/&gt;
+  );
+};
+
+export default TransactionDetails;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;AlertModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:12,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:13,&quot;character&quot;:2,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:2,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:15,&quot;character&quot;:2,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:16,&quot;character&quot;:2,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:18,&quot;character&quot;:2,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:19,&quot;character&quot;:2,&quot;text&quot;:&quot;Divider&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:10,&quot;text&quot;:&quot;CoherentIcon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:20,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:21,&quot;character&quot;:2,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:22,&quot;character&quot;:2,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:37,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:84,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:89,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:41,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:46,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:8,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:22,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:29,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:39,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:46,&quot;text&quot;:&quot;refundNote&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:142,&quot;character&quot;:31,&quot;text&quot;:&quot;refundAmount&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:10,&quot;text&quot;:&quot;toast&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:174,&quot;character&quot;:16,&quot;text&quot;:&quot;error&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:195,&quot;character&quot;:28,&quot;text&quot;:&quot;refundObj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:12,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:20,&quot;text&quot;:&quot;addedOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:196,&quot;character&quot;:29,&quot;text&quot;:&quot;processedOn&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:199,&quot;character&quot;:25,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:220,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:12,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:201,&quot;character&quot;:18,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:11,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:20,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:219,&quot;character&quot;:12,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:219,&quot;character&quot;:21,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:13,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:22,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:218,&quot;character&quot;:15,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:218,&quot;character&quot;:24,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:221,&quot;character&quot;:25,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:221,&quot;character&quot;:49,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:239,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:223,&quot;character&quot;:12,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:223,&quot;character&quot;:18,&quot;text&quot;:&quot;status&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:222,&quot;character&quot;:11,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:222,&quot;character&quot;:20,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:238,&quot;character&quot;:12,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:238,&quot;character&quot;:21,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:227,&quot;character&quot;:13,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:227,&quot;character&quot;:22,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:15,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:237,&quot;character&quot;:24,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:275,&quot;character&quot;:10,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:274,&quot;character&quot;:12,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:298,&quot;character&quot;:16,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:306,&quot;character&quot;:16,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:325,&quot;character&quot;:18,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:324,&quot;character&quot;:20,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:350,&quot;character&quot;:18,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:370,&quot;character&quot;:14,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:361,&quot;character&quot;:16,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:357,&quot;character&quot;:71,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:360,&quot;character&quot;:18,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:369,&quot;character&quot;:16,&quot;text&quot;:&quot;Row&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:365,&quot;character&quot;:18,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:368,&quot;character&quot;:18,&quot;text&quot;:&quot;Column&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:374,&quot;character&quot;:133,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:374,&quot;character&quot;:138,&quot;text&quot;:&quot;env&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:389,&quot;character&quot;:12,&quot;text&quot;:&quot;Grid&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:426,&quot;character&quot;:14,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:399,&quot;character&quot;:19,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:399,&quot;character&quot;:28,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:422,&quot;character&quot;:20,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:422,&quot;character&quot;:29,&quot;text&quot;:&quot;Item&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:400,&quot;character&quot;:21,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:400,&quot;character&quot;:30,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:420,&quot;character&quot;:22,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:420,&quot;character&quot;:31,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:419,&quot;character&quot;:24,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:418,&quot;character&quot;:26,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:421,&quot;character&quot;:21,&quot;text&quot;:&quot;Timeline&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:421,&quot;character&quot;:30,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:439,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:458,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:476,&quot;character&quot;:8,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/TransactionDetails/index.tsx&quot;,&quot;line&quot;:475,&quot;character&quot;:10,&quot;text&quot;:&quot;ConfirmModal&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

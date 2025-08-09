@@ -1,0 +1,113 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>saga.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Plans/slice/saga.ts</td><td class="">66.18%</td><td class="">80%</td><td class="">136</td><td class="">90</td><td class="">46</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import {
+  call,
+  put,
+  takeLatest,
+  all,
+  spawn,
+  take,
+  cancel,
+} from &#x27;redux-saga/effects&#x27;;
+import { planActions as actions } from &#x27;.&#x27;;
+import { FetchPlanResponse } from &#x27;./types&#x27;;
+import { ErrorResponse } from &#x27;../../../@types/types&#x27;;
+import { LOCATION_CHANGE } from &#x27;redux-first-history&#x27;;
+// Utils
+import request from &#x27;utils/api&#x27;;
+// Constants
+import { CREATE_PLAN_URL, FETCH_PLANS_URL } from &#x27;./endpoints&#x27;;
+import {
+  formatEndDateRangeFilter,
+  formatStartDateRangeFilter,
+} from &#x27;utils/date&#x27;;
+
+// GetPlansSagaType
+export function* fetchPlan({ payload: { payload, auth } }: any) {
+  const plan = payload;
+  const data = {
+    index: plan.index,
+    limit: plan.limit,
+    planId: plan.planFilter.searchText,
+    type: plan.planFilter.checkedBoxes.map((i: any) =&gt; i.toUpperCase()),
+    startDate:
+      plan.startDate ||
+      formatStartDateRangeFilter(plan.planFilter.dateRange.range[0]),
+    endDate:
+      plan.endDate ||
+      formatEndDateRangeFilter(plan.planFilter.dateRange.range[1]),
+  };
+  try {
+    let { url, method } = FETCH_PLANS_URL;
+    const response: FetchPlanResponse | ErrorResponse = yield call(
+      request,
+      url,
+      method,
+      data,
+      null,
+      { auth },
+    );
+
+    yield put(actions.storePlan(response));
+  } catch (err) {
+    yield put(actions.storeLoadingError(false));
+  }
+}
+
+export function* createPlan({ payload: { payload, auth } }: any) {
+  const { plan, onSuccess } = payload;
+  try {
+    let { url, method } = CREATE_PLAN_URL;
+    yield call(request, url, method, {}, plan, { auth });
+
+    onSuccess();
+    yield put(actions.storeLoadingError(false));
+  } catch (err) {
+    yield put(actions.storeLoadingError(true));
+  }
+}
+
+export function* fetchPlanSaga(): any {
+  const watcher = yield takeLatest(actions.fetchPlan.type, fetchPlan);
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* createPlanSaga(): any {
+  const watcher = yield takeLatest(actions.createPlan.type, createPlan);
+  yield take(LOCATION_CHANGE);
+  yield cancel(watcher);
+}
+
+export function* planSaga() {
+  const sagas = [fetchPlanSaga, createPlanSaga];
+  yield all(
+    sagas.map((saga) =&gt;
+      // eslint-disable-next-line func-names
+      spawn(function* () {
+        while (true) {
+          try {
+            yield call(saga);
+            break;
+          } catch (e) {}
+        }
+      }),
+    ),
+  );
+}
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:23,&quot;character&quot;:40,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:23,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:24,&quot;character&quot;:8,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:24,&quot;character&quot;:15,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:4,&quot;text&quot;:&quot;index&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:11,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:26,&quot;character&quot;:16,&quot;text&quot;:&quot;index&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:4,&quot;text&quot;:&quot;limit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:11,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:27,&quot;character&quot;:16,&quot;text&quot;:&quot;limit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:4,&quot;text&quot;:&quot;planId&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:12,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:17,&quot;text&quot;:&quot;planFilter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:28,&quot;character&quot;:28,&quot;text&quot;:&quot;searchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:4,&quot;text&quot;:&quot;type&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:10,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:15,&quot;text&quot;:&quot;planFilter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:26,&quot;text&quot;:&quot;checkedBoxes&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:39,&quot;text&quot;:&quot;map&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:44,&quot;text&quot;:&quot;i&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:55,&quot;text&quot;:&quot;i&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:29,&quot;character&quot;:57,&quot;text&quot;:&quot;toUpperCase&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:30,&quot;character&quot;:4,&quot;text&quot;:&quot;startDate&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:6,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:31,&quot;character&quot;:11,&quot;text&quot;:&quot;startDate&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:32,&quot;character&quot;:33,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:32,&quot;character&quot;:38,&quot;text&quot;:&quot;planFilter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:32,&quot;character&quot;:49,&quot;text&quot;:&quot;dateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:32,&quot;character&quot;:59,&quot;text&quot;:&quot;range&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:33,&quot;character&quot;:4,&quot;text&quot;:&quot;endDate&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:6,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:34,&quot;character&quot;:11,&quot;text&quot;:&quot;endDate&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:31,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:36,&quot;text&quot;:&quot;planFilter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:47,&quot;text&quot;:&quot;dateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:35,&quot;character&quot;:57,&quot;text&quot;:&quot;range&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:45,&quot;character&quot;:8,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:54,&quot;character&quot;:41,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:54,&quot;character&quot;:50,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:55,&quot;character&quot;:10,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:55,&quot;character&quot;:16,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:58,&quot;character&quot;:41,&quot;text&quot;:&quot;plan&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:58,&quot;character&quot;:49,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:60,&quot;character&quot;:4,&quot;text&quot;:&quot;onSuccess&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:68,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Plans/slice/saga.ts&quot;,&quot;line&quot;:74,&quot;character&quot;:8,&quot;text&quot;:&quot;watcher&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

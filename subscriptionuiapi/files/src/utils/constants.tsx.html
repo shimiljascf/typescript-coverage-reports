@@ -1,0 +1,602 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/utils/constants.tsx</td><td class="">99.80%</td><td class="">80%</td><td class="">501</td><td class="">500</td><td class="">1</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { subDays } from &#x27;date-fns&#x27;;
+import i18n from &#x27;i18n&#x27;;
+
+// Components
+import {
+  OverviewIcon,
+  PlansIcon,
+  SubscriptionsIcon,
+  TransactionsIcon,
+  SettlementsIcon,
+  EasySplitIcon,
+  ReportsIcon,
+} from &#x27;components/SidebarIcons&#x27;;
+
+// Types
+import { EllipsisMenu } from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import { DateFilterType } from &#x27;../@types/types&#x27;;
+import { Icon } from &#x27;@cashfree-intl/coherent&#x27;;
+
+export const SEARCH = &#x27;search&#x27;;
+export const CHECKBOX = &#x27;checkbox&#x27;;
+export const DROPDOWN = &#x27;dropdown&#x27;;
+export const APP_NAME = &#x27;SBC&#x27;;
+export const SENTRY_DNS_URL =
+  &#x27;https://8e31c85d9aaea98be6d97637b783e91c@o330525.ingest.sentry.io/4506811819884544&#x27;;
+
+export const COLORS = {
+  primary: &#x27;#6930CA&#x27;,
+
+  body: &#x27;#2b2d42&#x27;,
+  bodyLight: &#x27;#6B6C7B&#x27;,
+
+  bg: &#x27;#E6E9EE&#x27;,
+  bgLight: &#x27;#F4F6F9&#x27;,
+
+  success: &#x27;#00A331&#x27;,
+  danger: &#x27;#CB2C2C&#x27;,
+  warning: &#x27;#D68309&#x27;,
+  warningBg: &#x27;rgba(214,131,9,0.1)&#x27;,
+  info: &#x27;#0061AB&#x27;,
+
+  hover: &#x27;#F2F2F2&#x27;,
+  selected: &#x27;#EFE5FF&#x27;,
+  placeholder: &#x27;#A6A7B0&#x27;,
+  disabled: &#x27;#E6E5E8&#x27;,
+  focused: &#x27;#130951&#x27;,
+
+  white: &#x27;#FFFFFF&#x27;,
+
+  marketingPrimary: &#x27;#00B7B1&#x27;,
+  marketingSecondary: &#x27;#f5b900&#x27;,
+
+  label: &#x27;#847f8d&#x27;,
+
+  statusActive: &#x27;#0061AB&#x27;,
+  statusInitialized: &#x27;#0061AB&#x27;,
+  statusBankApprovalPending: &#x27;#D68309&#x27;,
+  statusOnHold: &#x27;#D68309&#x27;,
+  statusCancelled: &#x27;#CB2C2C&#x27;,
+  statusFailed: &#x27;#CB2C2C&#x27;,
+  statusCompleted: &#x27;#6B6C7B&#x27;,
+  statusPaused: &#x27;#D68309&#x27;,
+  statusCustomerPaused: &#x27;#D68309&#x27;,
+};
+
+export const GLOBAL_SIDEBAR = {
+  brandBg: &#x27;#6933D3&#x27;,
+  bg: &#x27;#6933D3&#x27;,
+  selected: &#x27;#13095199&#x27;,
+  text: &#x27;#EFE5FF&#x27;,
+  primaryBtn: &#x27;#E6E5E8&#x27;,
+  secondaryBtn: &#x27;#E6E5E8&#x27;,
+  envSwitch: &#x27;#FFFFFF&#x27;,
+  envSwitchAlt: &#x27;#5222b4&#x27;,
+  envSwitchAltHover: &#x27;#865be5&#x27;,
+};
+
+export const FONTS = {
+  light: &#x27;proxima-nova-light&#x27;,
+  normal: &#x27;proxima-nova&#x27;,
+  medium: &#x27;proxima-nova-medium&#x27;,
+  semi_bold: &#x27;proxima-nova-semi-bold&#x27;,
+  bold: &#x27;proxima-nova-bold&#x27;,
+  super_bold: &#x27;proxima-nova-super-bold&#x27;,
+};
+
+export const TEXT = {
+  h28: {
+    fontSize: 28,
+    lineHeight: 34,
+    weight: 400,
+  },
+  h20: {
+    fontSize: 20,
+    lineHeight: 24,
+    weight: 600,
+  },
+  h16: {
+    fontSize: 16,
+    lineHeight: 20,
+    weight: 500,
+  },
+  b14: {
+    fontSize: 14,
+    lineHeight: 18,
+    weight: 500,
+  },
+  b12: {
+    fontSize: 12,
+    lineHeight: 16,
+    weight: 600,
+  },
+  p14: {
+    fontSize: 14,
+    lineHeight: 20,
+    weight: 500,
+  },
+};
+
+export const THEME = {
+  COLORS,
+  TEXT,
+  FONTS,
+};
+
+export default {
+  COLORS,
+  GLOBAL_SIDEBAR,
+  TEXT,
+  FONTS,
+  THEME,
+};
+
+export const TODAY = new Date();
+export const DATE_FILTER_OPTIONS_SUBS: DateFilterType[] = [
+  {
+    displayText: i18n.t(&#x27;Datefilter.allTime&#x27;),
+    range: [subDays(TODAY, 732), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.7Days&#x27;),
+    range: [subDays(TODAY, 6), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.15Days&#x27;),
+    range: [subDays(TODAY, 14), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.30Days&#x27;),
+    range: [subDays(TODAY, 29), TODAY],
+  },
+];
+
+export const DATE_FILTER_OPTIONS: DateFilterType[] = [
+  {
+    displayText: i18n.t(&#x27;Datefilter.allTime&#x27;),
+    range: [subDays(TODAY, 366), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.7Days&#x27;),
+    range: [subDays(TODAY, 6), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.15Days&#x27;),
+    range: [subDays(TODAY, 14), TODAY],
+  },
+  {
+    displayText: i18n.t(&#x27;Datefilter.30Days&#x27;),
+    range: [subDays(TODAY, 29), TODAY],
+  },
+];
+
+export const MODAL_SIZE_LARGE = 480;
+
+export const LIMIT_OPTIONS = [
+  { key: &#x27;0&#x27;, value: &#x27;10&#x27;, text: &#x27;10&#x27; },
+  { key: &#x27;1&#x27;, value: &#x27;20&#x27;, text: &#x27;20&#x27; },
+  { key: &#x27;2&#x27;, value: &#x27;50&#x27;, text: &#x27;50&#x27; },
+];
+// Currency
+export const CURRENCY = {
+  INR: {
+    symbol: &#x27;₹&#x27;,
+  },
+};
+
+export const MENU_ITEMS_INACTIVE = [
+  {
+    rank: 1,
+    key: &#x27;subscriptions&#x27;,
+    icon: SubscriptionsIcon,
+    displayText: &#x27;Subscriptions&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: false,
+  },
+];
+
+export const MENU_ITEMS = [
+  {
+    rank: 1,
+    key: &#x27;subscriptions&#x27;,
+    icon: SubscriptionsIcon,
+    displayText: &#x27;Subscriptions&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: true,
+    children: [
+      {
+        rank: 1,
+        key: &#x27;subscriptions/all-subscriptions&#x27;,
+        displayText: &#x27;All Subscriptions&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+      {
+        rank: 2,
+        key: &#x27;subscriptions/batch-subscriptions&#x27;,
+        displayText: &#x27;Batch Subscriptions&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+      {
+        rank: 3,
+        key: &#x27;subscriptions/batch-amount-update&#x27;,
+        displayText: &#x27;Batch Amount Update&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+      {
+        rank: 4,
+        key: &#x27;subscriptions/import-mandates&#x27;,
+        displayText: &#x27;Import Mandates&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+      {
+        rank: 5,
+        key: &#x27;subscriptions/batch-physical-mandates&#x27;,
+        displayText: &#x27;Bulk Physical Mandate&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+    ],
+  },
+  {
+    rank: 2,
+    key: &#x27;plans&#x27;,
+    icon: PlansIcon,
+    displayText: &#x27;Plans&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: false,
+  },
+  {
+    rank: 3,
+    key: &#x27;transactions&#x27;,
+    icon: TransactionsIcon,
+    displayText: &#x27;Transactions&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: true,
+    children: [
+      {
+        rank: 1,
+        key: &#x27;transactions/payments&#x27;,
+        displayText: &#x27;Payments&#x27;,
+        isNew: false,
+        isDisabled: false,
+        isVisible: true,
+        isParent: false,
+      },
+    ],
+  },
+  {
+    rank: 4,
+    key: &#x27;settlements&#x27;,
+    icon: SettlementsIcon,
+    displayText: &#x27;Settlements&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: false,
+  },
+  {
+    rank: 5,
+    key: &#x27;easy-split&#x27;,
+    icon: EasySplitIcon,
+    displayText: &#x27;Easy Split - Vendors&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: false,
+  },
+];
+
+export const UTILITIES_ITEMS = [
+  {
+    rank: 1,
+    key: &#x27;reports&#x27;,
+    icon: ReportsIcon,
+    displayText: &#x27;Reports&#x27;,
+    isNew: false,
+    isDisabled: false,
+    isVisible: true,
+    isParent: false,
+  },
+];
+
+export const SUBSCRIPTION_TYPE_RADIO_DATA = {
+  radioOptions: [
+    {
+      key: &#x27;onDemand&#x27;,
+      label: &#x27;On-Demand&#x27;,
+      name: &#x27;type&#x27;,
+      value: &#x27;ON_DEMAND&#x27;,
+    },
+    {
+      key: &#x27;periodic&#x27;,
+      label: &#x27;Periodic&#x27;,
+      name: &#x27;type&#x27;,
+      value: &#x27;PERIODIC&#x27;,
+    },
+  ],
+};
+
+export const INTERVAL_TYPE_OPTIONS = [
+  { key: 1, text: &#x27;Day(s)&#x27;, value: &#x27;DAY&#x27; },
+  { key: 2, text: &#x27;Week(s)&#x27;, value: &#x27;WEEK&#x27; },
+  { key: 3, text: &#x27;Month(s)&#x27;, value: &#x27;MONTH&#x27; },
+  { key: 4, text: &#x27;Year(s)&#x27;, value: &#x27;YEAR&#x27; },
+];
+
+export const FILE_STATUS_COLOR_MAP = {
+  INITIALIZED: {
+    text: &#x27;Initialized&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  COMPLETED: {
+    text: &#x27;Completed&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  FAILED: {
+    text: &#x27;Failed&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  PENDING: {
+    text: &#x27;Pending&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  ACTION_REQUIRED: {
+    text: &#x27;Action Required&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  REJECTED: {
+    text: &#x27;Rejected&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  CANCELLED: {
+    text: &#x27;Cancelled&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+};
+
+export const SUBSCRIPTION_STATUS_COLOR_MAP = {
+  ACTIVE: {
+    text: &#x27;Active&#x27;,
+    textColor: &#x27;#00A331&#x27;,
+    backgroundColor: &#x27;#D9F1E0&#x27;,
+  },
+  INITIALIZED: {
+    text: &#x27;Initialized&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  ON_HOLD: {
+    text: &#x27;On Hold&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  CANCELLED: {
+    text: &#x27;Cancelled&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  CUSTOMER_CANCELLED: {
+    text: &#x27;Customer Cancelled&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  COMPLETED: {
+    text: &#x27;Completed&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  BANK_APPROVAL_PENDING: {
+    text: &#x27;Bank Approval Pending&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  FAILED: {
+    text: &#x27;Failed&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  LINK_EXPIRED: {
+    text: &#x27;Link Expired&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  EXPIRED: {
+    text: &#x27;Expired&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  CARD_EXPIRED: {
+    text: &#x27;Expired&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  PAUSED: {
+    text: &#x27;Paused&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  CUSTOMER_PAUSED: {
+    text: &#x27;Customer Paused&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  PENDING: {
+    text: &#x27;Pending&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+};
+
+export const PAYMENT_STATUS_COLOR_MAP = {
+  INITIALIZED: {
+    text: &#x27;Initialized&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  PENDING: {
+    text: &#x27;Pending&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+    backgroundColor: &#x27;#F9ECDA&#x27;,
+  },
+  SUCCESS: {
+    text: &#x27;Success&#x27;,
+    textColor: &#x27;#00A331&#x27;,
+    backgroundColor: &#x27;#D9F1E0&#x27;,
+  },
+  FAILED: {
+    text: &#x27;Failed&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  CANCELLED: {
+    text: &#x27;Cancelled&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+  INCOMPLETE: {
+    text: &#x27;Incomplete&#x27;,
+    textColor: &#x27;#CB2C2C&#x27;,
+    backgroundColor: &#x27;#F7DFDF&#x27;,
+  },
+};
+
+export const REFUND_STATUS_COLOR_MAP = {
+  FULL: {
+    text: &#x27;Refunded&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  PARTIAL: {
+    text: &#x27;Partially Refunded&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+};
+
+export const SUBS_STATUS_ELLIPSIS_MENU_MAP = {
+  ACTIVE: [EllipsisMenu.CANCEL],
+  INITIALIZED: [EllipsisMenu.CANCEL],
+  ON_HOLD: [EllipsisMenu.REACTIVATE, EllipsisMenu.CANCEL],
+  CANCELLED: [],
+  CUSTOMER_CANCELLED: [],
+  LINK_EXPIRED: [],
+  EXPIRED: [],
+  CARD_EXPIRED: [],
+  COMPLETED: [],
+  BANK_APPROVAL_PENDING: [EllipsisMenu.CANCEL],
+  FAILED: [],
+  PAUSED: [EllipsisMenu.REACTIVATE, EllipsisMenu.CANCEL],
+  CUSTOMER_PAUSED: [EllipsisMenu.CANCEL],
+  PENDING: [EllipsisMenu.REACTIVATE, EllipsisMenu.FAILED],
+};
+
+export const DEFAULT_FILTER_STATE = {};
+``;
+
+export const PLACEHOLDER_TEXT = &#x27;--&#x27;;
+
+export const CURRENT_DATE = () =&gt; new Date();
+
+export const DOES_NOT_EXIST_REGEX = /does(n&#x27;t|\s+not)\s+exist/i;
+
+export const PRODUCT_MAPPING = {
+  PG: &#x27;pg&#x27;,
+  PAYOUT: &#x27;payout&#x27;,
+  AUTO_COLLECT: &#x27;auto-collect&#x27;,
+  VERIFICATION_SUITE: &#x27;verification-suite&#x27;,
+  API_BANKING: &#x27;baas&#x27;,
+  GLOBAL_COLLECTIONS: &#x27;global-collections&#x27;,
+  CROSS_BORDER: &#x27;crossborder&#x27;,
+};
+export const SETTINGS = &#x27;settings&#x27;;
+export const DEVELOPERS = &#x27;developers&#x27;;
+export const PROFILE = &#x27;profile&#x27;;
+export const LANDING = &#x27;landing&#x27;;
+export const LOGOUT = &#x27;logout&#x27;;
+
+export const UPLOAD_FILE_CHECKLIST: string[] = [
+  &#x27;Max records: 10,000&#x27;,
+  &#x27;Max file size: 10 MB&#x27;,
+  &#x27;File type: .zip&#x27;,
+];
+
+export const UPLOAD_CSV_XLSX_FILE_CHECKLIST: string[] = [
+  &#x27;Max records: 10,000&#x27;,
+  &#x27;Max file size: 10 MB&#x27;,
+  &#x27;File type: .csv or .xlsx&#x27;,
+];
+
+export const UPLOAD_FILE_SIZE: number = 10485760;
+
+export const FILE_TYPES = [
+  { type: &#x27;CSV&#x27;, icon: &lt;Icon name=&quot;csv-outlined&quot; /&gt; },
+  { type: &#x27;XLSX&#x27;, icon: &lt;Icon name=&quot;xls-outlined&quot; /&gt; },
+];
+
+export const KNOW_MORE_URLS = {
+  subscriptionsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/create&#x27;,
+  batchSubscriptionsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/create&#x27;,
+  batchPnachPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/create&#x27;,
+  batchAmountsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/faq#can-i-modify-an-existing-subscription&#x27;,
+  importMandatesPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/import&#x27;,
+  batchPaymentsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/create&#x27;,
+  batchCancelPaymentsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/create&#x27;,
+  plansPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/subscription/introduction#plans&#x27;,
+  transactionsPage_doc:
+    &#x27;https://www.cashfree.com/docs/payments/manage/transactions#viewing-transaction-details&#x27;,
+};
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/utils/constants.tsx&quot;,&quot;line&quot;:17,&quot;character&quot;:9,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

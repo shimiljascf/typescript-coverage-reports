@@ -1,0 +1,297 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Settings/Preferences/index.tsx</td><td class="">63.00%</td><td class="">80%</td><td class="">273</td><td class="">172</td><td class="">101</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useEffect, useState } from &#x27;react&#x27;;
+import { useAppDispatch, useAppSelector } from &#x27;hooks/redux&#x27;;
+
+import { Formik } from &#x27;formik&#x27;;
+import {
+  Button,
+  Text,
+  Icon,
+  RadioGroup,
+  InputWithCounter,
+  Accordion,
+  Form,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+// import { Input } from &#x27;semantic-ui-react&#x27;;
+import FormErrorMessage from &#x27;components/FormErrorMessage&#x27;;
+
+import {
+  DaysInputWrapper,
+  StyledAccordion,
+  StyledPreferencesContainer,
+  StyledPreferencesHeader,
+  StyledPreferencesText,
+  StyledRadioOptions,
+  TimeInputWrapper,
+} from &#x27;./styled&#x27;;
+
+import {
+  SUBSCRIPTION_LINK_EXPIRY_RADIO_TYPE as radioOptions,
+  validationSchema,
+} from &#x27;./constants&#x27;;
+
+import { selectPreferences } from &#x27;./slice/selectors&#x27;;
+import { wrapPreferencesActionsWithAuth } from &#x27;./constants&#x27;;
+import { usePreferencesSlice } from &#x27;./slice&#x27;;
+import { SubscriptionLinkExpiryData } from &#x27;./slice/types&#x27;;
+
+const PreferencesModule = (props: { auth: any }) =&gt; {
+  const { auth } = props;
+  const dispatch = useAppDispatch();
+
+  const preferencesActions = wrapPreferencesActionsWithAuth(
+    dispatch,
+    usePreferencesSlice().actions,
+    auth,
+  );
+
+  const preferences = useAppSelector(selectPreferences);
+  useEffect(() =&gt; {
+    preferencesActions.fetchPreferences({});
+  }, []);
+
+  const [accordionOpen, toggleAccordionOpen] = useState(true);
+
+  const handleSaveChanges = (values: any) =&gt; {
+    preferencesActions.saveLinkExpiryPreferences({
+      data: {
+        linkExpiryType: values.linkExpiryType,
+        linkExpiryDays: values.linkExpiryDays,
+        linkExpiryTime: {
+          linkExpiryHours: values.linkExpiryHours,
+          linkExpiryMins: values.linkExpiryMins,
+        },
+      },
+    });
+  };
+
+  const getExpiryTimeText = () =&gt; {
+    if (preferences.linkExpiryData.linkExpiryType === &#x27;DAYS&#x27;) {
+      return `${preferences.linkExpiryData.linkExpiryDays} days`;
+    } else if (preferences.linkExpiryData.linkExpiryType === &#x27;TIME&#x27;) {
+      return `${preferences.linkExpiryData.linkExpiryTime?.linkExpiryHours} hours ${preferences.linkExpiryData.linkExpiryTime?.linkExpiryMins} mins`;
+    }
+  };
+
+  return (
+    &lt;&gt;
+      &lt;StyledPreferencesContainer className=&quot;preferences-container&quot;&gt;
+        {/* &lt;Loader active={true}&gt; */}
+
+        &lt;Formik
+          initialValues={{
+            linkExpiryType: preferences.linkExpiryData.linkExpiryType,
+            linkExpiryDays: preferences.linkExpiryData.linkExpiryDays,
+            linkExpiryHours:
+              preferences.linkExpiryData.linkExpiryTime?.linkExpiryHours,
+            linkExpiryMins:
+              preferences.linkExpiryData.linkExpiryTime?.linkExpiryMins,
+          }}
+          enableReinitialize={true}
+          onSubmit={handleSaveChanges}
+          validationSchema={validationSchema}
+        &gt;
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            setFieldValue,
+          }: any) =&gt; {
+            const disableMinus = parseInt(values.linkExpiryDays!, 10) &lt; 1;
+            const disablePlus = parseInt(values.linkExpiryDays!, 10) &gt; 29;
+
+            const handleLinkExpiryTypeChange = (obj: any) =&gt; ({
+              ...obj,
+              checked: values.linkExpiryType === obj.value,
+              onChange: () =&gt; {
+                setFieldValue(&#x27;linkExpiryType&#x27;, obj.value);
+              },
+            });
+
+            const handleTimeChange = (e: any, data: any, field: string) =&gt; {
+              setFieldValue(&#x27;linkExpiryTime&#x27;, {
+                ...values.linkExpiryTime,
+                [field]: data.value,
+              });
+              handleChange(e);
+            };
+
+            const timeError = () =&gt; {
+              if (
+                errors.linkExpiryHours === &#x27;Required&#x27; ||
+                errors.linkExpiryMins === &#x27;Required&#x27;
+              ) {
+                return &#x27;Required&#x27;;
+              } else if (
+                errors.linkExpiryHours ===
+                  &#x27;Time should be between 5 mins and 24 hrs&#x27; ||
+                errors.linkExpiryMins ===
+                  &#x27;Time should be between 5 mins and 24 hrs&#x27;
+              ) {
+                return &#x27;Time should be between 5 mins and 24 hrs&#x27;;
+              }
+            };
+
+            return (
+              &lt;Form onSubmit={handleSubmit}&gt;
+                &lt;Button
+                  type=&quot;submit&quot;
+                  data-event-name=&quot;&quot;
+                  primary
+                  className=&quot;save-changes-btn&quot;
+                &gt;
+                  Save Changes
+                &lt;/Button&gt;
+                &lt;StyledAccordion&gt;
+                  &lt;Accordion.Title&gt;
+                    &lt;StyledPreferencesHeader&gt;
+                      &lt;Text variant=&quot;b14&quot; strong&gt;
+                        Default Subscription Link Expiry Time
+                      &lt;/Text&gt;
+                      &lt;div
+                        onClick={() =&gt; {
+                          toggleAccordionOpen(!accordionOpen);
+                        }}
+                      &gt;
+                        &lt;Icon
+                          name={accordionOpen ? &#x27;chevron-up&#x27; : &#x27;chevron-down&#x27;}
+                        /&gt;
+                      &lt;/div&gt;
+                    &lt;/StyledPreferencesHeader&gt;
+                    &lt;StyledPreferencesText&gt;
+                      &lt;Text variant=&quot;b14&quot; color=&quot;bodyLight&quot;&gt;
+                        Set a maximum time beyond which you do not want to
+                        accept payments for your orders.
+                      &lt;/Text&gt;
+                    &lt;/StyledPreferencesText&gt;
+                  &lt;/Accordion.Title&gt;
+                  &lt;Accordion.Content active={accordionOpen}&gt;
+                    &lt;Form onSubmit={handleSubmit}&gt;
+                      &lt;StyledRadioOptions&gt;
+                        &lt;RadioGroup
+                          radioOptions={radioOptions.map(
+                            handleLinkExpiryTypeChange,
+                          )}
+                        /&gt;
+                      &lt;/StyledRadioOptions&gt;
+
+                      &lt;div className=&quot;input-wrapper&quot;&gt;
+                        &lt;DaysInputWrapper&gt;
+                          &lt;InputWithCounter
+                            name=&quot;linkExpiryDays&quot;
+                            value={values.linkExpiryDays}
+                            disabled={values.linkExpiryType !== &#x27;DAYS&#x27;}
+                            handleAddClick={() =&gt; {
+                              if (disablePlus) {
+                                return;
+                              }
+                              setFieldValue(
+                                &#x27;linkExpiryDays&#x27;,
+                                parseInt(values.linkExpiryDays!, 10) + 1,
+                              );
+                            }}
+                            handleSubtractClick={() =&gt; {
+                              if (disableMinus) {
+                                return;
+                              }
+                              setFieldValue(
+                                &#x27;linkExpiryDays&#x27;,
+                                parseInt(values.linkExpiryDays!, 10) - 1,
+                              );
+                            }}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            disableMinus={disableMinus}
+                            disablePlus={disablePlus}
+                            errors={values.linkExpiryType === &#x27;DAYS&#x27; &amp;&amp; errors}
+                            touched={
+                              values.linkExpiryType === &#x27;DAYS&#x27; &amp;&amp; touched
+                            }
+                          /&gt;
+                        &lt;/DaysInputWrapper&gt;
+
+                        &lt;TimeInputWrapper&gt;
+                          &lt;div className=&quot;time-wrapper&quot;&gt;
+                            {/* &lt;Input
+                              type=&quot;number&quot;
+                              placeholder=&quot;00&quot;
+                              name=&quot;linkExpiryHours&quot;
+                              value={values.linkExpiryHours}
+                              onChange={(e: any, data: any) =&gt; {
+                                handleTimeChange(e, data, &#x27;linkExpiryHours&#x27;);
+                              }}
+                              className={`link-expiry-time ${
+                                values.linkExpiryType === &#x27;TIME&#x27; &amp;&amp;
+                                (errors[&#x27;linkExpiryMins&#x27;] ||
+                                  errors[&#x27;linkExpiryHours&#x27;])
+                                  ? &#x27;error-border&#x27;
+                                  : &#x27;&#x27;
+                              }`}
+                              disabled={values.linkExpiryType !== &#x27;TIME&#x27;}
+                              label=&quot;hours&quot;
+                              labelPosition=&quot;right&quot;
+                            /&gt; */}
+
+                            &lt;span className=&quot;time-colon&quot;&gt;:&lt;/span&gt;
+                            {/* &lt;Input
+                              type=&quot;number&quot;
+                              placeholder=&quot;00&quot;
+                              name=&quot;linkExpiryMins&quot;
+                              value={values.linkExpiryMins}
+                              onChange={(e: any, data: any) =&gt; {
+                                handleTimeChange(e, data, &#x27;linkExpiryMins&#x27;);
+                              }}
+                              className={`link-expiry-time ${
+                                values.linkExpiryType === &#x27;TIME&#x27; &amp;&amp;
+                                (errors[&#x27;linkExpiryMins&#x27;] ||
+                                  errors[&#x27;linkExpiryHours&#x27;])
+                                  ? &#x27;error-border&#x27;
+                                  : &#x27;&#x27;
+                              }`}
+                              disabled={values.linkExpiryType !== &#x27;TIME&#x27;}
+                              label=&quot;mins&quot;
+                              labelPosition=&quot;right&quot;
+                            /&gt; */}
+                          &lt;/div&gt;
+
+                          &lt;FormErrorMessage errorMessage={timeError()!} /&gt;
+                        &lt;/TimeInputWrapper&gt;
+                      &lt;/div&gt;
+
+                      &lt;Text color=&quot;bodyLight&quot; className=&quot;mx-3&quot;&gt;
+                        Expiry set to {getExpiryTimeText()}
+                      &lt;/Text&gt;
+                    &lt;/Form&gt;
+                  &lt;/Accordion.Content&gt;
+                &lt;/StyledAccordion&gt;
+              &lt;/Form&gt;
+            );
+          }}
+        &lt;/Formik&gt;
+        {/* &lt;/Loader&gt; */}
+      &lt;/StyledPreferencesContainer&gt;
+    &lt;/&gt;
+  );
+};
+
+export default PreferencesModule;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:2,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:8,&quot;character&quot;:2,&quot;text&quot;:&quot;RadioGroup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:9,&quot;character&quot;:2,&quot;text&quot;:&quot;InputWithCounter&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:10,&quot;character&quot;:2,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:11,&quot;character&quot;:2,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:36,&quot;character&quot;:36,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:10,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:43,&quot;character&quot;:4,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:53,&quot;character&quot;:29,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:8,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:56,&quot;character&quot;:31,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:8,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:24,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:57,&quot;character&quot;:31,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:10,&quot;text&quot;:&quot;linkExpiryHours&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:27,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:59,&quot;character&quot;:34,&quot;text&quot;:&quot;linkExpiryHours&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:60,&quot;character&quot;:10,&quot;text&quot;:&quot;linkExpiryMins&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:60,&quot;character&quot;:26,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:60,&quot;character&quot;:33,&quot;text&quot;:&quot;linkExpiryMins&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:93,&quot;character&quot;:12,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:94,&quot;character&quot;:12,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:95,&quot;character&quot;:12,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:96,&quot;character&quot;:12,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:97,&quot;character&quot;:12,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:98,&quot;character&quot;:12,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:99,&quot;character&quot;:12,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:101,&quot;character&quot;:42,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:101,&quot;character&quot;:49,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:41,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:102,&quot;character&quot;:48,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:104,&quot;character&quot;:48,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:105,&quot;character&quot;:17,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:23,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:30,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:49,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:106,&quot;character&quot;:53,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:16,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:48,&quot;text&quot;:&quot;obj&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:108,&quot;character&quot;:52,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:112,&quot;character&quot;:38,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:112,&quot;character&quot;:46,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:113,&quot;character&quot;:14,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:19,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:114,&quot;character&quot;:26,&quot;text&quot;:&quot;linkExpiryTime&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:115,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:115,&quot;character&quot;:30,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:14,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:117,&quot;character&quot;:27,&quot;text&quot;:&quot;e&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:16,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:23,&quot;text&quot;:&quot;linkExpiryHours&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:16,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:23,&quot;text&quot;:&quot;linkExpiryMins&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:16,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:23,&quot;text&quot;:&quot;linkExpiryHours&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:16,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:23,&quot;text&quot;:&quot;linkExpiryMins&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:137,&quot;character&quot;:20,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:137,&quot;character&quot;:30,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:268,&quot;character&quot;:16,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:145,&quot;character&quot;:18,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:19,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:147,&quot;character&quot;:29,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:168,&quot;character&quot;:20,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:168,&quot;character&quot;:30,&quot;text&quot;:&quot;Title&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:151,&quot;character&quot;:24,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:166,&quot;character&quot;:24,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:169,&quot;character&quot;:19,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:169,&quot;character&quot;:29,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:266,&quot;character&quot;:20,&quot;text&quot;:&quot;Accordion&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:266,&quot;character&quot;:30,&quot;text&quot;:&quot;Content&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:26,&quot;text&quot;:&quot;onSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:170,&quot;character&quot;:36,&quot;text&quot;:&quot;handleSubmit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:265,&quot;character&quot;:22,&quot;text&quot;:&quot;Form&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:183,&quot;character&quot;:28,&quot;text&quot;:&quot;value&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:183,&quot;character&quot;:35,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:183,&quot;character&quot;:42,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:184,&quot;character&quot;:38,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:184,&quot;character&quot;:45,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:189,&quot;character&quot;:30,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:191,&quot;character&quot;:41,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:191,&quot;character&quot;:48,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:198,&quot;character&quot;:30,&quot;text&quot;:&quot;setFieldValue&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:41,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:200,&quot;character&quot;:48,&quot;text&quot;:&quot;linkExpiryDays&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:203,&quot;character&quot;:28,&quot;text&quot;:&quot;onChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:203,&quot;character&quot;:38,&quot;text&quot;:&quot;handleChange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:204,&quot;character&quot;:28,&quot;text&quot;:&quot;onBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:204,&quot;character&quot;:36,&quot;text&quot;:&quot;handleBlur&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:28,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:36,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:43,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:207,&quot;character&quot;:72,&quot;text&quot;:&quot;errors&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:208,&quot;character&quot;:28,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:209,&quot;character&quot;:30,&quot;text&quot;:&quot;values&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:209,&quot;character&quot;:37,&quot;text&quot;:&quot;linkExpiryType&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:209,&quot;character&quot;:66,&quot;text&quot;:&quot;touched&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Settings/Preferences/index.tsx&quot;,&quot;line&quot;:264,&quot;character&quot;:24,&quot;text&quot;:&quot;Text&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

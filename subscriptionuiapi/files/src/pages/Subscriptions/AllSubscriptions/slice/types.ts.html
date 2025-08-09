@@ -1,0 +1,179 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>types.ts</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="positive"><td class="">src/pages/Subscriptions/AllSubscriptions/slice/types.ts</td><td class="">99.25%</td><td class="">80%</td><td class="">134</td><td class="">133</td><td class="">1</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { DateFilterType, SubscriptionType } from &#x27;../../../../@types/types&#x27;;
+import { GetPlansQueryParams, PlanItem } from &#x27;pages/Plans/slice/types&#x27;;
+
+export enum SubscriptionSearchParam {
+  SubscriptionId = &#x27;Subscription ID&#x27;,
+}
+
+export enum SubscriptionStates {
+  ACTIVE = &#x27;ACTIVE&#x27;,
+  FAILED = &#x27;FAILED&#x27;,
+  COMPLETED = &#x27;COMPLETED&#x27;,
+  INITIALIZED = &#x27;INITIALIZED&#x27;,
+  CANCELLED = &#x27;CANCELLED&#x27;,
+  ON_HOLD = &#x27;ON_HOLD&#x27;,
+  BANK_APPROVAL_PENDING = &#x27;BANK_APPROVAL_PENDING&#x27;,
+  LINK_EXPIRED = &#x27;LINK_EXPIRED&#x27;,
+  EXPIRED = &#x27;EXPIRED&#x27;,
+  CARD_EXPIRED = &#x27;CARD_EXPIRED&#x27;,
+  PAUSED = &#x27;PAUSED&#x27;,
+  CUSTOMER_PAUSED = &#x27;CUSTOMER_PAUSED&#x27;,
+}
+
+export type SubscriptionFilterState = {
+  searchParam: SubscriptionSearchParam;
+  searchText: string;
+  checkedBoxes: SubscriptionStates[];
+  dateRange: DateFilterType;
+};
+
+export type SubscriptionItem = {
+  subReferenceId: number;
+  subscriptionId: string;
+  maxAmount: number;
+  customerName: string;
+  customerPhone: string;
+  createdDate: string;
+  mode: string;
+  status: string;
+  recurringAmount: number;
+  currency: string;
+};
+
+export type CreateSubscriptionStep1 = {
+  name?: string;
+  emailId: string;
+  phoneNo: string;
+  subscriptionId: string;
+  sendSmsEmail: boolean;
+};
+
+export type IpaymentInstrumentInfo = {
+  accountNumber?: string;
+  accountHolderName?: string;
+  bankId?: string;
+  accountType?: string;
+  bankIFSC?: string;
+};
+
+export type CreateSubscriptionStep2 = {
+  planId?: string;
+  type: SubscriptionType;
+  planName?: string;
+  maxAmount?: number;
+  amount?: number;
+  intervals?: number;
+  intervalType?: string;
+  maxCycles?: number;
+  firstChargeDate: Date | string;
+  expiresOn: Date | string;
+  immediateCharges?: number;
+  returnUrl?: string;
+  tpvEnabled?: boolean;
+  paymentInstrumentInfo?: any;
+  currency?: string;
+};
+
+export type CreatedSubscription = {
+  subReferenceId: number;
+  status: string;
+  subscriptionId: string;
+  planName: string;
+  subscriptionType: string;
+  interval: string;
+  mandateAmount: number;
+  recurringAmount: number;
+  authLink: string;
+  currency: string;
+};
+
+export type SubscriptionState = {
+  loading: boolean;
+  error?: boolean | null;
+  index: number;
+  limit: number;
+  totalSubscriptionCount: number;
+  subscriptions: SubscriptionItem[];
+  subscriptionFilter: SubscriptionFilterState;
+  createSubscriptionStep1: CreateSubscriptionStep1;
+  createSubscriptionStep2: CreateSubscriptionStep2;
+  newSubscription: CreatedSubscription;
+  planSearchData: PlanItem[];
+  bankNames?: any[];
+};
+
+export type CreateSubsRequest = {
+  subscriptionId: string;
+  planId: string;
+  customerName?: string;
+  customerEmail: string;
+  customerPhone: string;
+  planDetails: {
+    planName: string;
+    type: string;
+    maxCycles: number;
+    recurringAmount: number;
+    mandateAmount: number;
+    intervalType: string;
+    intervals: number;
+  };
+  firstChargeDate?: string;
+  expiresOn: string;
+  authAmount?: number;
+  returnUrl?: string;
+  notificationChannels: string[];
+};
+
+export type CreateSubsSagaType = {
+  type: string;
+  payload: { subscription: CreateSubsRequest; callback: Function };
+};
+
+export type GetPlanByPlanIdSagaType = {
+  type: string;
+  payload: GetPlansQueryParams;
+};
+
+export type FetchSubscriptionResponse = {
+  status: number;
+  message: string;
+  data: {
+    totalCount: number;
+    plans: PlanItem[];
+  };
+};
+
+export type CreateSubscriptionResponse = {
+  status: number;
+  message: string;
+  data: {
+    planId: string;
+  };
+};
+
+export type FetchBankNamesResponse = {
+  bankEntities: BankDetailType[];
+};
+
+export type BankDetailType = {
+  bankId: string;
+  bankName: string;
+};
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/AllSubscriptions/slice/types.ts&quot;,&quot;line&quot;:72,&quot;character&quot;:2,&quot;text&quot;:&quot;paymentInstrumentInfo&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

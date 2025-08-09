@@ -1,0 +1,105 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/BatchAmount/constants.tsx</td><td class="">58.79%</td><td class="">80%</td><td class="">165</td><td class="">97</td><td class="">68</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { Conditional, Icon, Popup } from &#x27;@cashfree-intl/coherent&#x27;;
+import { SyntheticEvent } from &#x27;react&#x27;;
+import { FILE_STATUS_COLOR_MAP } from &#x27;utils/constants&#x27;;
+import { formatDateTimeToDateTime } from &#x27;utils/date&#x27;;
+import { FILE_STATUS, FileItem } from &#x27;../../../@types/batch-file&#x27;;
+
+export const DOWNLOAD_SAMPLE_FILE_OPTIONS = [
+  {
+    label: &#x27;Batch Amount Update&#x27;,
+    value: &#x27;BATCH_AMOUNT_UPDATE&#x27;,
+  },
+];
+
+export const BATCH_AMOUNTS_FILTER_ACCORDION = [
+  {
+    index: 1,
+    type: &#x27;checkboxes&#x27;,
+    title: &#x27;Status&#x27;,
+    checkboxes: [
+      { key: &#x27;INITIALIZED&#x27;, label: &#x27;Initialized&#x27; },
+      { key: &#x27;FAILED&#x27;, label: &#x27;Failed&#x27; },
+      { key: &#x27;REJECTED&#x27;, label: &#x27;Rejected&#x27; },
+      { key: &#x27;ACTION_REQUIRED&#x27;, label: &#x27;Action Required&#x27; },
+      { key: &#x27;CANCELLED&#x27;, label: &#x27;Cancelled&#x27; },
+      { key: &#x27;PENDING&#x27;, label: &#x27;Pending&#x27; },
+      { key: &#x27;COMPLETED&#x27;, label: &#x27;Completed&#x27; },
+    ],
+  },
+];
+
+export const BATCH_AMOUNTS_ROW_DATA = (onClickBatchSubscription: Function) =&gt; {
+  return {
+    rowKey: &#x27;&#x27;,
+    onClick: (subReferenceId: number) =&gt; {
+      onClickBatchSubscription(subReferenceId);
+    },
+  };
+};
+
+export const COLUMN_ID = [
+  {
+    accessorKey: &#x27;uploadedAt&#x27;,
+    header: &#x27;Uploaded At&#x27;,
+    cell: (row: FileItem) =&gt; formatDateTimeToDateTime(row.uploadedAt),
+    width: 200,
+  },
+  { accessorKey: &#x27;uploadedBy&#x27;, header: &#x27;Uploaded By&#x27; },
+  { accessorKey: &#x27;fileName&#x27;, header: &#x27;File Name&#x27; },
+  { accessorKey: &#x27;fileId&#x27;, header: &#x27;File ID&#x27; },
+  { accessorKey: &#x27;totalRecords&#x27;, header: &#x27;Total Records&#x27; },
+  { accessorKey: &#x27;invalidRecords&#x27;, header: &#x27;Invalid Records&#x27; },
+  { accessorKey: &#x27;failureReason&#x27;, header: &#x27;Failure Reason&#x27;, width: 350 },
+  {
+    accessorKey: &#x27;fileStatus&#x27;,
+    header: &#x27;File Status&#x27;,
+    cell: (row: FileItem) =&gt; {
+      const { text, textColor } = FILE_STATUS_COLOR_MAP[row.fileStatus];
+      return &lt;span style={{ color: textColor }}&gt;{text}&lt;/span&gt;;
+    },
+  },
+];
+
+export const wrapBatchAmountsActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchBatchAmounts: (data: any) =&gt;
+    dispatch(actions.fetchBatchAmounts({ payload: data, auth })),
+  fetchBatchAmountSampleFile: (data: any) =&gt;
+    dispatch(actions.fetchBatchAmountSampleFile({ payload: data, auth })),
+  storeIndex: (data: number) =&gt; dispatch(actions.storeIndex(data)),
+  storeLimit: (data: number) =&gt; dispatch(actions.storeLimit(data)),
+  storeSearchParam: (data: string) =&gt; dispatch(actions.storeSearchParam(data)),
+  storeSearchText: (data: string) =&gt; dispatch(actions.storeSearchText(data)),
+  storeDateRange: (data: any) =&gt; dispatch(actions.storeDateRange(data)),
+  storeBatchAmountsFilterStates: (data: string[]) =&gt;
+    dispatch(actions.storeBatchAmountsFilterStates(data)),
+  uploadBatchAmounts: (data: any) =&gt;
+    dispatch(actions.uploadBatchAmounts({ payload: data, auth })),
+  proceedUploadBatchAmounts: (data: any) =&gt;
+    dispatch(actions.proceedUploadBatchAmounts({ payload: data, auth })),
+  downloadErrorLog: (data: any) =&gt;
+    dispatch(actions.downloadErrorLog({ payload: data, auth })),
+  downloadResponseFile: (data: any) =&gt;
+    dispatch(actions.downloadResponseFile({ payload: data, auth })),
+});
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:0,&quot;character&quot;:9,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:0,&quot;character&quot;:22,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:0,&quot;character&quot;:28,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:63,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:64,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:65,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:67,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchBatchAmounts&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:41,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:50,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:68,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:69,&quot;character&quot;:31,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchBatchAmountSampleFile&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:50,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:59,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:70,&quot;character&quot;:65,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:71,&quot;character&quot;:49,&quot;text&quot;:&quot;storeIndex&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:72,&quot;character&quot;:49,&quot;text&quot;:&quot;storeLimit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:38,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:47,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:73,&quot;character&quot;:55,&quot;text&quot;:&quot;storeSearchParam&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:74,&quot;character&quot;:37,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:74,&quot;character&quot;:46,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:74,&quot;character&quot;:54,&quot;text&quot;:&quot;storeSearchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:19,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:33,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:42,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:50,&quot;text&quot;:&quot;storeDateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:75,&quot;character&quot;:65,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:77,&quot;character&quot;:21,&quot;text&quot;:&quot;storeBatchAmountsFilterStates&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:78,&quot;character&quot;:23,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:21,&quot;text&quot;:&quot;uploadBatchAmounts&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:42,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:51,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:79,&quot;character&quot;:57,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:80,&quot;character&quot;:30,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:21,&quot;text&quot;:&quot;proceedUploadBatchAmounts&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:49,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:58,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:81,&quot;character&quot;:64,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:82,&quot;character&quot;:21,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:21,&quot;text&quot;:&quot;downloadErrorLog&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:40,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:49,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:83,&quot;character&quot;:55,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:84,&quot;character&quot;:25,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:21,&quot;text&quot;:&quot;downloadResponseFile&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:44,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:53,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchAmount/constants.tsx&quot;,&quot;line&quot;:85,&quot;character&quot;:59,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

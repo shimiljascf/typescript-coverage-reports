@@ -1,0 +1,64 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>index.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx</td><td class="">76.09%</td><td class="">80%</td><td class="">46</td><td class="">35</td><td class="">11</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import { useTranslation } from &#x27;react-i18next&#x27;;
+import {
+  Modal,
+  ModalHeader,
+  ModalContent,
+  ModalDescription,
+  Cross,
+  Button,
+} from &#x27;@cashfree-intl/coherent&#x27;;
+import InstructionNotes from &#x27;./InstructionNotes&#x27;;
+
+const InstructionModal = ({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: Function;
+}) =&gt; {
+  const { t } = useTranslation();
+  return (
+    &lt;Modal open={open} Modal $maxWidth={580}&gt;
+      &lt;ModalHeader&gt;
+        {t(&#x27;header.bulkPnachHeader&#x27;)}
+        &lt;Cross onClick={() =&gt; onClose()} /&gt;
+      &lt;/ModalHeader&gt;
+      &lt;ModalContent&gt;
+        &lt;ModalDescription&gt;
+          &lt;InstructionNotes /&gt;
+          &lt;div
+            style={{
+              display: &#x27;flex&#x27;,
+              justifyContent: &#x27;center&#x27;,
+              marginTop: &#x27;2.62rem&#x27;,
+            }}
+          &gt;
+            &lt;Button primary data-event-name=&quot;&quot; onClick={() =&gt; onClose()}&gt;
+              Close
+            &lt;/Button&gt;
+          &lt;/div&gt;
+        &lt;/ModalDescription&gt;
+      &lt;/ModalContent&gt;
+    &lt;/Modal&gt;
+  );
+};
+
+export default InstructionModal;
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:2,&quot;character&quot;:2,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:3,&quot;character&quot;:2,&quot;text&quot;:&quot;ModalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:4,&quot;character&quot;:2,&quot;text&quot;:&quot;ModalContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:5,&quot;character&quot;:2,&quot;text&quot;:&quot;ModalDescription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:6,&quot;character&quot;:2,&quot;text&quot;:&quot;Cross&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:7,&quot;character&quot;:2,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:41,&quot;character&quot;:6,&quot;text&quot;:&quot;Modal&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:24,&quot;character&quot;:8,&quot;text&quot;:&quot;ModalHeader&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:40,&quot;character&quot;:8,&quot;text&quot;:&quot;ModalContent&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:39,&quot;character&quot;:10,&quot;text&quot;:&quot;ModalDescription&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Subscriptions/BatchPnach/components/InstructionNoteModal/index.tsx&quot;,&quot;line&quot;:37,&quot;character&quot;:14,&quot;text&quot;:&quot;Button&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  

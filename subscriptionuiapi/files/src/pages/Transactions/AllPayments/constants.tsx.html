@@ -1,0 +1,184 @@
+
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <title>constants.tsx</title>
+      <link href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" type="text/css" rel="stylesheet">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/mode/javascript/javascript.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.58.2/codemirror.min.css" type="text/css" rel="stylesheet">
+<script src="../../../../../assets/source-file.js" type="text/javascript" charset="utf-8"></script>
+<link href="../../../../../assets/source-file.css" type="text/css" rel="stylesheet">
+    </head>
+    <body>
+    <div style="margin-top:3em" class="ui container"><h1 class="ui header"><a href="../../../../../index.html">TypeScript coverage report</a></h1><table style="margin-top:2em" class="ui celled table"><thead class=""><tr class=""><th class="">Filename</th><th class="">Percent</th><th class="">Threshold</th><th class="">Total</th><th class="">Covered</th><th class="">Uncovered</th></tr></thead><tbody class=""><tr class="negative"><td class="">src/pages/Transactions/AllPayments/constants.tsx</td><td class="">78.83%</td><td class="">80%</td><td class="">274</td><td class="">216</td><td class="">58</td></tr></tbody></table><textarea id="editor" readonly="" style="margin-top:3em">import {
+  PaymentItem,
+  PaymentStates,
+} from &#x27;pages/Subscriptions/SubscriptionDetails/slice/types&#x27;;
+import { PAYMENT_MODES } from &#x27;pages/Subscriptions/constants&#x27;;
+import {
+  exportToCSV,
+  roundOffNumber,
+  showPlaceHolderIfEmpty,
+  showCurrencyText,
+} from &#x27;utils/common&#x27;;
+import { CURRENCY, PAYMENT_STATUS_COLOR_MAP } from &#x27;utils/constants&#x27;;
+import { formatDateTimeToDate, formatDateToDate } from &#x27;utils/date&#x27;;
+import { renderWithCopyToClipboard } from &#x27;utils/table&#x27;;
+import { Conditional, Popup, Icon } from &#x27;@cashfree-intl/coherent&#x27;;
+import { SyntheticEvent } from &#x27;react&#x27;;
+import { fetchBounceMemo } from &#x27;./slice/saga&#x27;;
+
+export const COLUMN_ID = [
+  {
+    accessorKey: &#x27;addedOn&#x27;,
+    header: &#x27;Created On&#x27;,
+    cell: (row: PaymentItem) =&gt; formatDateTimeToDate(row.addedOn),
+  },
+  {
+    accessorKey: &#x27;subReferenceId&#x27;,
+    header: &#x27;Subs. Ref. ID&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      renderWithCopyToClipboard(row.subReferenceId.toString()),
+  },
+  {
+    accessorKey: &#x27;paymentId&#x27;,
+    header: &#x27;Payment ID&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      renderWithCopyToClipboard(row.paymentId.toString()),
+  },
+  {
+    accessorKey: &#x27;scheduledOn&#x27;,
+    header: &#x27;Scheduled On&#x27;,
+    cell: (row: PaymentItem) =&gt; formatDateToDate(row.scheduledOn),
+  },
+  {
+    accessorKey: &#x27;amount&#x27;,
+    header: &#x27;Amount&#x27;,
+    textAlign: &#x27;right&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      showCurrencyText(roundOffNumber(row.amount), row.currency),
+  },
+  {
+    accessorKey: &#x27;updatedOn&#x27;,
+    header: &#x27;Transacted At&#x27;,
+    cell: (row: PaymentItem) =&gt; {
+      const transactedAt =
+        row.status === PaymentStates.SUCCESS ? row.updatedOn : undefined;
+      return formatDateTimeToDate(transactedAt);
+    },
+  },
+  {
+    accessorKey: &#x27;transactionId&#x27;,
+    header: &#x27;CF Txn. ID&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      renderWithCopyToClipboard(showPlaceHolderIfEmpty(row.transactionId)),
+  },
+  {
+    accessorKey: &#x27;paymentMode&#x27;,
+    header: &#x27;Payment Mode&#x27;,
+    cell: (row: PaymentItem) =&gt;
+      showPlaceHolderIfEmpty(PAYMENT_MODES[row.paymentMode]),
+  },
+  {
+    accessorKey: &#x27;status&#x27;,
+    header: &#x27;Status&#x27;,
+    cell: (row: PaymentItem) =&gt; {
+      const { text, textColor } = PAYMENT_STATUS_COLOR_MAP[row.status];
+      return &lt;span style={{ color: textColor }}&gt;{text}&lt;/span&gt;;
+    },
+  },
+];
+
+export const TXN_ROW_DATA = (onTransactionClick: Function) =&gt; {
+  return {
+    rowKey: &#x27;paymentId&#x27;,
+    onClick: (paymentId: number) =&gt; {
+      onTransactionClick(paymentId);
+    },
+  };
+};
+
+export const downloadCsv = (data: PaymentItem[]) =&gt; {
+  const headerRow = {
+    createdOn: &#x27;Created On&#x27;,
+    subReferenceId: &#x27;Sub. Ref. No.&#x27;,
+    paymentId: &#x27;Payment ID&#x27;,
+    scheduledOn: &#x27;Scheduled On&#x27;,
+    amount: &#x27;Amount&#x27;,
+    transactedAt: &#x27;Transacted At&#x27;,
+    cfTxnId: &#x27;CF Txn. ID&#x27;,
+    paymentMode: &#x27;Payment Mode&#x27;,
+    status: &#x27;Status&#x27;,
+  };
+  const dataRows = data.map((item: PaymentItem) =&gt; ({
+    createdOn: formatDateTimeToDate(item.addedOn),
+    subReferenceId: item.subReferenceId,
+    paymentId: item.paymentId,
+    scheduledOn: formatDateToDate(item.scheduledOn),
+    amount: showPlaceHolderIfEmpty(
+      roundOffNumber(item.amount),
+      CURRENCY[&#x27;INR&#x27;].symbol,
+    ),
+    transactedAt: formatDateTimeToDate(item.initiatedOn),
+    cfTxnId: showPlaceHolderIfEmpty(item.transactionId),
+    paymentMode: showPlaceHolderIfEmpty(PAYMENT_MODES[item.paymentMode]),
+    status: PAYMENT_STATUS_COLOR_MAP[item.status].text,
+  }));
+  exportToCSV(&#x27;subs-txns.csv&#x27;, [headerRow, ...dataRows]);
+};
+
+export const wrapTransactionActionsWithAuth = (
+  dispatch: any,
+  actions: any,
+  auth: any,
+) =&gt; ({
+  fetchTransactions: (data: any) =&gt;
+    dispatch(actions.fetchTransactions({ payload: data, auth })),
+  storeLimit: (data: number) =&gt; dispatch(actions.storeLimit(data)),
+  storeIndex: (data: number) =&gt; dispatch(actions.storeIndex(data)),
+  storeSearchText: (data: string) =&gt; dispatch(actions.storeSearchText(data)),
+  storeSearchParam: (data: string) =&gt; dispatch(actions.storeSearchParam(data)),
+  storeCreatedOnDateRange: (data: any) =&gt;
+    dispatch(actions.storeCreatedOnDateRange(data)),
+  storePaymentStates: (data: any) =&gt; dispatch(actions.storePaymentStates(data)),
+  fetchExportTransactions: (data: any) =&gt;
+    dispatch(actions.fetchExportTransactions({ payload: data, auth })),
+  fetchBounceMemo: (data: any) =&gt;
+    dispatch(actions.fetchBounceMemo({ payload: data, auth })),
+  sendRefundCreation: (data: any, successCb: any) =&gt;
+    dispatch(actions.sendRefundCreation({ payload: data, auth, successCb })),
+});
+
+export const REFUND_STATUS_MAPPING = {
+  NO_REFUND: {
+    text: &#x27;NA&#x27;,
+    textColor: &#x27;#0061AB&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  FULL_REFUND: {
+    text: &#x27;Success&#x27;,
+    textColor: &#x27;#00A331&#x27;,
+    backgroundColor: &#x27;#D9E7F2&#x27;,
+  },
+  PENDING: {
+    text: &#x27;Pending&#x27;,
+    textColor: &#x27;#D68309&#x27;,
+  },
+};
+
+export const PAYMENT_MODES_REFUNDS_MAPPING = {
+  NPCI_SBC: &#x27;INSTANT&#x27;,
+  NPCI_SBC_CURRENT: &#x27;INSTANT&#x27;,
+  SBC_UPI: &#x27;STANDARD&#x27;,
+  SBC_CREDIT_CARD: &#x27;STANDARD&#x27;,
+  SBC_DEBIT_CARD: &#x27;STANDARD&#x27;,
+  SBC_PHYSICAL_MANDATE_SAVING: &#x27;INSTANT&#x27;,
+  SBC_PHYSICAL_MANDATE_CURRENT: &#x27;INSTANT&#x27;,
+  SIM_NPCI_SBC: &#x27;INSTANT&#x27;,
+};
+</textarea><pre id="annotations" style="display:none">[{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:9,&quot;text&quot;:&quot;Conditional&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:22,&quot;text&quot;:&quot;Popup&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:14,&quot;character&quot;:29,&quot;text&quot;:&quot;Icon&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:118,&quot;character&quot;:2,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:119,&quot;character&quot;:2,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:120,&quot;character&quot;:2,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:122,&quot;character&quot;:22,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchTransactions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:41,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:50,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:123,&quot;character&quot;:56,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:124,&quot;character&quot;:49,&quot;text&quot;:&quot;storeLimit&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:32,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:41,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:125,&quot;character&quot;:49,&quot;text&quot;:&quot;storeIndex&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:37,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:46,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:126,&quot;character&quot;:54,&quot;text&quot;:&quot;storeSearchText&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:38,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:47,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:127,&quot;character&quot;:55,&quot;text&quot;:&quot;storeSearchParam&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:128,&quot;character&quot;:28,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:21,&quot;text&quot;:&quot;storeCreatedOnDateRange&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:129,&quot;character&quot;:45,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:23,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:37,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:46,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:54,&quot;text&quot;:&quot;storePaymentStates&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:130,&quot;character&quot;:73,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:131,&quot;character&quot;:28,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchExportTransactions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:47,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:56,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:132,&quot;character&quot;:62,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:133,&quot;character&quot;:20,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:21,&quot;text&quot;:&quot;fetchBounceMemo&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:39,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:48,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:134,&quot;character&quot;:54,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:23,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:135,&quot;character&quot;:34,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:4,&quot;text&quot;:&quot;dispatch&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:13,&quot;text&quot;:&quot;actions&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:21,&quot;text&quot;:&quot;sendRefundCreation&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:42,&quot;text&quot;:&quot;payload&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:51,&quot;text&quot;:&quot;data&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:57,&quot;text&quot;:&quot;auth&quot;,&quot;kind&quot;:1},{&quot;file&quot;:&quot;src/pages/Transactions/AllPayments/constants.tsx&quot;,&quot;line&quot;:136,&quot;character&quot;:63,&quot;text&quot;:&quot;successCb&quot;,&quot;kind&quot;:1}]</pre></div>
+    <p class="footer-text">TypeScript Coverage Report generated by <a href="https://github.com/plantain-00/type-coverage">type-coverage</a> and <a href="https://github.com/alexcanessa/typescript-coverage-report">typescript-coverage-report</a> at Sat, 09 Aug 2025 15:32:55 GMT</p>
+    </body>
+  </html>
+  
